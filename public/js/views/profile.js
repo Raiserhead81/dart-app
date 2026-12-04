@@ -118,7 +118,7 @@ export function renderProfile(view) {
         status, startBtn, videoHost, torchBtn, kalibBtn,
         el('p', { class: 'small muted mt' }, 'Handy vor die Scheibe, Kalibrieren drücken. Bei Dunkelheit: Bull und untere Doppelkante antippen.')
       );
-      setTimeout(() => { const t = document.querySelector('#profilanchor'); if (t) t.after(host); else view.prepend ? view.prepend(host) : view.append(host); }, 0);
+      setTimeout(() => { if (host.isConnected) return; const t = document.querySelector('#profilanchor'); if (t) t.after(host); else view.prepend ? view.prepend(host) : view.append(host); }, 0);
     })(),
     el('a', { href: '#/camera', style: 'display:inline-block;margin:0 0 10px;font-size:13px' }, 'Kamera-Assistent'),
     el('div', { class: 'list' },

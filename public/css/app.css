@@ -372,3 +372,84 @@ a{color:inherit;text-decoration:none}
 .sb-t { background: #262a33 !important; color: #eceef2 !important; font-size: 15px !important; font-weight: 900 !important; min-width: 48px !important; padding: 5px 10px !important; border-radius: 9px !important; border: 1px solid #2f333d !important; }
 .sb-row.active .sb-t { background: #e2b13c !important; color: #231a05 !important; border-color: #e2b13c !important; }
 .sb-row { grid-template-rows: auto auto auto auto !important; gap: 3px 10px !important; }
+
+/* === KONSOLIDIERUNG: finale Overrides integriert (KAY 04.12. Finale) === */
+.sb-id { display: flex; flex-direction: column; gap: 5px; min-width: 0; align-self: center; grid-column: 1; grid-row: 1 / span 2; }
+.sb-nameline { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb-pname { font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; color: #eceef2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; display: block; }
+.sb-legline { display: flex; align-items: center; gap: 6px; }
+.sb-leglabel { font-size: 9px; font-weight: 800; color: #9aa0ad; text-transform: uppercase; letter-spacing: .1em; }
+.legboxes { display: inline-flex; gap: 4px; align-items: center; justify-content: flex-start; }
+.legboxes::before { content: none; display: none; }
+.legbox { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid #7d937a; background: transparent; opacity: 1; }
+.legbox.won { background: #e2b13c; border-color: #e2b13c; }
+.sb-circle { position: relative; width: 68px; height: 68px; grid-column: 3; grid-row: 1 / span 2; align-self: center; justify-self: end; flex: none; }
+.sb-circle svg { width: 68px; height: 68px; transform: rotate(-90deg); }
+.sb-circle circle { filter: drop-shadow(0 0 6px rgba(226,177,60,.4)); }
+.sb-circle-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: #e2b13c; font-variant-numeric: tabular-nums; }
+.sb-throws { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; flex-direction: column; gap: 4px; }
+.sb-t { background: #262a33; color: #eceef2; font-size: 15px; font-weight: 900; min-width: 48px; padding: 5px 10px; border-radius: 9px; border: 1px solid #2f333d; text-transform: uppercase; }
+.sb-row.active .sb-t { background: #e2b13c; color: #231a05; border-color: #e2b13c; }
+.sb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(88px, auto); grid-template-rows: auto auto auto auto; gap: 3px 10px; padding: 12px; background: #1a1d24; border-left: 4px solid var(--pc, #4d9fd6); border-radius: 12px; }
+.sb-row.active { box-shadow: inset 0 0 0 1.5px #e2b13c; background: #1d2027; }
+.sb-row.dim { opacity: .72; }
+.sb-meta { grid-column: 1 / span 3; grid-row: 4; border-top: 1px solid #2f333d; margin-top: 6px; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sb-kpi { display: inline-flex; align-items: center; background: #22262f; border: 1px solid #2f333d; color: #c5cad3; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px; font-variant-numeric: tabular-nums; }
+.sb-kpi.last { color: #e2b13c; border-color: #6b5a2e; background: rgba(226,177,60,.08); }
+.co-mini { grid-column: 1 / span 3; grid-row: 5; font-size: 12px; font-weight: 800; color: #e2b13c; }
+.sb-rest { display: none; }
+.cta-bar { position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 30; margin: 0; padding: 10px 0 4px; background: linear-gradient(to top, #14161a 60%, rgba(20,22,26,0)); }
+:root { --nav-h: 62px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.setup-card .chip { color: #c5cad3; border: 1.5px solid #4a4f5a; }
+.setup-card .chip.on { color: #231a05; }
+.chip.opt { white-space: normal; line-height: 1.3; min-height: 40px; }
+.chip.long { flex: 1 1 calc(50% - 8px); }
+.spinput { background: #22262f; border: 1.5px solid #3f434d; }
+.spinput input { color: #eceef2; }
+.setup-hero .setup-logo { font-size: 34px; font-weight: 900; color: #eceef2; }
+.previewtile::after { top: auto; bottom: 5px; right: 7px; content: "VORSCHAU"; font-size: 8px; font-weight: 800; letter-spacing: .08em; color: #6b7280; }
+.previewtile { position: relative; background: #1d2027; border: 1px solid #2f333d; }
+.previewtile .kicker { color: #9aa0ad; padding-right: 46px; font-weight: 800; }
+.previewtile .num { color: #e2b13c; }
+.rail a.active { color: #e2b13c; background: rgba(226,177,60,.16); border-radius: 12px; }
+.rail a { color: #c5cad3; font-size: 10.5px; font-weight: 700; }
+.rail a .ic { color: #d9dee6; width: 20px; height: 20px; }
+.rail a.active .ic { color: #e2b13c; }
+.gbtn.danger { background: transparent; border: 1.5px solid #a33; color: #e88; }
+
+/* === Runde 2: KONTRASTE + Pad-Geometrie (echte Waechter-Befunde) === */
+h2, h3, .panel h2, .panel h3, .sheet-head, .stathero-name { color: #eceef2 !important; }
+.panel .sub, .small, .muted, .kicker, .sub { color: #b0b6c0 !important; }
+.btn, .gbtn { color: #eceef2 !important; background: #22262f !important; border: 1.5px solid #4a4f5a !important; }
+.btn.primary { background: #e2b13c !important; color: #231a05 !important; border-color: #e2b13c !important; }
+.listitem, .drill, .benchrow { background: #1d2027 !important; border: 1px solid #2f333d !important; color: #d5dae1 !important; }
+.padkey { display: flex !important; align-items: center !important; justify-content: center !important; line-height: 1 !important; text-align: center !important; }
+.view-game { min-height: calc(100dvh - var(--nav-h)) !important; display: flex !important; flex-direction: column !important; }
+.pad { margin-top: auto !important; }
+.legboxes { margin: 2px 0 0 !important; }
+.chip { border: 1.5px solid #4a4f5a !important; color: #c5cad3 !important; }
+.chip.on { background: #e2b13c !important; color: #231a05 !important; border-color: #e2b13c !important; }
+.panel { background: #1a1d24 !important; border: 1px solid #2f333d !important; }
+.setup-card .sect-head { border-top: 1px solid #2f333d; }
+.cta-bar .btn.primary { box-shadow: 0 -2px 20px rgba(0,0,0,.5); }
+
+/* === Runde 3: Training-Karte + Profil-Struktur === */
+.techcard, .plancard, .benchrow { background: #1d2027 !important; border: 1px solid #2f333d !important; border-radius: 14px !important; box-shadow: 0 2px 12px rgba(0,0,0,.3) !important; }
+.techcard h3, .plancard-title { color: #eceef2 !important; margin: 0 0 6px !important; }
+.plan-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; gap: 12px !important; align-items: start !important; }
+.plancard { display: flex; flex-direction: column; gap: 6px; padding: 14px !important; }
+.plancard-nr { width: 26px; height: 26px; border-radius: 8px; background: #e2b13c; color: #231a05; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.planpass, .planworld { font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+.planpass { background: rgba(226,177,60,.15); color: #e2b13c; border: 1px solid #6b5a2e; }
+.planworld { background: rgba(46,161,79,.12); color: #5ec97e; border: 1px solid #2a5a38; }
+h2 { margin: 6px 0 10px; }
+h2 + .muted, h2 + .small, h3 + .muted { display: block; margin: -4px 0 10px; line-height: 1.5; }
+ul, .plancard ul { padding-left: 18px; margin: 4px 0; line-height: 1.7; color: #c5cad3; }
+ul li { color: #c5cad3; }
+
+/* === Runde 4: Profil-Fein === */
+.panel h2 { display: block !important; margin: 4px 0 8px !important; line-height: 1.3 !important; }
+.panel .sub { display: block !important; margin: -4px 0 10px !important; line-height: 1.5 !important; color: #8a919e !important; }
+.footline a { color: #e2b13c !important; font-size: 13px; }
+.footline { margin: 18px 0 6px; }

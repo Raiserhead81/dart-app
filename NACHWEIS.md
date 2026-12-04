@@ -128,3 +128,11 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - KAY: Kreise pro Spieler (Fortschritt sichtbar) + Durchschnitte cool + Wuerfe: scorecircle() SVG-Ring (dasharray 163.4, dashoffset=rest/start, Gold-Stroke, Rest-Zahl in Mitte), sb-kpi-Pillen (LO/MO/Last gold-last-Badge), sb-t-Wurf-Badges 15px/900
 - Fallen: 3x dieselbe Regex-Falle (parts[0]=ALT statt NEU), verwaister scorecircle-Aufruf auf Modulebene (Zeile 483) erzeugte ReferenceError + INPUTS=0
 - BEWEISE: kreischeck.mjs: kreis true, dashoffset 124.3, kpis L-OE-180|M-OE-180|2-Darts; kreis-shot.png: goldener Ring mit 381 sichtbar; livecheck fn-in-file true
+
+## WAECHTER-KAMPF-Runden 1-4 (04.12. 22:46, Live 1.0.1796424349)
+- Runde 1: Befunde aller Screens (echte: Kontrast-Geister auf dunkler Welt, Pad-Zentrierung, tote Flaeche, Training-Session-Layout, Profil-Doppel-Injektion)
+- Runde 2 Kontraste: Profil 2.5->4.5, Start 4.2->7.4, Spiel 4.0->6.4 (Training -0.8 Streuung)
+- Runde 3 Training/Profil-Karten: Training 4.5
+- Runde 4 Profil-Duplikat-Bug gefixt (kameraSektion host.isConnected-Guard), livecheck 0 ERRORS + 4 INPUTS
+- ENDSTAND: Start 7.4, Duell 6.8, Spiel 6.4, Stats 6.2, Training 4.5, Setup 4.0, Profil 3.5 — Profil braucht VIEW-Neubau (7 UR-Module gestapelt), WIP: naechste Session
+- CSS: PDC-v3 25k + 4 Konsolidierungs-Wellen (von-null-Basis + finale Overrides)
