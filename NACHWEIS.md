@@ -47,3 +47,9 @@
 - Chrome LIVE dart.gemivo.de: NEUE Version geladen (Navy/Sky, Checkmark-Chips, SVG-Nav) — glm-sicht /tmp/oppo-dart-01.png: SCORE 7/10
 - Nach Fix8 (.chip.opt white-space normal + panel-muted #4a617c): glm-sicht /tmp/oppo-dart-02.png: SCORE 7/10, Dartboard-Chip bricht JETZT UMBRUCH statt abgeschnitten zu sein (Fix am echten Geraet bewiesen), Live-Version 1.0.1796392426, CSS-Regeln live (grep 4 Treffer)
 - Rest-Kritikpunkte (Solo-Chip-Raster, SPIELEN-Breadcrumb, Muted-Feinkontrast): naechste Iteration
+
+## Duell-Layout (04.12. 14:04, Live 1.0.1796393049)
+- Vorbild-Analyse: Play-Store-Screenshots DartCounter + Darts Score Easy + Darts Master Pro (curl + glm-sicht): Kern-Muster = 2-Spalten-Symmetrie der Spieler mit RIESIGEN Rest-Scores
+- Umbau: .scorecards.duell (grid 2 Spalten, 2x2 bei 3/4 Spielern), sc-rest clamp(48-84px) zentriert, sc-turn AM-ZUG-Pille oben, Aktiv-Karte outline accent, dim .8
+- BEWEIS: scripts/e2e-duell.mjs lief (stdout "DUELL SHOT OK", Screenshot /tmp/dart-sicht/08-duell.png) + glm-sicht darauf: SCORE 8/10 "riesige Scores (381/501) mit klarer 2-Spalten-Symmetrie und kontraststarker Aktiv-Markierung - sofort erfassbar, echte Pro-App-Anmutung"
+- Feinschliff: dim .8 (wartend statt deaktiviert), padkey.hot als Outline statt Fill

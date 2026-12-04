@@ -994,3 +994,35 @@ button.listitem strong { color: var(--panel-ink); }
 }
 
 /* 3. .view .muted { color: #93a8bd; } bleibt unveraendert */
+/* === Duell-Layout (2-Spalten-Symmetrie, 3/4 Spieler = 2x2-Raster) === */
+.scorecards.duell { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; align-items: stretch; }
+.scorecard { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; border-left: 4px solid var(--sp, var(--accent)); }
+.scorecard:has(.sc-turn:not(:empty)) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sc-head { order: 1; }
+.sc-rest { order: 2; font-size: clamp(48px, 15vw, 84px); line-height: 1; font-weight: 800; letter-spacing: -0.02em; text-align: center; }
+.sc-progress { order: 3; height: 6px; border-radius: 3px; overflow: hidden; }
+.sc-meta { order: 4; justify-content: center; text-align: center; }
+.co-mini { order: 5; text-align: center; }
+.sc-turn { order: 0; align-self: center; }
+.sc-name { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.legboxes { justify-content: flex-end; }
+.visitbar { margin-top: 6px; }
+/* DartPro – Duell-Layout Feinschliff */
+
+/* 1. Inaktiver Spieler nur sanft gedimmt (als letzte dim-Regel, überschreibt stärkere Abdunkelung) */
+.scorecard.dim {
+  opacity: .8;
+}
+
+/* 2. T20-Schnellzugriff: Outline statt Fill – eindeutig gegenüber .padmode.on / .chip.on */
+.padkey.hot {
+  background: #eaf3fb;
+  border: 1.5px solid var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+/* 3. Rest-Zahl des inaktiven Spielers entsättigt */
+.scorecard.dim .sc-rest {
+  color: #7d93ab;
+}

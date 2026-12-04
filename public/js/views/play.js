@@ -252,7 +252,7 @@ function renderX01Game(view) {
     el('button', { class: 'gbtn danger', onclick: endEarly, title: 'Spiel beenden' }, el('span', {}, 'Beenden'))
   );
 
-  const cards = el('div', { class: 'scorecards', id: 'scorecards' });
+  const cards = el('div', { class: 'scorecards duell', id: 'scorecards' });
   const checkout = el('div', { class: 'checkout-banner', id: 'coline' });
   const visitbar = el('div', { class: 'visitbar', id: 'visitbar' });
   const pad = el('div', { class: 'pad', id: 'pad' });
