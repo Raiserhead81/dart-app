@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+await p.goto("https://dart.gemivo.de/");
+await p.waitForTimeout(1200);
+await p.fill("input[data-pi='0']", "Kay");
+await p.getByRole("button", { name: "Spiel starten" }).click();
+await p.waitForSelector(".padgrid .padkey.num", { timeout: 8000 });
+const t20 = p.locator(".padkey.hot", { hasText: "T20" });
+await t20.click(); await p.waitForTimeout(150);
+await t20.click(); await p.waitForTimeout(150);
+await t20.click(); await p.waitForTimeout(600);
+const r = await p.evaluate(() => {
+  const pad = document.querySelector(".padgrid");
+  const vg = document.querySelector(".view-game");
+  const pb = pad.getBoundingClientRect();
+  const vb = vg.getBoundingClientRect();
+  const vgcs = getComputedStyle(vg);
+  return { padY: Math.round(pb.top), padH: Math.round(pb.height), padVisible: pb.top < window.innerHeight && pb.bottom > 0, vgH: Math.round(vb.height), vgDisplay: vgcs.display, docH: document.documentElement.scrollHeight, innerH: window.innerHeight };
+});
+console.log(JSON.stringify(r));
+await b.close();

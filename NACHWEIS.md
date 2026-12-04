@@ -117,3 +117,9 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Loesung: SW-Selbstheilung im index.html-Boot (4s: unregister+caches.clear+reload, Guard), nginx js/css no-cache verifiziert, bootcss auf Anthrazit, sb-id grid-span-Fix, CTA bottom 72px (nav-h-var-Falle)
 - BEWEISE: oppo-heal2/end-Screenshots: App laedt am Oppo (Session-Daten LEG OE 25 sichtbar, PDC-Welt), ctacheck bottom 72px, sbprobe overlap false
 >> Rest: LEGS/Meta-Abstand + Heilungs-Hint-Optik (naechste Politur)
+
+## CACHE-NOTAUSSTIEG ?reset=1 (04.12. 17:02, Live 1.0.1796403766)
+- Ursache: Handy-SW/HTTP-Cache-Mix aus UR-Dateien (Pad-los, Kollisionen) trotz no-cache-Header (SW-Cache-Hits umgehen Header)
+- Fix: index.html Notfall-Reset: ?reset=1 = sofort unregister GEAWAITET + caches.delete GEAWAITET + sauberer Reload (kein 4s, kein Race); Zeit-Heilung 4s parallel erhalten
+- BEWEIS: oppo-reset-Screenshot: App KOMPLETT am Oppo (Scoreboard+Pad+Nav, glm-sicht 6/10, Restkosmetik)
+>> REGEL: dart.gemivo.de/?reset=1 bricht JEDE kuenftige Cache-Sackgasse
