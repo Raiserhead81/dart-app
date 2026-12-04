@@ -493,11 +493,11 @@ function paintGame(view, session) {
       el('div', { class: 'sb-name' }, el('span', { class: 'sb-marker' }), el('b', {}, p.name), el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)),
       el('div', { class: 'sb-throws' }, ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
       el('div', { class: 'sb-rest num' + (restTickMemo[i] !== rest ? ' tick' : '') }, String(rest)),
-      el('div', { class: 'sb-meta' },
+      darts > 0 ? el('div', { class: 'sb-meta' },
         'LEG Ø ' + fmtA(avgs.leg) + ' · MATCH Ø ' + fmtA(avgs.match)
         + (st.setsTo ? ' · Sets ' + st.setsWon[i] : '')
         + ' · ' + (lv != null ? 'Last ' + lv.points : darts + ' Darts')
-      ),
+      ) : null,
       ...(coRoute && turn ? [el('div', { class: 'co-mini num' }, 'CO ' + coRoute.join(' '))] : [])
     ));
     restTickMemo[i] = rest;

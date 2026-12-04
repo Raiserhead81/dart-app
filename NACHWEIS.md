@@ -70,3 +70,9 @@
 - Erst-Deploy hatte Klammer-Fehler Tiefe 1, Chrome meldete Unexpected token export — Closer nachgezogen, Tiefe 0 bewiesen, console-home 0 PAGEERROR
 - BEWEISE: e2e-duell.mjs DUELL SHOT OK + glm-sicht TV-Scoreboard-Vibe 7/10 + Oppo-adb-Screenshot bestaetigt Tabelle in Kays laufender Session Rest 483 + vitest 206/206 nach Zweitlauf
 - e2e-multi-layout sc-name auf sb-name umgestellt
+
+## FARBWELT-WECHSEL ARENA-GRUEN (04.12. 14:49, Live 1.0.1796395742)
+- KAY: blau-weiss mag er nicht -> kompletter Farb-Swap zu Gruen+Gold+Creme (v1-Welt modernisiert): Tokens + 18 Ueberschreibungs-Regeln (chips/sb-rows/pad/rail/hero gold-creme, Pad dunkelgruen)
+- A/B-Vergleich mit B PDC-Schwarz: A gewann (glm-sicht A 8/10 vs B 7/10), Skript scripts/farbtest.mjs
+- Bottom-Nav-Bug: App setzt class .active, Farbregel zielte auf .router-active -> aktiver Tab bekam nie Gold; gefixt + aktive Gold-Pille, inaktive heller
+- BEWEISE: Oppo-adb-Screenshots (gruene Welt live + aktiver Tab Gold erkennbar), deploy ok
