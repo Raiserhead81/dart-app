@@ -1026,3 +1026,29 @@ button.listitem strong { color: var(--panel-ink); }
 .scorecard.dim .sc-rest {
   color: #7d93ab;
 }
+/* ---------- Setup: TV-Scoreboard ---------- */
+.setup-hero { text-align:center; padding:18px 0 14px; }
+.setup-logo { font-size:26px; font-weight:900; color:#fff; letter-spacing:.04em; }
+.setup-kicker { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#9db8d2; margin-top:2px; }
+.setup-warmline { font-size:11px; color:#9db8d2; text-align:center; margin:6px 0 0; min-height:14px; }
+.setup-card { background:#f4f8fc; color:#33506b; border-radius:18px; padding:18px 16px; }
+.setup-card .row { flex-wrap:wrap; gap:6px; }
+.sect-head { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#4a617c; border-top:1px solid #e2eaf4; margin:14px 0 8px; padding-top:8px; }
+.sect-head.first { border-top:0; margin-top:0; padding-top:0; }
+.spinput { display:flex; align-items:center; gap:10px; height:48px; background:#fff; border:1.5px solid #c9d8e8; border-radius:12px; padding:0 12px; margin:6px 0; }
+.spinput::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--pc,#4d9fd6); flex:0 0 10px; }
+.spinput input { border:0; background:transparent; outline:0; font-size:16px; font-weight:700; color:#33506b; flex:1; min-width:0; }
+.cta-bar { position:sticky; bottom:calc(var(--nav-h) + 12px); margin-top:14px; z-index:5; }
+.cta-bar .btn.primary { width:100%; min-height:56px; font-size:17px; font-weight:800; border-radius:14px; background:#4d9fd6; box-shadow:0 6px 18px rgba(77,159,214,.35); }
+/* Chip-Basis (einheitlich, gelbe/rote Altwerte ueberschreiben) */
+.setup-card .chip, .cta-bar ~ * .chip, .setup-card button.chip { min-height:38px; border-radius:10px; padding:6px 12px; font-size:14px; font-weight:700; background:transparent; border:1.5px solid #c9d8e8; color:#33506b; display:inline-flex; align-items:center; gap:6px; }
+.setup-card .chip.on { background:#4d9fd6; border-color:#4d9fd6; color:#0f2437; }
+.setup-card .chip.on::after { content:'✓'; font-size:12px; font-weight:900; }
+.setup-card .chip.opt .ic, .setup-card .chip.opt svg { width:14px; height:14px; }
+
+/* === Home-Finale: Chip-Klarheit + Sektions-Rhythmus === */
+.setup-card .chip { color: #1e3a5c; border: 1.5px solid #b8cce0; white-space: nowrap; font-size: 13.5px; }
+.setup-card .chip.on { color: var(--accent-ink); }
+.setup-card .sect-head { margin-top: 18px; }
+.setup-card .row { row-gap: 10px; }
+.cta-bar { z-index: 6; background: linear-gradient(180deg, rgba(7,24,46,0), rgba(7,24,46,.85) 30%); padding: 12px 0 4px; }

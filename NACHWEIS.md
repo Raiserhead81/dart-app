@@ -53,3 +53,9 @@
 - Umbau: .scorecards.duell (grid 2 Spalten, 2x2 bei 3/4 Spielern), sc-rest clamp(48-84px) zentriert, sc-turn AM-ZUG-Pille oben, Aktiv-Karte outline accent, dim .8
 - BEWEIS: scripts/e2e-duell.mjs lief (stdout "DUELL SHOT OK", Screenshot /tmp/dart-sicht/08-duell.png) + glm-sicht darauf: SCORE 8/10 "riesige Scores (381/501) mit klarer 2-Spalten-Symmetrie und kontraststarker Aktiv-Markierung - sofort erfassbar, echte Pro-App-Anmutung"
 - Feinschliff: dim .8 (wartend statt deaktiviert), padkey.hot als Outline statt Fill
+
+## Home-NEUBAU + Caller-Regeneration (04.12. 14:14, Live 1.0.1796393660)
+- renderSetup KOMPLETT NEU durch GLM 5.4 (TV-Scoreboard-Konzept: Hero DARTPRO/DEIN SCOREBOARD, eine Setup-Card mit 5 Sections, sticky CTA). toggleChip-Rueckfallbug gefixt (Definition war im ersetzten Block, PAGEERROR-Beweis via scripts/console-home.mjs, danach 7/7 e2e-sicht Shots).
+- glm-sicht auf neuem Home: 7/10 TV-Scoreboard-Anmutung... credibles Dart-Tool. Home-Finale-CSS: Chip-Kontrast #1e3a5c, nowrap 13.5px, Sektions-Rhythmus 18px, CTA-Gradient.
+- CALLER: 181/181 sc-Clips NEU generiert (Gen-Log GEN ALLE KOMPLETT: ok=181 fail=0): stability 0.95, CAPS+.-Artikulation, EQ highpass=110/Präsenz +6dB@3.2kHz/Tiefe -3dB@200/loudnorm -15LUFS. Backup: _backup-sc-alt-20261204 (181 Clips). Daniel-Broadcaster-Proben (sc-60/100/140) vorbereitet fuer Set-Wechsel.
+- vitest 206/206, deploy API active/health ok, LIVE 200.

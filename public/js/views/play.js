@@ -47,7 +47,7 @@ function renderSetup(view) {
   const nameInputs = names.map((n, i) => {
     const inp = el('input', {
       type: 'text', value: i === 0 ? n : n.startsWith('Spieler') ? '' : n,
-      'data-pi': i, placeholder: 'Spieler ' + (i + 1), maxlength: 24
+      'data-pi': i, placeholder: 'Spieler ' + (i + 1) + '...', maxlength: 24
     });
     inp.addEventListener('input', () => { delete inp.dataset.aid; }); // Hand-Edit loescht Konto-Verknuepfung
     return inp;
@@ -134,10 +134,20 @@ function renderSetup(view) {
   const inBtn = toggleChip('Double In', false, v => sel.doubleIn = v);
   const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), 'Dartboard-Eingabe');
   const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), 'Kamera zählt selbst');
-  const x01opts = el('div', {}, el('div', { class: 'row mt' }, outBtn, inBtn, boardBtn, camBtn));
+  const x01opts = el('div', { style: 'display:' + (sel.mode === 'x01' ? '' : 'none') },
+    el('div', { class: 'sect-head' }, 'Startpunktzahl'),
+    el('div', { class: 'row' }, ...startChips),
+    el('div', { class: 'sect-head' }, 'Match'),
+    el('div', { class: 'row' }, outBtn, inBtn),
+    ftLabel,
+    el('div', { class: 'row' }, ...ftChips),
+    setsLabel,
+    el('div', { class: 'row' }, ...setChips),
+    el('div', { class: 'row' }, boardBtn, camBtn)
+  );
 
   const startBtn = el('button', {
-    class: 'btn primary wide mt', onclick: () => {
+    class: 'btn primary', onclick: () => {
       const chosen = [...view.querySelectorAll('input[data-pi]')].map(inp => inp.value.trim()).filter(Boolean).slice(0, sel.count);
       if (!chosen.length) return toast('Mindestens ein Spielername');
       // KAY 11.11.: Account-IDs je Spieler mitnehmen (Freunde + eigener Account) —
@@ -176,7 +186,7 @@ function renderSetup(view) {
     }
   }, icon('i-plus'), 'Spiel starten');
 
-  const warmLine = el('p', { class: 'kicker', id: 'clipwarm', style: 'margin:6px 0 0;font-size:11px' }, '');
+  const warmLine = el('p', { class: 'setup-warmline', id: 'clipwarm' }, '');
   (function tickWarm() {
     const w = warmClipProgress();
     if (!w.running && w.total === 0) { import('/js/caller-voice.js').then(m => m.warmClipCache(6)).catch(() => {}); }
@@ -185,26 +195,22 @@ function renderSetup(view) {
   })();
 
   view.append(
-    el('p', { class: 'kicker' }, 'Spielen'),
-    warmLine,
-    el('h1', { class: 'display', style: 'margin:0 0 14px' }, 'Neues Spiel'),
-    el('div', { class: 'panel' },
-      el('h2', {}, 'Modus'),
+    el('div', { class: 'setup-hero' },
+      el('div', { class: 'setup-logo' }, 'DARTPRO'),
+      el('div', { class: 'setup-kicker' }, 'DEIN SCOREBOARD · 501')
+    ),
+    el('div', { class: 'setup-card' },
+      el('div', { class: 'sect-head first' }, 'Spielmodus'),
       el('div', { class: 'row' }, ...modeChips),
       x01opts,
-      el('div', { class: 'row mt' }, ...startChips),
-      ftLabel,
-      el('div', { class: 'row' }, ...ftChips),
-      setsLabel,
-      el('div', { class: 'row' }, ...setChips)
-    ),
-    el('div', { class: 'panel' },
-      el('h2', {}, 'Spieler', el('span', { class: 'sub' }, '1 bis 4, lokal & Freunde')),
+      el('div', { class: 'sect-head' }, 'Spieler · Anzahl'),
       el('div', { class: 'row' }, ...countChips),
       friendRows,
-      el('div', { class: 'grid mt', style: 'grid-template-columns:repeat(auto-fill,minmax(200px,1fr))' }, ...nameInputs)
+      ...nameInputs.map((inp, i) =>
+        el('div', { class: 'spinput', style: '--pc:' + PLAYER_COLORS[i] }, inp))
     ),
-    startBtn
+    el('div', { class: 'cta-bar' }, startBtn),
+    warmLine
   );
 }
 
@@ -213,7 +219,6 @@ function toggleChip(label, init, cb) {
   return b;
 }
 
-/* ---------------- X01: TV-Spielscreen ---------------- */
 function renderX01Game(view) {
   const session = store.state.session;
   const st = session.state;

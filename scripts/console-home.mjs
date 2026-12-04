@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ args: ["--mute-audio"] });
+const page = await browser.newPage();
+page.on("console", m => { if (m.type() === "error") console.log("CONSOLE:", m.text().slice(0, 300)); });
+page.on("pageerror", e => console.log("PAGEERROR:", String(e).slice(0, 300)));
+await page.goto("https://dart.gemivo.de/", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(2500);
+const boot = await page.evaluate(() => document.getElementById("boot-hint") ? document.getElementById("boot-hint").textContent : "weg");
+console.log("BOOT:", boot, "| view-kinder:", document.querySelector ? "n/a" : "");
+const kids = await page.evaluate(() => document.getElementById("view").children.length);
+console.log("VIEW-KINDER:", kids);
+await browser.close();
