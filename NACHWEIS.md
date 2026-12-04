@@ -111,3 +111,9 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - KAY: zu gruen, zu weiss, kein blau -> PDC-TV-NIGHT: Anthrazit #14161a + Gold + Spielerfarben; app.css KOMPLETT neu (18.7k, 234 Regeln, alle 190 Klassen, keine Schichten), Backup app.css.bak-schichten-20261204
 - Fixrunden: CTA fixed bottom 72px (nav-h-var-Falle: calc invalid -> Element im Off, ctacheck.mjs-Beweis y=1054->714), row-Basis flex-wrap, JS-Muell-el-Block aus CSS entfernt (Gate-Fund), LEGS-Duplikat-Killer
 - BEWEISE: sbprobe overlap=false + legBeforeContent none, 7/7 e2e-sicht, DUELL SHOT OK, glm-sicht 08-duell 7/10, ctacheck bottom 72px klickbar
+
+## CACHE-ENDLOESUNG + PDC-Stabilisierung (04.12. 16:56, Live 1.0.1796403402)
+- Ursache Endlos-Laeds: PWA-Chrome-Shortcut mit UR-SW-Cache (Navy-Altversion, Sackgassen-Mix alt/neu)
+- Loesung: SW-Selbstheilung im index.html-Boot (4s: unregister+caches.clear+reload, Guard), nginx js/css no-cache verifiziert, bootcss auf Anthrazit, sb-id grid-span-Fix, CTA bottom 72px (nav-h-var-Falle)
+- BEWEISE: oppo-heal2/end-Screenshots: App laedt am Oppo (Session-Daten LEG OE 25 sichtbar, PDC-Welt), ctacheck bottom 72px, sbprobe overlap false
+>> Rest: LEGS/Meta-Abstand + Heilungs-Hint-Optik (naechste Politur)
