@@ -257,7 +257,7 @@ function renderX01Game(view) {
     el('button', { class: 'gbtn danger', onclick: endEarly, title: 'Spiel beenden' }, el('span', {}, 'Beenden'))
   );
 
-  const cards = el('div', { class: 'scorecards duell', id: 'scorecards' });
+  const cards = el('div', { class: 'sb-table', id: 'scorecards' });
   const checkout = el('div', { class: 'checkout-banner', id: 'coline' });
   const visitbar = el('div', { class: 'visitbar', id: 'visitbar' });
   const pad = el('div', { class: 'pad', id: 'pad' });
@@ -484,37 +484,24 @@ function paintGame(view, session) {
     const scored = Math.max(0, st.start - rest);
     // KAY 02.12.: Kombi-Zeile pro Karte, sobald Rest im Aus (immer sichtbar, auch bei 3-4 Spielern)
     const coRoute = (!st.finished && st.doubleOut && rest >= 2 && rest <= 170) ? suggestCheckout(rest, 3) : null;
-    cards.append(el('div', { class: 'scorecard' + (turn ? ' turn' : ' dim'), style: `--pc:${color}` },
-      el('div', { class: 'sc-head' }, el('span', { class: 'sc-name' }, p.name), el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)),
-      el('div', { class: 'sc-rest num' + (restTickMemo[i] !== rest ? ' tick' : '') }, String(rest)),
-      el('div', { class: 'sc-progress' }, el('div', { class: 'sc-progress-fill', style: `width:${Math.min(100, scored / st.start * 100)}%` })),
-      el('div', { class: 'sc-meta' },
-        el('span', { class: 'sc-turn' }, turn ? 'AM ZUG' : ''),
-        st.setsTo ? el('span', { class: 'sets-score' }, `Sets ${st.setsWon[i]}`) : '',
-        el('span', { class: 'sc-avg', title: 'Ø im aktuellen Leg / Ø im ganzen Spiel' }, (st.players.length >= 3 ? 'L' : 'Leg ') + 'Ø ' + fmtA(avgs.leg) + ' · ' + (st.players.length >= 3 ? 'M' : 'Match ') + 'Ø ' + fmtA(avgs.match)),
-        el('span', {}, lv != null ? `Last ${lv.points}` : `${darts} Darts`)
+    // KAY: Würfe-Zellen — aktiver Spieler: aktuelle Visit, sonst letzte abgeschlossene Visit
+    const throwCodes = turn
+      ? st.leg.visit.slice()
+      : (lv ? lv.darts.slice(-3) : []);
+    while (throwCodes.length < 3) throwCodes.push('');
+    cards.append(el('div', { class: 'sb-row' + (turn ? ' active' : ' dim'), style: `--pc:${color}` },
+      el('div', { class: 'sb-name' }, el('span', { class: 'sb-marker' }), el('b', {}, p.name), el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)),
+      el('div', { class: 'sb-throws' }, ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
+      el('div', { class: 'sb-rest num' + (restTickMemo[i] !== rest ? ' tick' : '') }, String(rest)),
+      el('div', { class: 'sb-meta' },
+        'LEG Ø ' + fmtA(avgs.leg) + ' · MATCH Ø ' + fmtA(avgs.match)
+        + (st.setsTo ? ' · Sets ' + st.setsWon[i] : '')
+        + ' · ' + (lv != null ? 'Last ' + lv.points : darts + ' Darts')
       ),
-      ...(coRoute ? [el('div', { class: 'co-mini num' }, 'CO ' + coRoute.join(' '))] : [])
+      ...(coRoute && turn ? [el('div', { class: 'co-mini num' }, 'CO ' + coRoute.join(' '))] : [])
     ));
     restTickMemo[i] = rest;
   });
-
-  // Checkout dauerhaft sichtbar
-  // KAY 02.12.: Kombinationen IMMER zeigen, sobald jemand im Aus ist (aktueller Spieler + Banner)
-  if (!st.finished && st.doubleOut) {
-    paintBanner(view, st.leg.remaining[st.current], 3 - st.leg.visit.length, matchPoint(st, st.current));
-  } else {
-    const co = view.querySelector('#coline');
-    if (co) co.innerHTML = '';
-  }
-
-  // Last visit
-  const vb = view.querySelector('#visitbar');
-  vb.innerHTML = '';
-  for (let i = 0; i < 3; i++) {
-    const code = st.leg.visit[i];
-    vb.append(el('div', { class: 'dartpill' + (code ? '' : ' empty') }, code || String(i + 1)));
-  }
 }
 
 /* ---- Wurf: sofort, Caller + Haptik + Gross-Momente ---- */

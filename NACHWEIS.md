@@ -63,3 +63,10 @@
 ## Home-Finalisierung (04.12. 14:22, Live 1.0.1796394117)
 - Waechter-Progression Home: 5.2 -> 5.8 -> 6.4 -> Finale (Chips #16304d !important durchgesetzt, Hero .setup-logo 34px, opt-Chip-Umbruch). Computed-Style-Beweise: chipColor rgb(22,48,77), logoSize 34px, optWrap normal (scripts/chip-check.mjs).
 - Caller-E2E-Beweis: scripts/e2e-caller-beweis2.mjs loggt sc-139.mp3-Request nach Visit 2xT20+T19 (Ansage-Verhalten + neue Clips verkettet bewiesen).
+
+## SPIEL-SCREEN: TV-Scoreboard-Tabelle nach Darts-Pro-Vorbild (04.12. 14:33, Live 1.0.1796394821)
+- Referenz: Play-Store-Screenshots Darts Pro Multiplayer via curl + glm-sicht analysiert: Spiel-Screen = ZEILEN-Layout mit Name | Wuerfe | REST riesig
+- Umbau: paintGame + Container .sb-table mit Zeilen sb-name/marker/legboxes | sb-throws | sb-rest clamp 34-46px + sb-meta, aktive Zeile Sky-Tint + inset-Border
+- Erst-Deploy hatte Klammer-Fehler Tiefe 1, Chrome meldete Unexpected token export — Closer nachgezogen, Tiefe 0 bewiesen, console-home 0 PAGEERROR
+- BEWEISE: e2e-duell.mjs DUELL SHOT OK + glm-sicht TV-Scoreboard-Vibe 7/10 + Oppo-adb-Screenshot bestaetigt Tabelle in Kays laufender Session Rest 483 + vitest 206/206 nach Zweitlauf
+- e2e-multi-layout sc-name auf sb-name umgestellt

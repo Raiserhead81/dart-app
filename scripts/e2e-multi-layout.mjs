@@ -64,7 +64,7 @@ if (!bannerVisible) {
 console.log('BANNER:', await page1.locator('#coline').innerText().catch(() => '(leer)'));
 
 console.log('PILLS:', JSON.stringify(await page1.evaluate(() => [...document.querySelectorAll('.dartpill')].map(e => e.textContent.trim()))));
-console.log('NAMES:', JSON.stringify(await page1.evaluate(() => [...document.querySelectorAll('.sc-name')].map(e => e.textContent.trim()))));
+console.log('NAMES:', JSON.stringify(await page1.evaluate(() => [...document.querySelectorAll('.sb-name')].map(e => e.textContent.trim()))));
 
 // 3. Caller-Zahl-Beweis (kein hard fail)
 await page1.locator('.padkey.hot', { hasText: 'T20' }).click();
