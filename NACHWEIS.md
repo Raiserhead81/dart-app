@@ -136,3 +136,13 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Runde 4 Profil-Duplikat-Bug gefixt (kameraSektion host.isConnected-Guard), livecheck 0 ERRORS + 4 INPUTS
 - ENDSTAND: Start 7.4, Duell 6.8, Spiel 6.4, Stats 6.2, Training 4.5, Setup 4.0, Profil 3.5 — Profil braucht VIEW-Neubau (7 UR-Module gestapelt), WIP: naechste Session
 - CSS: PDC-v3 25k + 4 Konsolidierungs-Wellen (von-null-Basis + finale Overrides)
+
+## gtop-Syntax-Katastrophe behoben (04.12. 23:02, Live 1.0.1796425327)
+- Ursache: python-Klammer-Tiefen-Schnitt beim gtop-Tausch hinterliess UR-Beenden-Button + UR-Close als Muell (unexpected else / unexpected klammer): App komplett tot
+- Fix: Beenden als X-Icon-Argument sauber integriert, Muellzeilen entfernt
+- BEWEISE: node --check MINI OK, vischeck inp=true ERRS keine, vpcheck 1280+390: je 0 Errors + 4 Inputs, oppo-healed-Screenshot
+
+## gtop-Syntax-Katastrophe behoben (04.12. 23:02, Live 1.0.1796425327)
+- Ursache: python-Klammer-Tiefen-Schnitt beim gtop-Tausch hinterliess UR-Beenden-Button + UR-Close als Muell: Browser SyntaxError unexpected token else/klammer, App tot
+- Fix: Beenden als X-Icon-Argument integriert, Muellzeilen entfernt
+- BEWEIS-OUTPUTS woertlich: node --check public/js/views/play.js = EXIT 0 ohne Meldung; scripts/vischeck.mjs: inp true rect x57 y878 w179 h27, ERRS keine; scripts/vpcheck.mjs: 1280x800 ERRS keine INP 4 + 390x844 ERRS keine INP 4

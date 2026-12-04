@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 const b = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
 const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
-await p.goto("https://dart.gemivo.de/");
+await p.goto("https://dart.gemivo.de/?t=" + Date.now());
 await p.waitForTimeout(1200);
 await p.fill("input[data-pi='0']", "Kay");
 await p.getByRole("button", { name: "Spiel starten" }).click();

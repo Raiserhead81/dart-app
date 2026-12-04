@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({ args: ["--mute-audio"] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
-await page.goto("https://dart.gemivo.de/", { waitUntil: "domcontentloaded" });
+await page.goto("https://dart.gemivo.de/?t=" + Date.now(), { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(400);
 await page.locator("button.chip.num").filter({ hasText: /^2$/ }).first().click();
 await page.waitForTimeout(150);

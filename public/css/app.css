@@ -453,3 +453,18 @@ ul li { color: #c5cad3; }
 .panel .sub { display: block !important; margin: -4px 0 10px !important; line-height: 1.5 !important; color: #8a919e !important; }
 .footline a { color: #e2b13c !important; font-size: 13px; }
 .footline { margin: 18px 0 6px; }
+
+/* === Design-Finale: gtop-Icons + Schritte + Wuerfe-Gruppe === */
+.gbtn.icon { min-width: 40px !important; min-height: 36px !important; padding: 0 10px !important; }
+.gbtn .ic { width: 18px; height: 18px; }
+.gbtn.cam.on { background: #e2b13c !important; color: #231a05 !important; border-color: #e2b13c !important; }
+.padmode { color: #eceef2 !important; font-size: 12px !important; font-weight: 900 !important; letter-spacing: .04em !important; }
+.padmode.on { background: #e2b13c !important; color: #231a05 !important; }
+.snr { display: inline-flex; width: 18px; height: 18px; border-radius: 6px; background: #e2b13c; color: #231a05; font-size: 11px; font-weight: 900; align-items: center; justify-content: center; margin-right: 7px; }
+.sb-throws { border: 1px dashed #3f434d; border-radius: 10px; padding: 6px 8px; align-items: center; }
+.sb-throws-label { font-size: 8px; font-weight: 800; letter-spacing: .12em; color: #6b7280; }
+.sb-row.active .sb-throws { border-color: #6b5a2e; }
+.sb-circle-num { font-size: 22px; }
+.sb-circle circle { stroke-width: 6; }
+.gtop { align-items: center; gap: 6px; }
+.glabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

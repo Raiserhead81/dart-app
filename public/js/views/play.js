@@ -153,7 +153,7 @@ function renderSetup(view) {
   const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), 'Dartboard-Eingabe');
   const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), 'Kamera zählt selbst');
   const x01opts = el('div', { style: 'display:' + (sel.mode === 'x01' ? '' : 'none') },
-    el('div', { class: 'sect-head' }, 'Startpunktzahl'),
+    el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '2'), ' Startpunktzahl'),
     el('div', { class: 'row' }, ...startChips),
     el('div', { class: 'sect-head' }, 'Match'),
     el('div', { class: 'row' }, outBtn, inBtn),
@@ -198,7 +198,7 @@ function renderSetup(view) {
       // abgeschnittenen Clips, Reihenfolge 100%.
       unlockAudio();
       warmAudioPool(6);
-      warmClipCache(6); // KAY: ALLE Caller-Clips vorab in den Browser-Cache
+      warmClipCache(2);
       if (sel.mode === 'x01') preloadForRest(sel.start);
       rerender();
     }
@@ -207,7 +207,7 @@ function renderSetup(view) {
   const warmLine = el('p', { class: 'setup-warmline', id: 'clipwarm' }, '');
   (function tickWarm() {
     const w = warmClipProgress();
-    if (!w.running && w.total === 0) { import('/js/caller-voice.js').then(m => m.warmClipCache(6)).catch(() => {}); }
+    if (!w.running && w.total === 0) { import('/js/caller-voice.js').then(m => m.warmClipCache(2)).catch(() => {}); }
     warmLine.textContent = w.running ? 'Caller wird geladen \u2026 ' + Math.round(w.done / Math.max(1, w.total) * 100) + ' %' : '';
     if (w.running) setTimeout(tickWarm, 500);
   })();
@@ -218,10 +218,10 @@ function renderSetup(view) {
       el('div', { class: 'setup-kicker' }, 'DEIN SCOREBOARD')
     ),
     el('div', { class: 'setup-card' },
-      el('div', { class: 'sect-head first' }, 'Spielmodus'),
+      el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' Spielmodus'),
       el('div', { class: 'row' }, ...modeChips),
       x01opts,
-      el('div', { class: 'sect-head' }, 'Spieler · Anzahl'),
+      el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Spieler'),
       el('div', { class: 'row' }, ...countChips),
       friendRows,
       profileRows,
@@ -245,11 +245,12 @@ function renderX01Game(view) {
   view.className = 'view view-game';
 
   const top = el('div', { class: 'gtop' },
+    el('button', { class: 'gbtn icon', onclick: endEarly, title: 'Beenden' }, icon('i-x')),
     el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'Double Out' : 'Straight Out'}`),
     el('span', { class: 'spacer' }),
-    el('button', { class: 'gbtn', onclick: () => undo(session), title: 'Undo' }, icon('i-undo'), el('span', { class: 'hide-sm' }, 'Undo')),
-    session.useBoard ? el('button', { class: 'gbtn', onclick: () => showBoardOverlay(session) }, icon('i-target'), el('span', { class: 'hide-sm' }, 'Scheibe')) : '',
-    el('button', { class: 'gbtn' + (session.useCamera ? ' danger' : ''), id: 'camtoggle', onclick: (e) => {
+    el('button', { class: 'gbtn icon', onclick: () => undo(session), title: 'Undo' }, icon('i-undo')),
+    session.useBoard ? el('button', { class: 'gbtn icon', onclick: () => showBoardOverlay(session), title: 'Scheibe' }, icon('i-target')) : '',
+    el('button', { class: 'gbtn icon cam' + (session.useCamera ? ' on' : ''), id: 'camtoggle', onclick: (e) => {
       session.useCamera = !session.useCamera;
       store.save();
       if (session.useCamera) {
@@ -264,16 +265,15 @@ function renderX01Game(view) {
           zeigeKorrekturBanner(session, document.getElementById('view'), seg, punkt);
           firePad(session, document.getElementById('view'), () => makeThrow(seg.k === 'outer' ? 'outer' : seg.k, seg.n));
         });
-        e.currentTarget.classList.add('danger');
+        e.currentTarget.classList.add('on');
       } else {
         unmountCam();
         const h = document.getElementById('camhost'); if (h) h.remove();
         const vg = document.querySelector('.view-game'); if (vg) vg.style.paddingTop = '';
-        e.currentTarget.classList.remove('danger');
+        e.currentTarget.classList.remove('on');
       }
-    }, title: 'Kamera zählt selbst' }, icon('i-target'), el('span', { class: 'hide-sm' }, session.useCamera ? 'Kamera: AN' : 'Kamera: AUS')),
-    (matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || /; wv\)/.test(navigator.userAgent)) ? '' : el('button', { class: 'gbtn', onclick: () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }, title: 'Vollbild' }, icon('i-target'), el('span', { class: 'hide-sm' }, 'Vollbild')),
-    el('button', { class: 'gbtn danger', onclick: endEarly, title: 'Spiel beenden' }, el('span', {}, 'Beenden'))
+    }, title: 'Kamera' }, icon('i-camera'))
+    , el('button', { class: 'gbtn icon', onclick: endEarly, title: 'Beenden' }, icon('i-x'))
   );
 
   const cards = el('div', { class: 'sb-table', id: 'scorecards' });
@@ -532,7 +532,7 @@ function paintGame(view, session) {
     el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)
   )
 ),
-      el('div', { class: 'sb-throws' }, ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
+      el('div', { class: 'sb-throws' }, el('span', { class: 'sb-throws-label' }, 'WÜRFE'), ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
       scorecircle(i, rest, scored, st, restTickMemo),
       darts > 0 ? el('div', { class: 'sb-meta' },
         el('span', { class: 'sb-kpi' }, 'LØ ' + fmtA(avgs.leg)),

@@ -5,7 +5,7 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", e => errors.push(String(e).slice(0, 200)));
 page.on("console", m => { if (m.type() === "error") errors.push("CONSOLE: " + m.text().slice(0, 200)); });
-await page.goto("https://dart.gemivo.de/", { waitUntil: "domcontentloaded" });
+await page.goto("https://dart.gemivo.de/?t=" + Date.now(), { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(1200);
 await page.fill("input[data-pi='0']", "Kay");
 await page.getByRole("button", { name: "Spiel starten" }).click();
