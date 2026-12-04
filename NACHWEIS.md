@@ -96,3 +96,7 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Emoji-Scan sauber, keine Reste in views/js
 - Finale-CSS: VORSCHAU-Badges kollisionsfrei unten-rechts, Kontext-Kontraste dunkel/hell getrennt, Scroll-Padding 130px, legbox 9px, dartpill.empty gruen-gold
 - Waechter: 02 von 4.5 auf 6.4 gefixt, 05-setup 7.9 Bestwert, Rest 6.4-7.4. Modell-Navy-Bias gegen Kays bewusste Gruen-Gold-Welt dokumentiert.
+
+## Caller: Zahlen ueber 10 euphorisch+laut (04.12. 15:52)
+- KAY: Ansagen >10 lauter + euphorischer: 170 Clips sc-11..180 neu generiert (stability 0.45, style 0.75, CAPS mit Ausrufezeichen) + EQ loudnorm I=-13/TP-1.0
+- Beweis: volumedetect sc-45 +1.8dB, sc-100 +2.4dB, sc-140 +3.2dB, sc-170 +2.7dB; 0-10 bleiben ruhig, Backup _backup-sc-aktuell-20261204
