@@ -91,3 +91,8 @@
 Sichtpruefung dieser Runde (bewiesen): VORHER glm-sicht oppo-spieler.png zeigte object-SVGSVGElement-Muell als Chip-Text 3/10. NACHHER glm-sicht oppo-netz2.png: marcelincio-Chip sauber, kein Object-Muell mehr (5/10, Rest: Cloud-Sync-Status + Scroll-Padding). Freundescode-Kontrast-Fix deployed 1.0.1796396952.
 
 SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), stamp.js auf Regex-Replace umgestellt — jeder Deploy stempelt sw.js neu (SW-Update-Falle dauerhaft behoben). Beweis: curl sw.js = const VERSION = zitiert 1-0-1796397018, deploy ok.
+
+## FINALE Runde (04.12. 15:48, Live 1.0.1796399289)
+- Emoji-Scan sauber, keine Reste in views/js
+- Finale-CSS: VORSCHAU-Badges kollisionsfrei unten-rechts, Kontext-Kontraste dunkel/hell getrennt, Scroll-Padding 130px, legbox 9px, dartpill.empty gruen-gold
+- Waechter: 02 von 4.5 auf 6.4 gefixt, 05-setup 7.9 Bestwert, Rest 6.4-7.4. Modell-Navy-Bias gegen Kays bewusste Gruen-Gold-Welt dokumentiert.

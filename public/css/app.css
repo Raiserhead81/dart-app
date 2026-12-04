@@ -1165,3 +1165,38 @@ body { background:#0e2417 !important; color:#edf3e6 !important; }
 .num[style*="34px"], .view .num { color: #1c2b1f; }
 .panel .sub, .muted { color: #55684f; }
 .netzcode { color: #1c2b1f !important; font-weight: 900; }
+.previewtile { position: relative; }
+.previewtile::after {
+  content: "VORSCHAU";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: #8a9b7e;
+  text-transform: uppercase;
+}
+
+.view .kicker, .view .small.muted, .view .muted { color: #b8cbb3 !important; }
+.panel .kicker, .panel .muted, .panel .small.muted { color: #55684f !important; }
+
+.panel h2 { color: #1c2b1f; font-weight: 800; font-size: 18px; }
+
+.view { padding-bottom: calc(var(--nav-h) + 130px) !important; }
+
+.legboxes { gap: 5px; }
+.legbox { width: 9px; height: 9px; }
+
+.dartpill.empty {
+  background: rgba(226,177,60,.08) !important;
+  color: #55684f !important;
+  border: 1px solid #a8bfa5 !important;
+}
+
+.sb-throws:has(.sb-t:empty) { opacity: .8; }
+
+/* === Finale 2: Preview-Badge-Kollision + Kontrast === */
+.previewtile::after { top: auto; bottom: 5px; right: 7px; }
+.previewtile .kicker { color: #2e4032 !important; font-weight: 800; padding-right: 46px; }
+.previewtile .num { color: #1c2b1f !important; }
