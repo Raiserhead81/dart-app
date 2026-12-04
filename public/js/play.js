@@ -1,0 +1,931 @@
+// Spiel-Ansicht: TV-Broadcast-Layout (DartCounter-Sprache: grosse farbige Spielerkarten,
+// riesige Scores). Zahlenpad ist die Haupteingabe — Tap zaehlt SOFORT, Auto-Weiter nach
+// 3 Darts. Board nur optional als Overlay ("Scheibe zeigen", Standard aus).
+
+import { newX01, applyDart, averages, setupFromSettings } from '/js/core/x01.js';
+import { newCricket, applyCricketDart, cricketNextTurn } from '/js/core/cricket.js';
+import { buildX01GameRecord } from '/js/core/result.js';
+import { makeThrow } from '/js/core/segments.js';
+import { checkoutAlternatives, suggestCheckout } from '/js/core/checkout.js';
+import { addGame } from '/js/core/storage.js';
+import { buildBoard } from '/js/board.js';
+import { el, icon, toast, uid } from '/js/util.js';
+import { getAuth } from '/js/api.js';
+import { callVisitEnd, callGameShot, callSetWon, callWhatPerformance, callBigFish, clearQueue, flushPending, callerBusyMs, callerSettings, preloadForRest, unlockAudio, warmAudioPool, warmClipCache, warmClipProgress } from '/js/caller-voice.js';
+import { newRecordsBroken } from '/js/core/records.js';
+import { turnHoldMs } from '/js/core/turnhold.js';
+import { padThrow, padSpecial, pushSnapshot, popSnapshot, checkoutLine, HAPTIC } from '/js/core/pad.js';
+import { activePlayer, store, rerender } from '/js/app.js';
+import { cricketMarksTable } from '/js/views/cricket-ui.js';
+import { mountCam, unmountCam, toggleAufnahme, tapEingabeAnbinden, autoKalibriere, leseAnsichtsZoom, starteKorrekturTap, segVonPixel } from '/js/views/camera.js';
+import { saveCal, setCal, camCalRef, gitterTest } from '/js/views/camera.js';
+import { lerneAusKorrektur } from '/js/core/camera-engine.js';
+
+const STARTS = [101, 170, 301, 501, 701, 1001];
+const restTickMemo = {}; // letzter Rest je Spieler — fuer den Score-Tick beim Wechsel
+export const PLAYER_COLORS = ['#ff7f2a', '#ff4757', '#2dd4bf', '#a78bfa'];
+
+function buzz(pattern) {
+  try { navigator.vibrate && navigator.vibrate(pattern); } catch (e) { /* egal */ }
+}
+
+export function renderPlay(view, arg) {
+  const session = store.state.session;
+  if (session && session.type === 'cricket') return renderCricketGame(view);
+  if (session && session.type === 'x01') return renderX01Game(view);
+  return renderSetup(view);
+}
+
+/* ---------------- Setup ---------------- */
+function renderSetup(view) {
+  try { unmountCam(); } catch (e) {} // Spiel vorbei => Kamera aus
+  const profiles = store.state.profiles.map(p => p.name);
+  const names = [...new Set([activePlayer(), ...profiles, 'Spieler 2', 'Spieler 3', 'Spieler 4'])].slice(0, 4);
+  // KAY-NEU: gemerkte Voreinstellung — zuletzt genutzte Kombi ist vorausgewaehlt
+  const sel = { ...setupFromSettings(store.state.settings), doubleOut: true, doubleIn: false, count: 1, useBoard: false };
+
+  const nameInputs = names.map((n, i) => {
+    const inp = el('input', {
+      type: 'text', value: i === 0 ? n : n.startsWith('Spieler') ? '' : n,
+      'data-pi': i, placeholder: 'Spieler ' + (i + 1) + '...', maxlength: 24
+    });
+    inp.addEventListener('input', () => { delete inp.dataset.aid; }); // Hand-Edit loescht Konto-Verknuepfung
+    return inp;
+  });
+
+  // KAY 11.11.: GLEICHE Spieler lokal wie im Netzwerk — Freunde direkt antippbar,
+  // Statistik laeuft dann lokal + online zusammen (Sync stellt Spiele allen Beteiligten zu).
+  const friendRows = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin:2px 0 8px' });
+  const fillFriend = (name, userId) => {
+    let inp = nameInputs.find(i2 => !i2.value.trim() && i2.dataset.pi !== '0') || nameInputs.find(i2 => !i2.value.trim());
+    if (!inp && sel.count < 4) {
+      // KAY 04.12.: Freund-Chip erhoehlt automatisch die Spieler-Anzahl
+      sel.count++;
+      countChips.forEach(c => c.classList.remove('on'));
+      countChips[sel.count - 1].classList.add('on');
+      inp = nameInputs[sel.count - 1];
+    }
+    if (!inp) return toast('Alle Felder belegt');
+    inp.value = name;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.dataset.aid = String(userId); // NACH dispatch setzen (Listener loescht aid)
+    buzz(HAPTIC.tap);
+  };
+  const renderFriendChips = () => {
+    friendRows.innerHTML = '';
+    const friends = store.state.friends || [];
+    if (!friends.length) return;
+    friendRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, 'Netzwerk:'));
+    for (const f of friends) {
+      friendRows.append(el('button', { class: 'chip', onclick: () => fillFriend(f.name, f.userId) }, icon('i-users'), ' ', f.name));
+    }
+  };
+  renderFriendChips();
+  const profileRows = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin:2px 0 8px' });
+  const renderProfileChips = () => {
+    profileRows.innerHTML = '';
+    const profiles = store.state.profiles || [];
+    if (!profiles.length) return;
+    profileRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, 'Profile:'));
+    for (const p of profiles) {
+      profileRows.append(el('button', { class: 'chip', onclick: () => fillFriend(p.name, p.accountId) }, p.name));
+    }
+  };
+  renderProfileChips();
+  if (getAuth()?.token && !(store.state.friends || []).length && !store.state.friendsLoaded) {
+    store.state.friendsLoaded = true; // nur einmal pro App-Start automatisch
+    import('/js/api.js').then(({ api }) => api.friends().then(fs => {
+      store.state.friends = (fs || []).map(f => ({ userId: f.userId ?? f.id, name: f.name }));
+      store.save(); renderFriendChips();
+    })).catch(() => {});
+  }
+
+  const startChips = STARTS.map(s => el('button', {
+    class: 'chip num' + (s === sel.start ? ' on' : ''), onclick: (e) => {
+      sel.start = s;
+      startChips.forEach(c => c.classList.remove('on'));
+      e.currentTarget.classList.add('on');
+    }
+  }, String(s)));
+
+  const ftLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' },
+    sel.setsTo > 0 ? 'Legs pro Satz (Set)' : 'Legs fürs ganze Match (First to)');
+  const ftChips = [1, 2, 3, 5].map(n => el('button', {
+    class: 'chip long' + (n === sel.firstTo ? ' on' : ''), onclick: (e) => {
+      sel.firstTo = n;
+      ftChips.forEach(c => c.classList.remove('on'));
+      e.currentTarget.classList.add('on');
+    }
+  }, `First to ${n}`));
+
+  // KAY-NEU: Sätze konfigurierbar — Best of N oder nur Legs (Default)
+  sel.setsTo = store.state.settings.lastSetsTo || 0;
+  const setsLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' }, 'Sätze');
+  const setChips = [0, 3, 5, 7].map(n => el('button', {
+    class: 'chip long' + (sel.setsTo === n ? ' on' : ''), onclick: (e) => {
+      sel.setsTo = n;
+      store.state.settings.lastSetsTo = n;
+      ftLabel.textContent = sel.setsTo > 0 ? 'Legs pro Satz (Set)' : 'Legs fürs ganze Match (First to)';
+      setChips.forEach(c => c.classList.remove('on'));
+      e.currentTarget.classList.add('on');
+    }
+  }, n === 0 ? 'Keine Sets' : `Best of ${n} Sets`));
+
+  const countChips = [1, 2, 3, 4].map(n => el('button', {
+    class: 'chip num' + (n === 1 ? ' on' : ''), onclick: (e) => {
+      sel.count = n;
+      countChips.forEach(c => c.classList.remove('on'));
+      e.currentTarget.classList.add('on');
+    }
+  }, String(n)));
+
+  const modeChips = [['x01', 'X01'], ['cricket', 'Cricket'], ['cutthroat', 'Cut-Throat']].map(([v, label]) => el('button', {
+    class: 'chip' + (v === sel.mode ? ' on' : ''), onclick: (e) => {
+      sel.mode = v;
+      modeChips.forEach(c => c.classList.remove('on'));
+      e.currentTarget.classList.add('on');
+      x01opts.style.display = v === 'x01' ? '' : 'none';
+    }
+  }, label));
+
+  const outBtn = toggleChip('Double Out', true, v => sel.doubleOut = v);
+  const inBtn = toggleChip('Double In', false, v => sel.doubleIn = v);
+  const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), 'Dartboard-Eingabe');
+  const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), 'Kamera zählt selbst');
+  const x01opts = el('div', { style: 'display:' + (sel.mode === 'x01' ? '' : 'none') },
+    el('div', { class: 'sect-head' }, 'Startpunktzahl'),
+    el('div', { class: 'row' }, ...startChips),
+    el('div', { class: 'sect-head' }, 'Match'),
+    el('div', { class: 'row' }, outBtn, inBtn),
+    ftLabel,
+    el('div', { class: 'row' }, ...ftChips),
+    setsLabel,
+    el('div', { class: 'row' }, ...setChips),
+    el('div', { class: 'row' }, boardBtn, camBtn)
+  );
+
+  const startBtn = el('button', {
+    class: 'btn primary', onclick: () => {
+      const chosen = [...view.querySelectorAll('input[data-pi]')].map(inp => inp.value.trim()).filter(Boolean).slice(0, sel.count);
+      if (!chosen.length) return toast('Mindestens ein Spielername');
+      // KAY 11.11.: Account-IDs je Spieler mitnehmen (Freunde + eigener Account) —
+      // damit lokale Spiele beim Sync allen Beteiligten zugestellt werden.
+      const aids = [...view.querySelectorAll('input[data-pi]')].map(inp => inp.dataset.aid || null).slice(0, sel.count);
+      if (sel.mode === 'x01') {
+        const st = newX01({ start: sel.start, players: chosen, doubleOut: sel.doubleOut, doubleIn: sel.doubleIn, firstTo: sel.firstTo, setsTo: sel.setsTo, id: uid() });
+        st.accountIds = chosen.map((nm, i) => aids[i] ? Number(aids[i]) : (getAuth() && getAuth().name === nm ? getAuth().userId : null));
+        store.state.session = { type: 'x01', state: st, snapshots: [], useBoard: sel.useBoard, useCamera: !!sel.useCamera, date: new Date().toISOString() };
+      } else {
+        const st = newCricket({ players: chosen, cutThroat: sel.mode === 'cutthroat' });
+        st.accountIds = chosen.map((nm, i) => aids[i] ? Number(aids[i]) : (getAuth() && getAuth().name === nm ? getAuth().userId : null));
+        store.state.session = { type: 'cricket', state: st, snapshots: [], useBoard: sel.useBoard, useCamera: !!sel.useCamera, date: new Date().toISOString() };
+      }
+      store.state.settings.lastMode = sel.mode;
+      store.state.settings.lastStart = sel.start;
+      store.state.settings.lastFirstTo = sel.firstTo;
+      store.state.settings.lastSetsTo = sel.setsTo;
+      store.save();
+      window.__DARTPRO_SESSION_ACTIVE = true;
+      // KAY-NEU: Auto-Fullscreen im selben Tap (Geste-Constraint) — ohne Browserleiste
+      try {
+        const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        if (!standalone && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) { /* egal */ }
+      // iOS-PWA: Audio-Element-Pool JETZT (in der User-Geste) vorbereiten, damit
+      // mitten im Spiel kein Element mehr erzeugt/entsperrt werden muss -> keine
+      // abgeschnittenen Clips, Reihenfolge 100%.
+      unlockAudio();
+      warmAudioPool(6);
+      warmClipCache(6); // KAY: ALLE Caller-Clips vorab in den Browser-Cache
+      if (sel.mode === 'x01') preloadForRest(sel.start);
+      rerender();
+    }
+  }, icon('i-plus'), 'Spiel starten');
+
+  const warmLine = el('p', { class: 'setup-warmline', id: 'clipwarm' }, '');
+  (function tickWarm() {
+    const w = warmClipProgress();
+    if (!w.running && w.total === 0) { import('/js/caller-voice.js').then(m => m.warmClipCache(6)).catch(() => {}); }
+    warmLine.textContent = w.running ? 'Caller wird geladen \u2026 ' + Math.round(w.done / Math.max(1, w.total) * 100) + ' %' : '';
+    if (w.running) setTimeout(tickWarm, 500);
+  })();
+
+  view.append(
+    el('div', { class: 'setup-hero' },
+      el('div', { class: 'setup-logo' }, 'DARTPRO'),
+      el('div', { class: 'setup-kicker' }, 'DEIN SCOREBOARD')
+    ),
+    el('div', { class: 'setup-card' },
+      el('div', { class: 'sect-head first' }, 'Spielmodus'),
+      el('div', { class: 'row' }, ...modeChips),
+      x01opts,
+      el('div', { class: 'sect-head' }, 'Spieler · Anzahl'),
+      el('div', { class: 'row' }, ...countChips),
+      friendRows,
+      profileRows,
+      ...nameInputs.map((inp, i) =>
+        el('div', { class: 'spinput', style: '--pc:' + PLAYER_COLORS[i] }, inp))
+    ),
+    el('div', { class: 'cta-bar' }, startBtn),
+    warmLine
+  );
+}
+
+function toggleChip(label, init, cb) {
+  const b = el('button', { class: 'chip' + (init ? ' on' : ''), onclick: () => { const on = b.classList.toggle('on'); cb(on); } }, label);
+  return b;
+}
+
+function renderX01Game(view) {
+  const session = store.state.session;
+  const st = session.state;
+  view.innerHTML = '';
+  view.className = 'view view-game';
+
+  const top = el('div', { class: 'gtop' },
+    el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'Double Out' : 'Straight Out'}`),
+    el('span', { class: 'spacer' }),
+    el('button', { class: 'gbtn', onclick: () => undo(session), title: 'Undo' }, icon('i-undo'), el('span', { class: 'hide-sm' }, 'Undo')),
+    session.useBoard ? el('button', { class: 'gbtn', onclick: () => showBoardOverlay(session) }, icon('i-target'), el('span', { class: 'hide-sm' }, 'Scheibe')) : '',
+    el('button', { class: 'gbtn' + (session.useCamera ? ' danger' : ''), id: 'camtoggle', onclick: (e) => {
+      session.useCamera = !session.useCamera;
+      store.save();
+      if (session.useCamera) {
+        const host = document.getElementById('camhost') || (() => {
+          const h = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#070b09;padding:6px 8px 4px;box-sizing:border-box' });
+          document.body.append(h);
+          const vg = document.querySelector('.view-game');
+          if (vg) { vg.style.paddingTop = 'calc(55vh + 10px)'; vg.style.minHeight = '0'; vg.style.height = 'auto'; }
+          return h;
+        })();
+        mountCam(host, (seg, punkt) => {
+          zeigeKorrekturBanner(session, document.getElementById('view'), seg, punkt);
+          firePad(session, document.getElementById('view'), () => makeThrow(seg.k === 'outer' ? 'outer' : seg.k, seg.n));
+        });
+        e.currentTarget.classList.add('danger');
+      } else {
+        unmountCam();
+        const h = document.getElementById('camhost'); if (h) h.remove();
+        const vg = document.querySelector('.view-game'); if (vg) vg.style.paddingTop = '';
+        e.currentTarget.classList.remove('danger');
+      }
+    }, title: 'Kamera zählt selbst' }, icon('i-target'), el('span', { class: 'hide-sm' }, session.useCamera ? 'Kamera: AN' : 'Kamera: AUS')),
+    (matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || /; wv\)/.test(navigator.userAgent)) ? '' : el('button', { class: 'gbtn', onclick: () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }, title: 'Vollbild' }, icon('i-target'), el('span', { class: 'hide-sm' }, 'Vollbild')),
+    el('button', { class: 'gbtn danger', onclick: endEarly, title: 'Spiel beenden' }, el('span', {}, 'Beenden'))
+  );
+
+  const cards = el('div', { class: 'sb-table', id: 'scorecards' });
+  const checkout = el('div', { class: 'checkout-banner', id: 'coline' });
+  const visitbar = el('div', { class: 'visitbar', id: 'visitbar' });
+  const pad = el('div', { class: 'pad', id: 'pad' });
+
+  view.append(top, cards, checkout, visitbar, pad);
+
+  // KAY: KAMERA VOLLAUTO (X01) - PiP oben, erkennt Wuerfe, zaehlt SELBST (3s Korrektur)
+  if (session.useCamera) {
+    // Mit Kamera brauchst du das Zahlenpad nicht: einklappen, MISS + Pad-Toggle bleiben
+    pad.style.display = 'none';
+    const padToggleTxt = el('span', {}, 'Zahlenpad');
+    const manualRow = el('div', { class: 'row', style: 'gap:8px' },
+      el('button', { class: 'padkey miss', style: 'flex:1;min-height:44px', onclick: () => firePad(session, view, () => makeThrow('miss', 0)) }, 'MISS'),
+      el('button', { class: 'gbtn', style: 'flex:2;min-height:44px', onclick: () => {
+        const offen = pad.style.display !== 'none';
+        pad.style.display = offen ? 'none' : '';
+        padToggleTxt.textContent = offen ? 'Zahlenpad' : 'Pad ausblenden';
+        fitGameScreen ? null : null;
+      } }, padToggleTxt));
+    view.insertBefore(manualRow, pad);
+    const camHost = document.getElementById('camhost') || (() => {
+      const h = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#070b09;padding:6px 8px 4px;box-sizing:border-box' });
+      document.body.append(h);
+      const vg = document.querySelector('.view-game');
+      if (vg) { vg.style.paddingTop = 'calc(55vh + 10px)'; vg.style.minHeight = '0'; vg.style.height = 'auto'; }
+      const quit = el('button', { class: 'gbtn danger', style: 'position:absolute;top:8px;right:8px;z-index:5', onclick: () => endEarly() }, 'Beenden');
+      const camHinweis = el('div', { id: 'camHinweis', style: 'position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:rgba(7,11,9,.92);border:1px solid var(--green);padding:10px 22px;border-radius:12px;font-size:16px;font-weight:900;color:#fff;z-index:5;letter-spacing:.04em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:camPulse 1.2s ease-in-out infinite' }, '👆 TIPP JETZT auf deinen Treffer');
+      h.append(camHinweis);
+      // ECHTE Auto-Kalibrierung: Ein Button, Scheibe muss sichtbar sein, fertig.
+      const kalibStatus = store.state.settings.cameraCal;
+      const kalibBtn = el('button', { class: 'btn primary', style: 'position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:5;min-height:40px;padding:8px 18px' }, kalibStatus ? 'Scheibe neu kalibrieren' : '① SCHEIBE KALIBRIEREN');
+      kalibBtn.onclick = async () => {
+        kalibBtn.textContent = 'Kalibriere… 0 %';
+        kalibBtn.disabled = true;
+        const v = document.querySelector('#camhost video');
+        const erg = v ? await autoKalibriere(v, (p, gute, bestQ) => {
+          kalibBtn.textContent = 'Kalibriere… ' + p + ' %';
+          // KAY: Klartext - SEHE SCHEIBE oder eben nicht, MIT Messwerten
+          camHinweis.style.animation = 'none';
+          camHinweis.style.borderColor = gute > 0 ? 'var(--green)' : '#e33';
+          camHinweis.textContent = gute > 0
+            ? 'SEHE SCHEIBE ✓ (q=' + bestQ + ') - messe ' + p + ' %…'
+            : 'sehe noch KEINE Scheibe… (' + p + ' %, q=' + bestQ + ')';
+        }) : null;
+        kalibBtn.disabled = false;
+        if (erg) {
+          setCal(erg); saveCal();
+          kalibBtn.textContent = '✓ Kalibriert (R=' + Math.round(erg.r) + 'px) - nochmal';
+          camHinweis.textContent = 'KALIBRIERT ✓ - wirf und tippe deine Treffer';
+          // ERKANNTES BOARD ALS OVERLAY: Raster bleibt dauerhaft sichtbar
+          zeichneBoardOverlay(v, erg);
+          setTimeout(() => { kalibBtn.textContent = 'Scheibe neu kalibrieren'; }, 2500);
+        } else {
+          const d = autoKalibriere.diag;
+          kalibBtn.textContent = '✗ Nicht erkannt - nochmal';
+          camHinweis.style.borderColor = '#e33';
+          camHinweis.textContent = 'SEHE SCHEIBE NICHT ✗ ' + (d ? d.warum : 'unbekannter Grund');
+        }
+      };
+      h.append(kalibBtn);
+      // GITTERMODELL: Scheibe pixel-fuer-pixel gegen das Soll-Modell vermessen
+      const gitterBtn = el('button', { class: 'btn', style: 'position:absolute;bottom:10px;right:10px;z-index:5;min-height:40px;padding:8px 12px', onclick: () => {
+        const v = document.querySelector('#camhost video');
+        const c = camCalRef();
+        if (!v || !v.videoWidth || !c) { camHinweis.textContent = 'ERST SCHEIBE KALIBRIEREN, dann Gitter-Test'; return; }
+        const erg = gitterTest(v, c);
+        if (erg && erg.fehlerText) camHinweis.textContent = 'Gitter-Test: kein Kamerabild - Kamera an?';
+      } }, '🔍 Gitter');
+      h.append(gitterBtn);
+      const recLabel = el('span', {}, 'Rec');
+      const rec = el('button', { class: 'gbtn', style: 'position:absolute;top:8px;right:86px;z-index:5', onclick: async () => {
+        const zustand = await toggleAufnahme((size) => { recLabel.textContent = 'Rec'; window.__recInfo = 'fertig ' + (size / 1e6).toFixed(1) + 'MB'; });
+        recLabel.textContent = zustand === 'aufnahme laeuft' ? 'STOP' : 'Rec';
+      } }, recLabel);
+      h.append(rec, quit);
+      return h;
+    })();
+    mountCam(camHost, (seg, punkt) => {
+      zeigeKorrekturBanner(session, view, seg, punkt);
+      firePad(session, view, () => makeThrow(seg.k === 'outer' ? 'outer' : seg.k, seg.n));
+    }, (st) => {
+      // Orientierungswechsel: Auto-Nachkalibrierung sichtbar machen
+      const ch = document.getElementById('camHinweis');
+      if (!ch) return;
+      if (st === 'orient') { ch.textContent = 'Orientierung geaendert - kalibriere neu...'; ch.style.borderColor = 'var(--gold)'; }
+      if (st === 'orient-ok') { ch.textContent = 'NEU KALIBRIERT ✓ - weiter'; ch.style.borderColor = 'var(--green)'; }
+      if (st === 'orient-fail') { ch.textContent = 'Neu kalibrieren: Bull-Mitte + untere Doppelkante tippen'; ch.style.borderColor = '#e33'; }
+    });
+    // KAY: TAP-AUF-DIE-SCHEIBE - Kamerabild ist das Eingabepad
+    setTimeout(() => {
+      const v = document.querySelector('#camhost video');
+      if (v && camCalRef()) zeichneBoardOverlay(v, camCalRef());
+      if (v) tapEingabeAnbinden(v, (seg) => {
+        firePad(session, view, () => makeThrow(seg.k === 'outer' ? 'outer' : seg.k, seg.n));
+        camHinweis.textContent = '✓ ' + seg.label + ' GESPEICHERT';
+        camHinweis.style.animation = 'none';
+        camHinweis.style.borderColor = 'var(--gold)';
+        setTimeout(() => { camHinweis.textContent = '👆 TIPP JETZT auf deinen Treffer'; camHinweis.style.animation = ''; camHinweis.style.borderColor = 'var(--green)'; }, 1300);
+      }, () => { camHinweis.textContent = 'KALIBRIEREN: TIPPE Bull-Mitte, dann untere Doppelkante'; });
+    }, 900);
+  }
+  view.append(el('div', { id: 'bigevent' }), el('div', { id: 'boardoverlay' }));
+
+  paintGame(view, session);
+  buildPad(view, session);
+
+  // KAY-NEU: laufendes Spiel fortgesetzt -> erster Tap im Spiel holt Vollbild (Geste noetig)
+  if (!window.matchMedia?.('(display-mode: standalone)').matches) {
+    view.addEventListener('pointerdown', () => {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) { /* egal */ }
+    }, { once: true });
+  }
+}
+
+/* ---- Pad: Tap zaehlt SOFORT ---- */
+function buildPad(view, session) {
+  const pad = view.querySelector('#pad');
+  if (!pad) return;
+  session.padMode = session.padMode || 'single';
+
+  const modeRow = el('div', { class: 'padmodes' });
+  const modeBtns = [['single', 'SINGLE'], ['double', 'DOUBLE'], ['triple', 'TRIPLE']].map(([m, label]) => el('button', {
+    class: 'padmode' + (session.padMode === m ? ' on' : ''),
+    onclick: (e) => {
+      session.padMode = m;
+      buzz(HAPTIC.tap);
+      modeBtns.forEach(b => b.classList.remove('on'));
+      e.currentTarget.classList.add('on');
+    }
+  }, label));
+  modeRow.append(...modeBtns);
+
+  const grid = el('div', { class: 'padgrid' });
+  // KAY: aufsteigend wie Telefontastatur — 1 oben links, nicht 20 (11.11.)
+  for (let n = 1; n <= 20; n++) {
+    grid.append(el('button', {
+      class: 'padkey num',
+      onclick: () => {
+        firePad(session, view, () => padThrow(session.padMode, n));
+        // KAY: DOUBLE/TRIPLE gelten nur fuer DEN EINEN Wurf — danach automatisch zurueck auf SINGLE
+        if (session.padMode !== 'single') {
+          session.padMode = 'single';
+          modeBtns.forEach(b => b.classList.toggle('on', b.textContent === 'SINGLE'));
+        }
+      }
+    }, String(n)));
+  }
+
+  const special = el('div', { class: 'padspecial' },
+    el('button', { class: 'padkey hot num', onclick: () => firePad(session, view, () => padSpecial('t20')) }, 'T20'),
+    el('button', { class: 'padkey num', onclick: () => firePad(session, view, () => padSpecial('25')) }, '25'),
+    el('button', { class: 'padkey bull num', onclick: () => firePad(session, view, () => padSpecial('bull')) }, 'BULL'),
+    el('button', { class: 'padkey miss', onclick: () => firePad(session, view, () => padSpecial('miss')) }, 'MISS')
+  );
+
+  pad.append(modeRow, grid, special);
+}
+
+function firePad(session, view, makeThr) {
+  doThrow(session, makeThr(), { rerenderView: () => renderX01Game(view) });
+}
+
+function showBoardOverlay(session) {
+  const host = document.getElementById('boardoverlay');
+  if (!host) return;
+  host.innerHTML = '';
+  const sheet = el('div', { class: 'sheet' },
+    el('div', { class: 'sheet-head' },
+      el('span', { class: 'kicker', style: 'margin:0' }, 'Dartboard — Tap zählt sofort'),
+      el('button', { class: 'gbtn', onclick: () => { host.innerHTML = ''; } }, icon('i-x'))),
+    buildBoard({
+      onThrow: (seg) => {
+        host.innerHTML = '';
+        doThrow(session, makeThrow(seg.kind, seg.number), { rerenderView: () => renderX01Game(document.getElementById('view')) });
+      }
+    })
+  );
+  host.append(sheet);
+}
+
+/* ---- Zeichnen ---- */
+// KAY 02.12.: Banner = noetige Kombinationen (Haupt-Route + Alternativen)
+function paintBanner(view, rest, dartsLeft, forMatch, who = '') {
+  const co = view.querySelector('#coline');
+  if (!co) return;
+  co.innerHTML = '';
+  const routes = checkoutAlternatives(rest, dartsLeft, 3);
+  if (routes.length) {
+    co.append(
+      el('span', { class: 'co-label' }, 'CHECKOUT ' + (who ? who.toUpperCase() + ' · ' : '') + rest),
+      el('div', { class: 'co-main' }, el('span', { class: 'co-route num' }, routes[0].join(' ') + (forMatch ? '  (for the match)' : '')))
+    );
+    if (routes.length > 1) {
+      co.append(el('div', { class: 'co-alt num' }, routes.slice(1).map(r => `ODER ${r.join(' ')}`).join('   ·   ')));
+    }
+    preloadForRest(rest);
+  }
+}
+
+function paintGame(view, session) {
+  const st = session.state;
+  const cards = view.querySelector('#scorecards');
+  if (!cards) return;
+  cards.innerHTML = '';
+
+  st.players.forEach((p, i) => {
+    const rest = st.leg.remaining[i];
+    const turn = st.current === i && !st.finished;
+    const darts = st.throws[i].length;
+    const avgs = averages(st, i); // KAY: 2 Averages — Leg + Match (11.11.)
+    const fmtA = (v) => v != null ? String(v).replace('.', ',') : '–';
+    const color = PLAYER_COLORS[i % PLAYER_COLORS.length];
+    const legBoxes = [];
+    for (let l = 0; l < st.firstTo; l++) legBoxes.push(el('span', { class: 'legbox' + (l < st.legsWon[i] ? ' won' : '') }));
+    // KAY-NEU: Sets-Chips neben den Leg-Chips (nur im Sets-Modus)
+    const setChipsUi = st.setsTo ? [el('span', { class: 'setsbox' },
+      ...Array.from({ length: st.setsTo }, (_, s) => el('span', { class: 'legbox setbox' + (s < st.setsWon[i] ? ' won set' : ' set') }))) ] : [];
+    const lastVisits = st.visits.filter(v => v.p === i);
+    const lv = lastVisits[lastVisits.length - 1];
+    const scored = Math.max(0, st.start - rest);
+    // KAY 02.12.: Kombi-Zeile pro Karte, sobald Rest im Aus (immer sichtbar, auch bei 3-4 Spielern)
+    const coRoute = (!st.finished && st.doubleOut && rest >= 2 && rest <= 170) ? suggestCheckout(rest, 3) : null;
+    // KAY: Würfe-Zellen — aktiver Spieler: aktuelle Visit, sonst letzte abgeschlossene Visit
+    const throwCodes = turn
+      ? st.leg.visit.slice()
+      : (lv ? lv.darts.slice(-3) : []);
+    while (throwCodes.length < 3) throwCodes.push('');
+    cards.append(el('div', { class: 'sb-row' + (turn ? ' active' : ' dim'), style: `--pc:${color}` },
+      el('div', { class: 'sb-name' }, el('span', { class: 'sb-marker' }), el('b', {}, p.name), el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)),
+      el('div', { class: 'sb-throws' }, ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
+      el('div', { class: 'sb-rest num' + (restTickMemo[i] !== rest ? ' tick' : '') }, String(rest)),
+      darts > 0 ? el('div', { class: 'sb-meta' },
+        'LEG Ø ' + fmtA(avgs.leg) + ' · MATCH Ø ' + fmtA(avgs.match)
+        + (st.setsTo ? ' · Sets ' + st.setsWon[i] : '')
+        + ' · ' + (lv != null ? 'Last ' + lv.points : darts + ' Darts')
+      ) : null,
+      ...(coRoute && turn ? [el('div', { class: 'co-mini num' }, 'CO ' + coRoute.join(' '))] : [])
+    ));
+    restTickMemo[i] = rest;
+  });
+}
+
+/* ---- Wurf: sofort, Caller + Haptik + Gross-Momente ---- */
+// Match-Point (fuer "for the match"-Ansage): ohne Sets = Leg-Point zum Match;
+// mit Sets = nur wenn DIESER Leg-Gewinn auch das MATCH entscheidet.
+function matchPoint(st, p) {
+  if (st.setsTo) return st.setsWon[p] === Math.ceil(st.setsTo / 2) - 1 && st.legsWon[p] === st.firstTo - 1;
+  return st.legsWon[p] === st.firstTo - 1;
+}
+
+function doThrow(session, t, { rerenderView } = {}) {
+  const st = session.state;
+  pushSnapshot(session.snapshots, st);
+  // MURMEL-FIX: laufende Ansage zu Ende spielen, nur WARTENDE verwerfen (früher:
+  // clearQueue pausierte mitten im Satz -> abgeschnittene Fragmente = "Gebrabbel").
+  if (session._turnHoldTimer) { clearTimeout(session._turnHoldTimer); session._turnHoldTimer = null; }
+  flushPending();
+  buzz(HAPTIC.tap);
+
+  const p = st.current;
+  const restBefore = st.leg.remaining[p];
+  const legVisitStartBefore = st.leg.visitStart;
+  const dartsInVisit = st.leg.visit.length;
+  const forMatch = matchPoint(st, p);
+  const ev = applyDart(st, t);
+  store.save();
+  // KAY 04.12.: Stille pro Dart — Ansage nur nach 3 Wuerfen (callVisitEnd, Summe via visitSequence).
+
+  const restAfter = st.leg.remaining[p];
+  const visitDartsNow = st.leg.visit.length;
+  const visitPoints = ev.type === 'bust' ? 0 : (legVisitStartBefore != null ? legVisitStartBefore - restAfter : restBefore - restAfter);
+  const segLabel = t.k === 'bull' ? 'bull' : t.k === 'outer' ? '25' : (t.k[0] + t.n);
+  session.visitLabels = session.visitLabels || [];
+  session.visitLabels.push(segLabel);
+
+  // 3. PILL SOFORT (Kays Hard-Stopp): applyDart leert st.leg.visit beim Turn — ohne
+  // dieses Live-Paint wuerde die 3. Wurfzahl NIE erscheinen (DOM stammt vom Rerender
+  // des Vor-Darts). Zeichne die 3 Pills aus den visitLabels, BEVOR der Hold laeuft.
+  if (rerenderView && (ev.type !== 'ok') && (ev.type !== 'noin')) {
+    try {
+      const vb = document.querySelector('#visitbar');
+      if (vb) {
+        const labels = (session.visitLabels || []).slice(0, 3);
+        vb.innerHTML = '';
+        for (let i = 0; i < 3; i++) vb.append(el('div', { class: 'dartpill' + (labels[i] ? '' : ' empty') }, labels[i] || '·'));
+      }
+    } catch (e) { /* egal */ }
+    // KAY 02.12.: Kombis SOFORT nach dem 3. Dart (vor dem Turn-Hold), nicht erst nach dem Wechsel.
+    const restEnd = (ev.type === 'bust') ? restBefore : restAfter;
+    if (restEnd >= 2 && restEnd <= 170 && st.doubleOut) {
+      paintBanner(view, restEnd, 3, forMatch, st.players[p] ? st.players[p].name : '');
+    } else {
+      const co = view.querySelector('#coline');
+      if (co) co.innerHTML = '';
+    }
+  }
+
+  if (ev.type === 'bust') {
+    buzz(HAPTIC.bust);
+    flashBig('BUST', 'bust');
+  } else if (visitPoints === 180 && visitDartsNow === 3) {
+    buzz(HAPTIC.oneEighty);
+    flashBig('180', 'one80', 'ONE HUNDRED AND EIGHTY!');
+  } else if (visitPoints >= 100 && visitDartsNow === 3) {
+    flashBig(String(visitPoints), 'hundreds');
+  }
+  // KAY 04.12.: Einzel-Dart-Zahlen sind weg — Ansage nur am Visit-Ende (Summe).
+
+  if (ev.type === 'ok') {
+    // KAY 02.12.: callDoubleRequired ('You require double...') WEG. Nur Clip-Vorladen bleibt (harmlos).
+    preloadForRest(st.leg.remaining[st.current]);
+  }
+  if (ev.type === 'turn' || ev.type === 'noin' || ev.type === 'bust' || ev.type === 'leg' || ev.type === 'match') {
+    const visit180 = visitPoints === 180 && !ev.type.includes('bust');
+    // KAY 02.12.: Momente am Visit-Ende (gay/Beleidigung/180/Bust/Din) — Rest/Checkout-Ansage ist weg.
+    callVisitEnd({
+      bust: ev.type === 'bust', visit180, labels: session.visitLabels, points: visitPoints, noin: !st.leg.started[p]
+    });
+    session.visitLabels = [];
+  }
+  if (ev.type === 'set') {
+    // KAY-NEU: Set-Gewinn — Animation + "Set!"-Ansage mit Setstand
+    buzz(HAPTIC.gameShot);
+    flashBig('SET!', 'gameshot', `${st.players[p].name} ${st.setsWon[0]}-${st.setsWon[1] ?? 0} in Sets`);
+    callSetWon(st.setsWon[p], 1 - st.setsWon[p]);
+  }
+  if (ev.type === 'leg' || ev.type === 'match') {
+    if (legVisitStartBefore === 170) callBigFish();
+    const oppLegs = st.players.length > 1 ? Math.max(...st.legsWon.filter((_, i) => i !== p)) : 0;
+    buzz(HAPTIC.gameShot);
+    callGameShot(st.legsWon[p], oppLegs, ev.type === 'match');
+    flashBig('GAME SHOT', 'gameshot', ev.type === 'match' ? st.players[p].name + ' gewinnt das Spiel' + (st.setsTo ? ` ${st.setsWon[0]}-${st.setsWon[1] ?? 0} in Sets` : '') : st.players[p].name + ' holt das Leg in ' + (ev.darts || '?') + ' Darts');
+  }
+  if (ev.type === 'match') {
+    // KAY-NEU: Rekorde pruefen (Avg/Checkout/180er gegen bisherigen Bestand)
+    const winnerName = st.players[p].name;
+    let broken = [];
+    try {
+      const record = buildX01GameRecord(st, { id: session.id || st.id, date: new Date().toISOString() });
+      const fresh = (record.results || []).find(r => r.player === winnerName);
+      const gamesWithout = store.state.games.filter(g => g.id !== (session.id || st.id));
+      broken = newRecordsBroken(gamesWithout, winnerName, fresh);
+    } catch (e) { /* Rekord-Check darf das Spiel nie brechen */ }
+    if (broken.length) {
+      buzz(HAPTIC.oneEighty);
+      flashBig('NEUER REKORD!', 'record', broken.map(b => b.label).join('  ·  '));
+      goldBurst();
+      callWhatPerformance();
+    } else {
+      goldBurst();
+    }
+    // Match-Moment SICHTBAR lassen (Flash + Rest), dann nahtlos in die Auswertung
+    clearTimeout(session._turnHoldTimer);
+    session._turnHoldTimer = setTimeout(() => { session._turnHoldTimer = null; finishSession(session, false, ev); }, broken.length ? 2200 : 1800);
+    return ev;
+  }
+
+  if (rerenderView) {
+    if (ev.type === 'set' || ev.type === 'leg') {
+      // SET!/GAME-SHOT-Flash + 3. Dart stehen lassen: min 1,6 s oder bis Ansage grob fertig
+      const hold = Math.max(1600, callerBusyMs());
+      clearTimeout(session._turnHoldTimer);
+      session._turnHoldTimer = setTimeout(() => { session._turnHoldTimer = null; rerenderView(); }, hold);
+    } else if (ev.type === 'turn' || ev.type === 'noin' || ev.type === 'bust') {
+      // DRITTE ZAHL SICHTBAR (Kays Test): Pills + Visit-Score stehen lassen —
+      // mindestens 1,2 s ODER bis der Caller-Satz fertig ist (was länger ist).
+      const hold = turnHoldMs(callerBusyMs());
+      clearTimeout(session._turnHoldTimer);
+      session._turnHoldTimer = setTimeout(() => { session._turnHoldTimer = null; rerenderView(); }, hold);
+    } else {
+      clearTimeout(session._turnHoldTimer);
+      rerenderView();
+    }
+  }
+  return ev;
+}
+
+// Vollbild-Moment (180 / Game Shot / Bust / 100+)
+function flashBig(text, kind, sub = null) {
+  const host = document.getElementById('bigevent');
+  if (!host) return;
+  host.innerHTML = '';
+  const box = el('div', { class: 'bigevent ' + kind },
+    el('div', { class: 'bigevent-text display' }, text),
+    sub ? el('div', { class: 'bigevent-sub' }, sub) : ''
+  );
+  host.append(box);
+  setTimeout(() => { if (host.firstChild === box) host.innerHTML = ''; }, kind === 'gameshot' ? 1500 : 1100);
+}
+
+// Edler Gold-Burst (wenige grosse Splitter, kurz) bei Spiel-/Set-Gewinn
+function goldBurst() {
+  const host = document.getElementById('bigevent');
+  if (!host) return;
+  const layer = el('div', { class: 'goldburst' });
+  for (let i = 0; i < 14; i++) {
+    const a = (Math.PI * 2 * i) / 14 + Math.random() * 0.4;
+    const dist = 90 + Math.random() * 160;
+    layer.append(el('i', { style: `--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist - 40}px;--rot:${Math.round(Math.random() * 260 - 130)}deg;--d:${Math.round(Math.random() * 120)}ms` }));
+  }
+  host.append(layer);
+  setTimeout(() => { if (layer.parentNode === host) layer.remove(); }, 1400);
+}
+
+function undo(session) {
+  const prev = popSnapshot(session.snapshots);
+  if (!prev) return toast('Nichts zum Rückgängigmachen');
+  session.state = prev;
+  store.save();
+  clearQueue();
+  buzz(HAPTIC.tap);
+  rerender();
+}
+
+// KAY: Erkanntes Board-Raster uebers Kamerabild zeichnen (Erfolgskontrolle)
+// KAY: KORREKTUR MIT LERNEN - wenn die Automatik falsch gezählt hat, tippt Kay auf
+// die ECHTE Pfeilspitze. Die App zaehlt das richtige Feld UND fuehrt die Kalibrierung
+// daempfig nach (rot + rx/ry), damit der naechste Wurf von selbst stimmt.
+function zeigeKorrekturBanner(session, view, seg, punkt) {
+  const korrektur = el('div', { style: 'position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:60;background:var(--red-deep);border:1px solid var(--red);border-radius:12px;padding:10px 16px;font-weight:900;font-size:14px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5)' },
+    el('span', {}, `${seg.label} GEZÄHLT — falsch? `),
+    el('button', { class: 'btn small', onclick: () => {
+      korrektur.remove();
+      const v = document.querySelector('#camhost video');
+      if (!v || !camCalRef()) { undo(session); toast('Zurückgenommen - bitte manuell tippen'); return; }
+      const hinweis = document.getElementById('camHinweis');
+      if (hinweis) { hinweis.textContent = '🔧 KORREKTUR: Auf die ECHTE Pfeilspitze tippen'; hinweis.style.borderColor = 'var(--red)'; }
+      toast('KORREKTUR: Auf die echte Pfeilspitze tippen');
+      starteKorrekturTap(v, (p) => {
+        const soll = segVonPixel(p.x, p.y, camCalRef());
+        if (hinweis) { hinweis.textContent = '👆 TIPP JETZT auf deinen Treffer'; hinweis.style.borderColor = 'var(--green)'; }
+        if (!soll) { toast('Außerhalb der Scheibe - Zahl bitte manuell tippen'); return; }
+        undo(session);
+        firePad(session, view, () => makeThrow(soll.k === 'outer' ? 'outer' : soll.k, soll.n));
+        toast('Korrigiert: ' + soll.label);
+        if (punkt && Number.isFinite(punkt.x)) {
+          const calNeu = lerneAusKorrektur(punkt.x, punkt.y, soll.k === 'outer' ? 'outer' : soll.k, soll.n, camCalRef());
+          if (calNeu) {
+            setCal(calNeu); saveCal();
+            try { zeichneBoardOverlay(v, calNeu); } catch (e) {}
+            toast('Kalibrierung gelernt (' + (calNeu.gelernt || 1) + '. Korrektur)');
+          }
+        }
+      });
+    } }, 'korrigieren'));
+  document.body.append(korrektur);
+  setTimeout(() => korrektur.remove(), 6000);
+}
+
+function zeichneBoardOverlay(videoEl, cal) {
+  let c = document.getElementById('camoverlay');
+  if (!c) {
+    c = el('canvas', { id: 'camoverlay', style: 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4' });
+    videoEl.parentElement.append(c);
+  }
+  const box = videoEl.getBoundingClientRect();
+  c.width = box.width; c.height = box.height;
+  const ctx = c.getContext('2d');
+  const ow = videoEl.offsetWidth, oh = videoEl.offsetHeight;
+  const zoom = leseAnsichtsZoom(videoEl);
+  const sc = Math.min(ow / videoEl.videoWidth, oh / videoEl.videoHeight);
+  const dispScale = sc * zoom;
+  const vx = (ow - videoEl.videoWidth * sc) / 2 * zoom + (box.width - ow * zoom) / 2;
+  const vy = (oh - videoEl.videoHeight * sc) / 2 * zoom + (box.height - oh * zoom) / 2;
+  const X = px => vx + px * dispScale, Y = py => vy + py * dispScale;
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = 'rgba(70,196,122,.95)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  // Aussenkreis + Bull + Bull25
+  ctx.beginPath(); ctx.arc(X(cal.cx), Y(cal.cy), cal.r * dispScale, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(X(cal.cx), Y(cal.cy), cal.r * dispScale * 0.094, 0, Math.PI * 2); ctx.stroke();
+  // 20 Sektorenlinien (20er oben)
+  ctx.strokeStyle = 'rgba(70,196,122,.45)';
+  for (let i = 0; i < 20; i++) {
+    const a = (i * 18 - 9) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(X(cal.cx), Y(cal.cy));
+    ctx.lineTo(X(cal.cx + Math.sin(a) * cal.r), Y(cal.cy - Math.cos(a) * cal.r));
+    ctx.stroke();
+  }
+  // KAY: Raster bleibt DAUERHAFT sichtbar (mit-zoomend via redraw-Aufruf)
+  window.__boardRedraw = () => { try { zeichneBoardOverlay(v, camCalRef()); } catch (e) {} };
+}
+
+
+// KAY: Kamerabereich KOMPLETT (vom Spielstart UND vom Kamera-Button im laufenden Spiel)
+function baueKameraBereich(session, view) {
+  const h = document.getElementById('camhost') || (() => {
+    const hh = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#070b09;padding:6px 8px 4px;box-sizing:border-box' });
+    document.body.append(hh);
+    const vg = document.querySelector('.view-game');
+    if (vg) { vg.style.paddingTop = 'calc(55vh + 10px)'; vg.style.minHeight = '0'; vg.style.height = 'auto'; }
+    return hh;
+  })();
+  if (h.dataset.komplett !== '1') {
+    h.dataset.komplett = '1';
+    const camHinweis = el('div', { id: 'camHinweis', style: 'position:absolute;bottom:64px;left:50%;transform:translateX(-50%);background:rgba(7,11,9,.92);border:1px solid var(--green);padding:10px 22px;border-radius:12px;font-size:16px;font-weight:900;color:#fff;z-index:5;letter-spacing:.04em;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.6);animation:camPulse 1.2s ease-in-out infinite' }, '👆 TIPP JETZT auf deinen Treffer');
+    const hatKalib = !!store.state.settings.cameraCal;
+    camHinweis.textContent = hatKalib ? '👆 TIPP JETZT auf deinen Treffer' : '⚠ Erst kalibrieren: Profil → Kamera-Assistent';
+    h.append(camHinweis);
+    setTimeout(() => {
+      const v = document.querySelector('#camhost video');
+      if (v) {
+        tapEingabeAnbinden(v, (seg) => {
+          firePad(session, view, () => makeThrow(seg.k === 'outer' ? 'outer' : seg.k, seg.n));
+          camHinweis.textContent = '✓ ' + seg.label + ' GESPEICHERT';
+          camHinweis.style.animation = 'none';
+          camHinweis.style.borderColor = 'var(--gold)';
+          setTimeout(() => { camHinweis.textContent = '👆 TIPP JETZT auf deinen Treffer'; camHinweis.style.animation = ''; camHinweis.style.borderColor = 'var(--green)'; }, 1300);
+        }, () => { camHinweis.textContent = 'KALIBRIEREN: Button unten drücken'; });
+        if (camCalRef()) zeichneBoardOverlay(v, camCalRef());
+      }
+    }, 900);
+  }
+  return h;
+}
+
+function endEarly() {
+  const session = store.state.session;
+  if (session) finishSession(session, true); // KAY: direkt beenden (confirm-Dialog zickt in der WebView)
+}
+
+/* ---- Abschluss ---- */
+export function finishSession(session, aborted, ev = null) {
+  try { unmountCam(); } catch (e) {}
+  window.__DARTPRO_SESSION_ACTIVE = false;
+  const st = session.state;
+  const date = session.date || new Date().toISOString();
+  let record = null;
+  if (session.type === 'x01') {
+    record = buildX01GameRecord(st, { id: st.id || uid(), date });
+    record.durationSec = Math.round((Date.now() - new Date(date).getTime()) / 1000);
+    addGame(store.state, record);
+  } else {
+    record = {
+      id: uid(), kind: session.type === 'cricket' ? 'cricket' : 'cutthroat', mode: st.mode,
+      accountIds: st.accountIds || st.players.map(() => null),
+      label: st.mode === 'cutthroat' ? 'Cut-Throat' : 'Cricket',
+      date,
+      players: st.players.map(p => p.name),
+      results: st.players.map((p, i) => ({ player: p.name, won: st.winner === i, marks: st.marks[i], points: st.points[i] })),
+      finished: st.finished,
+      aborted
+    };
+    addGame(store.state, record);
+  }
+  store.state.session = null;
+  store.save();
+  clearQueue();
+  showResultDialog(record, aborted, ev);
+}
+
+function showResultDialog(record, aborted) {
+  const view = document.getElementById('view');
+  view.innerHTML = '';
+  view.className = 'view';
+  const winner = record.results?.find(r => r.won);
+  view.append(
+    el('p', { class: 'kicker' }, aborted ? 'Spiel abgebrochen & gewertet' : 'Game Shot!'),
+    el('div', { class: 'panel' },
+      el('h2', {}, winner ? `${winner.player} gewinnt` : 'Ergebnis'),
+      el('div', { class: 'list' },
+        ...record.results.map(r => el('div', { class: 'listitem' },
+          el('div', { class: 'grow' },
+            el('div', { class: 'title' }, r.player),
+            el('div', { class: 'sub num' },
+              record.kind === 'x01'
+                ? `Avg ${r.avg3 != null ? String(r.avg3).replace('.', ',') : '-'} · ${r.darts} Darts · Legs ${r.legsWon}/${r.legsPlayed}`
+                : `Punkte ${r.points ?? 0}`
+            )
+          ),
+          r.won ? icon('i-trophy') : ''
+        ))
+      ),
+      record.kind === 'x01' ? el('div', { class: 'grid kpi mt' },
+        ...record.results.map(r => el('div', { class: 'kpi' },
+          el('div', { class: 'label' }, r.player),
+          el('div', { class: 'value num' }, r.avg3 != null ? String(r.avg3).replace('.', ',') : '-'),
+          el('div', { class: 'small muted' }, `100+ ${r.counts.c100} · 140+ ${r.counts.c140} · 180 ${r.counts.c180} · Checkout ${r.checkouts.attempts ? Math.round(r.checkouts.hits / r.checkouts.attempts * 100) + '%' : '-'}`)
+        ))
+      ) : ''
+    ),
+    el('div', { class: 'row' },
+      el('button', { class: 'btn primary wide', onclick: () => { location.hash = '#/stats'; rerender(); } }, icon('i-chart'), 'Statistik ansehen'),
+      el('button', { class: 'btn', onclick: () => { location.hash = '#/play'; rerender(); } }, 'Neues Spiel')
+    )
+  );
+}
+
+/* ---------------- Cricket (Pad 20..15 + Bull) ---------------- */
+function renderCricketGame(view) {
+  const session = store.state.session;
+  const st = session.state;
+  view.innerHTML = '';
+  view.className = 'view view-game';
+  view.append(el('p', { class: 'kicker' }, st.mode === 'cutthroat' ? 'Cricket · Cut-Throat' : 'Cricket · Standard'));
+  view.append(cricketMarksTable(st));
+
+  const pad = el('div', { class: 'pad' });
+  session.padMode = session.padMode || 'single';
+  const modeRow = el('div', { class: 'padmodes' });
+  [['single', 'SINGLE'], ['double', 'DOUBLE'], ['triple', 'TRIPLE']].forEach(([m, label]) => {
+    modeRow.append(el('button', {
+      class: 'padmode' + (session.padMode === m ? ' on' : ''),
+      onclick: (e) => {
+        session.padMode = m;
+        modeRow.querySelectorAll('.padmode').forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on');
+      }
+    }, label));
+  });
+  const grid = el('div', { class: 'padgrid' });
+  for (let n = 20; n >= 15; n--) {
+    grid.append(el('button', {
+      class: 'padkey num', onclick: () => fireCricket(session, makeThrow(session.padMode, n), view)
+    }, String(n)));
+  }
+  const special = el('div', { class: 'padspecial' },
+    el('button', { class: 'padkey bull num', onclick: () => fireCricket(session, makeThrow('bull', 50), view) }, 'BULL'),
+    el('button', { class: 'padkey miss', onclick: () => fireCricket(session, makeThrow('miss', 0), view) }, 'MISS'),
+    el('button', { class: 'padkey undo', onclick: () => { const prev = popSnapshot(session.snapshots); if (!prev) return toast('Nichts zum Rückgängigmachen'); session.state = prev; store.save(); rerender(); } }, icon('i-undo')),
+    el('button', { class: 'padkey miss', onclick: () => { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); } }, icon('i-x'))
+  );
+  pad.append(modeRow, grid, special);
+  view.append(pad);
+
+}
+
+function fireCricket(session, t, view) {
+  buzz(HAPTIC.tap);
+  pushSnapshot(session.snapshots, session.state);
+  flushPending(); // einmal gestartete Clips nie mitten drin stoppen
+  const st = session.state;
+  const ev = applyCricketDart(st, t);
+  if (ev.type === 'match') {
+    buzz(HAPTIC.gameShot);
+    callGameShot(0);
+    flashBig('GAME SHOT', 'gameshot');
+    finishSession(session, false, ev);
+    return;
+  }
+  session.visitCount = (session.visitCount || 0) + 1;
+  if (session.visitCount >= 3) { cricketNextTurn(st); session.visitCount = 0; }
+  store.save();
+  renderCricketGame(document.getElementById('view'));
+}

@@ -1,0 +1,24 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+await p.goto("https://dart.gemivo.de/");
+await p.waitForTimeout(1200);
+await p.fill("input[data-pi=" + String.fromCharCode(39) + "0" + String.fromCharCode(39) + "]", "Kay Raiserhead");
+await p.getByRole("button", { name: "Spiel starten" }).click();
+await p.waitForSelector(".padgrid .padkey.num", { timeout: 8000 });
+const t20 = p.locator(".padkey.hot", { hasText: "T20" });
+await t20.click(); await p.waitForTimeout(150);
+await t20.click(); await p.waitForTimeout(150);
+await t20.click(); await p.waitForTimeout(600);
+await p.screenshot({ path: "/tmp/sbprobe.png" });
+const r = await p.evaluate(() => {
+  const id = document.querySelector(".sb-id");
+  const name = document.querySelector(".sb-pname");
+  const leg = document.querySelector(".sb-legline");
+  if (!id || !name || !leg) return { ok: false };
+  const nb = name.getBoundingClientRect(), lb = leg.getBoundingClientRect();
+  const legBefore = getComputedStyle(document.querySelector(".legboxes"), "::before").content;
+  return { ok: true, overlap: nb.bottom > lb.top, nameBottom: Math.round(nb.bottom), legTop: Math.round(lb.top), legBeforeContent: legBefore };
+});
+console.log(JSON.stringify(r));
+await b.close();

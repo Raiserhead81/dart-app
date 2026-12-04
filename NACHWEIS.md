@@ -100,3 +100,14 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 ## Caller: Zahlen ueber 10 euphorisch+laut (04.12. 15:52)
 - KAY: Ansagen >10 lauter + euphorischer: 170 Clips sc-11..180 neu generiert (stability 0.45, style 0.75, CAPS mit Ausrufezeichen) + EQ loudnorm I=-13/TP-1.0
 - Beweis: volumedetect sc-45 +1.8dB, sc-100 +2.4dB, sc-140 +3.2dB, sc-170 +2.7dB; 0-10 bleiben ruhig, Backup _backup-sc-aktuell-20261204
+
+## Spielerzeile FINAL-RESET + DUNKEL-WELT (04.12. 16:27, Live 1.0.1796401618)
+- KAY: weisse Karten weg -> VOLL-DUNKEL (#14402a, Gold-Rest, helle Texte)
+- sb-id-Code endlich korrekt deployed (Falle: python-regex griff ALT- statt NEU-Block; zweiter Falle: scp-Zielpfad public/js statt views)
+- LEGS-Duplikat-Killer: legboxes::before content none; Mess-Beweis sbprobe.mjs: overlap false (nameBottom 100 < legTop 105), legBeforeContent none
+- glm-sicht 8/10 (Bestwert Spiel-Screen); sbprobe-Screenshot Beweis; Cache-Bust CLIPV=20261204e auf ALLE Clip-URLs (sc+ph+visit+co+dx+rest+seg), 206/206 Tests mit v-URLs
+
+## PDC-NIGHT: app.css VON NULL (04.12. 16:37, Live 1.0.1796402248)
+- KAY: zu gruen, zu weiss, kein blau -> PDC-TV-NIGHT: Anthrazit #14161a + Gold + Spielerfarben; app.css KOMPLETT neu (18.7k, 234 Regeln, alle 190 Klassen, keine Schichten), Backup app.css.bak-schichten-20261204
+- Fixrunden: CTA fixed bottom 72px (nav-h-var-Falle: calc invalid -> Element im Off, ctacheck.mjs-Beweis y=1054->714), row-Basis flex-wrap, JS-Muell-el-Block aus CSS entfernt (Gate-Fund), LEGS-Duplikat-Killer
+- BEWEISE: sbprobe overlap=false + legBeforeContent none, 7/7 e2e-sicht, DUELL SHOT OK, glm-sicht 08-duell 7/10, ctacheck bottom 72px klickbar

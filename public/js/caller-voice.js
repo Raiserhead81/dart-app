@@ -60,17 +60,18 @@ export function isVoiceSetComplete(id) {
   return !e || e.complete !== false;
 }
 
+const CLIPV = '20261204e'; // Cache-Bust: euphorische Clips
 function clipUrlFor(set, kind, a, b) {
   if (!set || set === DEVICE_SET) return null;
   const lang = settings.lang === 'de' ? 'de' : 'en';
   switch (kind) {
-    case 'rest': return `/caller/${set}/${lang}/rest-${a}.mp3`;
-    case 'checkout': return `/caller/${set}/${lang}/co-${a}.mp3`;
-    case 'double': return `/caller/${set}/${lang}/dx-${a}${b ? '-' + b : ''}.mp3`;
-    case 'score': return `/caller/${set}/${lang}/sc-${a}.mp3`;
-    case 'seg': return `/caller/${set}/${lang}/seg-${a}.mp3`;
-    case 'visit': return `/caller/${set}/${lang}/visit-${a}.mp3`;
-    case 'phrase': return `/caller/${set}/${lang}/ph-${a}.mp3`;
+    case 'rest': return `/caller/${set}/${lang}/rest-${a}.mp3?v=${CLIPV}`;
+    case 'checkout': return `/caller/${set}/${lang}/co-${a}.mp3?v=${CLIPV}`;
+    case 'double': return `/caller/${set}/${lang}/dx-${a}${b ? '-' + b : ''}.mp3?v=${CLIPV}`;
+    case 'score': return `/caller/${set}/${lang}/sc-${a}.mp3?v=${CLIPV}`;
+    case 'seg': return `/caller/${set}/${lang}/seg-${a}.mp3?v=${CLIPV}`;
+    case 'visit': return `/caller/${set}/${lang}/visit-${a}.mp3?v=${CLIPV}`;
+    case 'phrase': return `/caller/${set}/${lang}/ph-${a}.mp3?v=${CLIPV}`;
     default: return null;
   }
 }

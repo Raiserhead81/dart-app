@@ -509,7 +509,16 @@ function paintGame(view, session) {
       : (lv ? lv.darts.slice(-3) : []);
     while (throwCodes.length < 3) throwCodes.push('');
     cards.append(el('div', { class: 'sb-row' + (turn ? ' active' : ' dim'), style: `--pc:${color}` },
-      el('div', { class: 'sb-name' }, el('span', { class: 'sb-marker' }), el('b', {}, p.name), el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)),
+      el('div', { class: 'sb-id' },
+  el('div', { class: 'sb-nameline' },
+    el('span', { class: 'sb-marker' }),
+    el('b', { class: 'sb-pname' }, p.name)
+  ),
+  el('div', { class: 'sb-legline' },
+    el('span', { class: 'sb-leglabel' }, 'Legs '),
+    el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)
+  )
+),
       el('div', { class: 'sb-throws' }, ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
       el('div', { class: 'sb-rest num' + (restTickMemo[i] !== rest ? ' tick' : '') }, String(rest)),
       darts > 0 ? el('div', { class: 'sb-meta' },
