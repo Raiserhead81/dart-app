@@ -480,6 +480,19 @@ function paintBanner(view, rest, dartsLeft, forMatch, who = '') {
   }
 }
 
+function scorecircle(i, rest, scored, st, restTickMemo) {
+  const C = 163.4;
+  const off = st.start > 0 ? (C * rest / st.start).toFixed(1) : C;
+  const wrap = el('div', { class: 'sb-circle num' + (restTickMemo[i] !== rest ? ' tick' : '') });
+  wrap.innerHTML =
+    '<svg viewBox="0 0 60 60">' +
+    '<circle cx="30" cy="30" r="26" fill="none" stroke="#2f333d" stroke-width="5"/>' +
+    '<circle cx="30" cy="30" r="26" fill="none" stroke="#e2b13c" stroke-width="5" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '"/>' +
+    '</svg>';
+  wrap.appendChild(el('span', { class: 'sb-circle-num' }, String(rest)));
+  return wrap;
+}
+
 function paintGame(view, session) {
   const st = session.state;
   const cards = view.querySelector('#scorecards');
@@ -520,11 +533,12 @@ function paintGame(view, session) {
   )
 ),
       el('div', { class: 'sb-throws' }, ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
-      el('div', { class: 'sb-rest num' + (restTickMemo[i] !== rest ? ' tick' : '') }, String(rest)),
+      scorecircle(i, rest, scored, st, restTickMemo),
       darts > 0 ? el('div', { class: 'sb-meta' },
-        'LEG Ø ' + fmtA(avgs.leg) + ' · MATCH Ø ' + fmtA(avgs.match)
-        + (st.setsTo ? ' · Sets ' + st.setsWon[i] : '')
-        + ' · ' + (lv != null ? 'Last ' + lv.points : darts + ' Darts')
+        el('span', { class: 'sb-kpi' }, 'LØ ' + fmtA(avgs.leg)),
+        el('span', { class: 'sb-kpi' }, 'MØ ' + fmtA(avgs.match)),
+        st.setsTo ? el('span', { class: 'sb-kpi' }, 'Sets ' + st.setsWon[i]) : null,
+        el('span', { class: 'sb-kpi last' }, lv != null ? 'Last ' + lv.points : darts + ' Darts')
       ) : null,
       ...(coRoute && turn ? [el('div', { class: 'co-mini num' }, 'CO ' + coRoute.join(' '))] : [])
     ));

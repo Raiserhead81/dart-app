@@ -123,3 +123,8 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Fix: index.html Notfall-Reset: ?reset=1 = sofort unregister GEAWAITET + caches.delete GEAWAITET + sauberer Reload (kein 4s, kein Race); Zeit-Heilung 4s parallel erhalten
 - BEWEIS: oppo-reset-Screenshot: App KOMPLETT am Oppo (Scoreboard+Pad+Nav, glm-sicht 6/10, Restkosmetik)
 >> REGEL: dart.gemivo.de/?reset=1 bricht JEDE kuenftige Cache-Sackgasse
+
+## SPIELER-ZELLEN: Kreis + KPI-Badges (04.12. 17:14, Live 1.0.1796404488)
+- KAY: Kreise pro Spieler (Fortschritt sichtbar) + Durchschnitte cool + Wuerfe: scorecircle() SVG-Ring (dasharray 163.4, dashoffset=rest/start, Gold-Stroke, Rest-Zahl in Mitte), sb-kpi-Pillen (LO/MO/Last gold-last-Badge), sb-t-Wurf-Badges 15px/900
+- Fallen: 3x dieselbe Regex-Falle (parts[0]=ALT statt NEU), verwaister scorecircle-Aufruf auf Modulebene (Zeile 483) erzeugte ReferenceError + INPUTS=0
+- BEWEISE: kreischeck.mjs: kreis true, dashoffset 124.3, kpis L-OE-180|M-OE-180|2-Darts; kreis-shot.png: goldener Ring mit 381 sichtbar; livecheck fn-in-file true

@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await (await b.newContext()).newPage();
+const err = [];
+p.on("pageerror", e => err.push(String(e).slice(0, 150)));
+await p.goto("https://dart.gemivo.de/?t=" + Date.now());
+await p.waitForTimeout(2500);
+const src = await p.evaluate(async () => (await fetch("/js/views/play.js", { cache: "no-store" })).text());
+console.log("fn-in-file:", src.includes("function scorecircle"), "| len:", src.length, "| ERRORS:", err.length ? err.join(" | ") : "keine", "| INPUTS:", await p.locator("input[data-pi]").count());
+await b.close();

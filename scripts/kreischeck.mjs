@@ -1,0 +1,21 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
+await p.goto("https://dart.gemivo.de/");
+await p.waitForTimeout(1200);
+await p.fill("input[data-pi='0']", "Kay");
+await p.getByRole("button", { name: "Spiel starten" }).click();
+await p.waitForSelector(".padgrid .padkey.num", { timeout: 8000 });
+const t20 = p.locator(".padkey.hot", { hasText: "T20" });
+await t20.click(); await p.waitForTimeout(150);
+await t20.click(); await p.waitForTimeout(150);
+await t20.click(); await p.waitForTimeout(700);
+const r = await p.evaluate(() => {
+  const c = document.querySelector(".sb-circle");
+  const svg = c ? c.querySelector("svg circle:nth-child(2)") : null;
+  const kpi = document.querySelectorAll(".sb-kpi");
+  return { kreis: !!c, dashoffset: svg ? svg.getAttribute("stroke-dashoffset") : "-", kpis: [...kpi].map(k => k.textContent).join("|"), kpiZahl: kpi.length };
+});
+console.log(JSON.stringify(r));
+await p.screenshot({ path: "/tmp/kreis-shot.png" });
+await b.close();
