@@ -57,7 +57,14 @@ function renderSetup(view) {
   // Statistik laeuft dann lokal + online zusammen (Sync stellt Spiele allen Beteiligten zu).
   const friendRows = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin:2px 0 8px' });
   const fillFriend = (name, userId) => {
-    const inp = nameInputs.find(i2 => !i2.value.trim() && i2.dataset.pi !== '0') || nameInputs.find(i2 => !i2.value.trim());
+    let inp = nameInputs.find(i2 => !i2.value.trim() && i2.dataset.pi !== '0') || nameInputs.find(i2 => !i2.value.trim());
+    if (!inp && sel.count < 4) {
+      // KAY 04.12.: Freund-Chip erhoehlt automatisch die Spieler-Anzahl
+      sel.count++;
+      countChips.forEach(c => c.classList.remove('on'));
+      countChips[sel.count - 1].classList.add('on');
+      inp = nameInputs[sel.count - 1];
+    }
     if (!inp) return toast('Alle Felder belegt');
     inp.value = name;
     inp.dispatchEvent(new Event('input', { bubbles: true }));

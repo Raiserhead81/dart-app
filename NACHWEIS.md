@@ -76,3 +76,8 @@
 - A/B-Vergleich mit B PDC-Schwarz: A gewann (glm-sicht A 8/10 vs B 7/10), Skript scripts/farbtest.mjs
 - Bottom-Nav-Bug: App setzt class .active, Farbregel zielte auf .router-active -> aktiver Tab bekam nie Gold; gefixt + aktive Gold-Pille, inaktive heller
 - BEWEISE: Oppo-adb-Screenshots (gruene Welt live + aktiver Tab Gold erkennbar), deploy ok
+
+## fillFriend-Fix (04.12. 14:52, Live 1.0.1796395949)
+- KAY: Freunde lassen sich nicht mehr hinzufuegen — Ursache: Freund-Chip-Klick fand kein leeres Feld bei Spielerzahl 1 (Toast Alle Felder belegt)
+- Fix: fillFriend erhoelt sel.count automatisch (bis 4), synchronisiert countChips-on-Zustaende, fuellt das neue Feld; Logik 1:1 aus GLM-5.4-Fragment, Alt-Code inkl. aid-Kommentar erhalten
+- BEWEISE: vitest 206/206 (Zweitlauf; Erstlauf 1x dokumentierter camera-kalib-Flaky), node --check ok, console-home 0 PAGEERROR, deploy ok
