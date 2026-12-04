@@ -31,6 +31,9 @@ export function visitSequence(visit) {
     seq.push({ clipId: 'ph-bust', gapBeforeMs: 0 });
   } else if (points != null && points >= 1 && points <= 9) {
     seq.push({ clipId: 'ph-low-' + (((points - 1) % 5) + 1), gapBeforeMs: 0 });
+  } else if (points != null && points >= 0) {
+    // KAY 04.12.: Summen-Ansage am Visit-Ende statt pro Dart.
+    seq.push({ clipId: 'sc-' + points, gapBeforeMs: 0 });
   }
   return seq;
 }

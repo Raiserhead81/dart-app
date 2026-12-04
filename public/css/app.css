@@ -973,3 +973,7 @@ button.listitem strong { color: var(--panel-ink); }
 .empty { min-height: 34vh } .empty .ic { width: 56px; height: 56px } .empty h2 { font-size: 22px; font-weight: 800 } .empty .muted { color: #4a617c; font-size: 14px }
 .empty .btn { margin-top: 8px }
 @media (max-width: 939px) and (orientation: landscape) { .view-game { display: grid !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important; } }
+.previewgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
+.previewtile { background: #fff; border: 1px solid #dbe6f2; border-radius: 12px; padding: 10px 8px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.previewtile .num { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #0f2338; }
+.row .chip { flex: 1 1 calc(25% - 8px); }

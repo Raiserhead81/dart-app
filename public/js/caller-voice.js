@@ -456,17 +456,9 @@ export function flushPending() {
   queue = queue.filter(i => (i.prio ?? 1) >= 1); // KAY 02.12. FIX: prio 0 ist fluechtig (0||1 waere 1 — falsch)
   resolveIdle();
 }
-// KAY 02.12.: pro Dart NUR die geworfene Zahl (sc-Clip, Zahlwort), kein Gebrabbel.
-// thr.v ist der fertige Wurfwert (makeThrow): T20=60, bull=50, outer=25, miss=0 ("no score").
-export function callDart(thr) {
-  if (!settings.enabled || !settings.dartCalls) return;
-  const v = Math.max(0, Math.min(180, Math.floor(Number(thr && thr.v) || 0)));
-  enqueueSequence([{ clipId: 'sc-' + v, gapBeforeMs: 220 }], { prio: 0 });
-}
 
 // KAY 02.12.: Visit-Ende = NUR Moment-Clips (gay/Beleidigung/180/Bust/Din).
-// Kein Rest-Satz, kein Checkout-Call, kein Summen-Jubel ("You require" ist raus).
-// Leere Sequenz (normaler Visit) enqueued NICHTs — laufende Dart-Zahlen bleiben.
+// KAY 04.12.: Stille pro Dart — die Visit-SUMME kommt als sc-<points> aus visitSequence.
 export function callVisitEnd({ bust = false, visit180 = false, labels = [], points = null, noin = false } = {}) {
   if (!settings.enabled) return;
   const seq = visitSequence({ labels, bust, visit180, points, noin });

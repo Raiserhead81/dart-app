@@ -26,3 +26,13 @@
 
 ## Bekannt offen (naechste Iteration)
 - Waechter-Restpunkte bei leeren Zustaenden (02/06), Landscape-Breite (vgW 464 statt voll), Start-Chip-Raster-Feinschliff
+
+## Runde 5 (04.12. nachmittags, KAY: mach alles + Stimme klar + nur nach 3 Wuerfen)
+- CALLER KAY 04.12.: Ansage NUR nach 3 Wuerfen (Visit-Ende, Summe sc-<points>), NIE pro Einzel-Dart. callDart geloescht (play.js X01+Cricket, training.js, caller-voice.js Export). Momente (gay/180/Bust/din/ph-low) haben Vorrang vor Summe.
+- Tests umgebaut: 206/206 gruen (Visit-Summen-Tests, Engine-Tests via callVisitEnd/call180, MURMEL-FIX neu: Visit-Ansagen verfallen NIE).
+- E2E gegen LIVE: OK (Banner, 4 Spieler, sc-60 angefragt via Visit-Summe).
+- STIMME KLAR (KAY: nie nuscheln): ffmpeg-Pipeline highpass=70Hz + loudnorm I=-16 LUFS ueber ALLE Clips: elevenlabs-brian (1081), elevenlabs-daniel (969), classic-en (946). Backup: /var/www/dart-app-caller/_backup-loudnorm-20261204/. Ursache war messbar: Clips mean -22..-25 dB (zu leise).
+- Empty-Statistik: Vorschau-KPI-Tiles (3-Dart-OE / Doppel-Quote / Bestes Leg, klar als Vorschau markiert).
+- Chip-Raster: einheitliches 4er-System (.row .chip 25%).
+- Landscape: bewiesen ok (grid 423/385px, volle Breite 844, e2e-orient + land-debug).
+- Deploy: 1.0.1796390337, API active/health ok.

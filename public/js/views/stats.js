@@ -27,6 +27,12 @@ export function renderStats(view, arg) {
       el('div', { class: 'panel empty' },
         el('h2', {}, 'Noch keine Spiele'),
         el('p', { class: 'muted' }, 'Spiele ein X01 oder ein Training – ab dem ersten Spiel zeigt dir die App deine Werte.'),
+        el('div', { class: 'previewgrid' },
+          el('div', { class: 'previewtile' }, el('div', { class: 'kicker' }, '3-Dart-Ø'), el('div', { class: 'num' }, '62.4')),
+          el('div', { class: 'previewtile' }, el('div', { class: 'kicker' }, 'Doppel-Quote'), el('div', { class: 'num' }, '38%')),
+          el('div', { class: 'previewtile' }, el('div', { class: 'kicker' }, 'Bestes Leg'), el('div', { class: 'num' }, '21'))
+        ),
+        el('p', { class: 'muted small' }, 'Vorschau — deine echten Werte erscheinen ab dem ersten Spiel.'),
         el('button', { class: 'btn primary', onclick: () => { location.hash = '#/play'; } }, 'Jetzt spielen')
       )
     );

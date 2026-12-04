@@ -11,7 +11,7 @@ import { addGame } from '/js/core/storage.js';
 import { buildBoard } from '/js/board.js';
 import { el, icon, toast, uid } from '/js/util.js';
 import { getAuth } from '/js/api.js';
-import { callDart, callVisitEnd, callGameShot, callSetWon, callWhatPerformance, callBigFish, clearQueue, flushPending, callerBusyMs, callerSettings, preloadForRest, unlockAudio, warmAudioPool, warmClipCache, warmClipProgress } from '/js/caller-voice.js';
+import { callVisitEnd, callGameShot, callSetWon, callWhatPerformance, callBigFish, clearQueue, flushPending, callerBusyMs, callerSettings, preloadForRest, unlockAudio, warmAudioPool, warmClipCache, warmClipProgress } from '/js/caller-voice.js';
 import { newRecordsBroken } from '/js/core/records.js';
 import { turnHoldMs } from '/js/core/turnhold.js';
 import { padThrow, padSpecial, pushSnapshot, popSnapshot, checkoutLine, HAPTIC } from '/js/core/pad.js';
@@ -536,8 +536,7 @@ function doThrow(session, t, { rerenderView } = {}) {
   const forMatch = matchPoint(st, p);
   const ev = applyDart(st, t);
   store.save();
-  // KAY 02.12.: NACH JEDEM WURF sofort die geworfene Zahl ansagen (nur die Zahl, kein Gebrabbel).
-  callDart(t);
+  // KAY 04.12.: Stille pro Dart — Ansage nur nach 3 Wuerfen (callVisitEnd, Summe via visitSequence).
 
   const restAfter = st.leg.remaining[p];
   const visitDartsNow = st.leg.visit.length;
@@ -577,7 +576,7 @@ function doThrow(session, t, { rerenderView } = {}) {
   } else if (visitPoints >= 100 && visitDartsNow === 3) {
     flashBig(String(visitPoints), 'hundreds');
   }
-  // KAY 02.12.: Einzel-Dart-Zahl siehe callDart oben — kein weiterer Kommentar noetig.
+  // KAY 04.12.: Einzel-Dart-Zahlen sind weg — Ansage nur am Visit-Ende (Summe).
 
   if (ev.type === 'ok') {
     // KAY 02.12.: callDoubleRequired ('You require double...') WEG. Nur Clip-Vorladen bleibt (harmlos).
@@ -907,7 +906,6 @@ function fireCricket(session, t, view) {
   flushPending(); // einmal gestartete Clips nie mitten drin stoppen
   const st = session.state;
   const ev = applyCricketDart(st, t);
-  callDart({ k: t.k, n: t.n, v: t.v });
   if (ev.type === 'match') {
     buzz(HAPTIC.gameShot);
     callGameShot(0);

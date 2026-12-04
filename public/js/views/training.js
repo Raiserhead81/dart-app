@@ -6,7 +6,7 @@ import { checkoutTableFull } from '/js/core/checkout.js';
 import { addGame } from '/js/core/storage.js';
 import { buildBoard } from '/js/board.js';
 import { el, icon, uid } from '/js/util.js';
-import { callDart, clearQueue } from '/js/caller-voice.js';
+import { clearQueue } from '/js/caller-voice.js';
 import { store, rerender, navigate } from '/js/app.js';
 import { makeThrow } from '/js/core/segments.js';
 import { computePlayerStats } from '/js/core/stats.js';
@@ -228,7 +228,7 @@ function renderTrainingGame(view) {
       session.snapshots.push(JSON.stringify(s));
       const t = makeThrow(seg.kind, seg.number);
       const ev = applyTrainingDart(s, t);
-      callDart({ k: t.k, n: t.n, v: t.v });
+      // KAY 04.12.: keine Einzel-Dart-Ansagen mehr im Training (Stille pro Dart).
       if (ev.message) toast(ev.message, 1400);
       if (ev.type === 'done') { finishTraining(session); return; }
       store.save();

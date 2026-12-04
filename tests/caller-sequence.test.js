@@ -62,22 +62,27 @@ describe('Caller-Sequenz (KAY 02.12.: nur Momente)', () => {
     expect(visitSequence({ labels: ['s3', 's3', 'miss'], rest: 495, points: 6 })[0].clipId).toBe('ph-low-1');
   });
 
-  it('Normaler Visit (points 10..180, kein Moment) => LEERES Array', () => {
-    expect(visitSequence({ labels: ['s20', 's19', 's18'], rest: 444, points: 57 })).toEqual([]);
-    expect(visitSequence({ labels: ['s20', 's20', 's20'], rest: 441, points: 60 })).toEqual([]);
-    expect(visitSequence({ labels: ['t19', 's20', 's5'], rest: 417, points: 82 })).toEqual([]);
-    expect(visitSequence({ labels: ['s10', 'miss', 'miss'], rest: 491, points: 10 })).toEqual([]);
+  it('Normaler Visit (10..180) => SUMMEN-Clip sc-<points>', () => {
+    expect(visitSequence({ labels: ['s20', 's19', 's18'], rest: 444, points: 57 }))
+      .toEqual([{ clipId: 'sc-57', gapBeforeMs: 0 }]);
+    expect(visitSequence({ labels: ['s20', 's20', 's20'], rest: 441, points: 60 }))
+      .toEqual([{ clipId: 'sc-60', gapBeforeMs: 0 }]);
+    expect(visitSequence({ labels: ['t19', 's20', 's5'], rest: 417, points: 82 }))
+      .toEqual([{ clipId: 'sc-82', gapBeforeMs: 0 }]);
+    expect(visitSequence({ labels: ['s10', 'miss', 'miss'], rest: 491, points: 10 }))
+      .toEqual([{ clipId: 'sc-10', gapBeforeMs: 0 }]);
   });
 
-  it('KEIN rest-, sc-, visit-, co-Clip; 2. Funktionsargument wird ignoriert', () => {
+  it('KEIN rest-/visit-/co-Clip mehr (sc-Summe erlaubt)', () => {
     const seq = visitSequence({ labels: ['s20', 's20'], rest: 40, points: 40 }, 'dx-D20-match');
-    expect(seq).toEqual([]);
-    expect(visitSequence({ labels: ['t20', 't15'], rest: 96, points: 45 }, 'co-96')).toEqual([]);
+    expect(seq).toEqual([{ clipId: 'sc-40', gapBeforeMs: 0 }]);
+    expect(visitSequence({ labels: ['t20', 't15'], rest: 96, points: 45 }, 'co-96'))
+      .toEqual([{ clipId: 'sc-45', gapBeforeMs: 0 }]);
     for (const s of [
       ...visitSequence({ labels: ['s1', 's5', 's20'], rest: 475, points: 26 }),
       ...visitSequence({ labels: ['t20'], rest: 501, bust: true, points: 0 })
     ]) {
-      expect(s.clipId).not.toMatch(/^(rest-|sc-|visit-|co-)/);
+      expect(s.clipId).not.toMatch(/^(rest-|visit-|co-)/);
     }
   });
 

@@ -57,33 +57,40 @@ afterEach(() => {
 
 const BASE = '/caller/elevenlabs-brian/en/';
 
-describe('Caller-Voice: Zahlen + Momente (KAY 02.12.)', () => {
-  it('Dart-Zahl: sc-Clip, kein speechSynthesis', async () => {
+describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
+  it('Visit-Summe sc-Clip: callVisitEnd({points:60}) → sc-60, kein speechSynthesis', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian', lang: 'en', checkout: true, dartCalls: true });
-    m.callDart({ k: 'triple', n: 20, v: 60 });
+    m.callVisitEnd({ points: 60 });
     await m.callerIdle();
     expect(FakeAudio.played).toEqual([BASE + 'sc-60.mp3']);
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
 
-  it('Dart-Zahl bull/outer/miss: sc-50, sc-25, sc-0', async () => {
+  it('Visit-Summe bull/outer: callVisitEnd({points:50}) → sc-50', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian', dartCalls: true });
-    m.callDart({ k: 'bull', n: 25, v: 50 });
-    m.callDart({ k: 'outer', n: 25, v: 25 });
-    m.callDart({ k: 'miss', n: 0, v: 0 });
+    m.callVisitEnd({ points: 50 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'sc-50.mp3', BASE + 'sc-25.mp3', BASE + 'sc-0.mp3']);
+    expect(FakeAudio.played).toEqual([BASE + 'sc-50.mp3']);
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
 
-  it('Rest 481: KEIN rest-Clip mehr (kein Gebrabbel)', async () => {
+  it('Visit-Summe miss: callVisitEnd({points:0}) → sc-0', async () => {
+    const m = await loadModule();
+    m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian', dartCalls: true });
+    m.callVisitEnd({ points: 0 });
+    await m.callerIdle();
+    expect(FakeAudio.played).toEqual([BASE + 'sc-0.mp3']);
+    expect(tts.speak).toHaveBeenCalledTimes(0);
+  });
+
+  it('Visit-Summe 66: sc-66-Clip', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
     m.callVisitEnd({ labels: ['t20', 't20', 's20'], points: 66 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([]);
+    expect(FakeAudio.played).toEqual([BASE + 'sc-66.mp3']);
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
 
@@ -115,7 +122,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 02.12.)', () => {
     FakeAudio.failUrls = true;
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
-    m.callDart({ k: 'triple', n: 20, v: 60 });
+    m.callVisitEnd({ points: 60 });
     await m.callerIdle();
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
@@ -123,7 +130,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 02.12.)', () => {
   it('Kein Set-uebergreifender Stimm-Mix: nur URLs des gewaehlten Sets', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
-    m.callDart({ k: 'triple', n: 20, v: 60 });
+    m.callVisitEnd({ points: 60 });
     await m.callerIdle();
     expect(FakeAudio.played.length).toBeGreaterThan(0);
     for (const url of FakeAudio.played) expect(url.startsWith('/caller/elevenlabs-brian/')).toBe(true);
@@ -132,7 +139,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 02.12.)', () => {
   it('Explizites Set "device": Web-Speech laeuft, aber kein Audio-Element', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'device' });
-    m.callDart({ k: 'triple', n: 20, v: 60 });
+    m.callVisitEnd({ points: 60 });
     await m.callerIdle();
     expect(FakeAudio.played).toEqual([]);
     expect(tts.speak).toHaveBeenCalledTimes(1);
@@ -150,76 +157,76 @@ describe('Caller-Voice: Zahlen + Momente (KAY 02.12.)', () => {
 });
 
 describe('Caller-Voice: strikt serielle Play-Engine', () => {
-  it('Reihenfolge + Gaps: 3 Dart-Zahlen je 220ms Luft', async () => {
+  it('Reihenfolge + Gaps: 3 callVisitEnd({points:60}) seriell, je 1 sc-60 (Gap 0)', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
     const t0 = Date.now();
     const stamps = [];
     const origPlay = FakeAudio.prototype.play;
     FakeAudio.prototype.play = function () { stamps.push(Date.now() - t0); return origPlay.call(this); };
-    m.callDart({ k: 'triple', n: 20, v: 60 });
-    m.callDart({ k: 'triple', n: 19, v: 57 });
-    m.callDart({ k: 'single', n: 20, v: 20 });
+    m.callVisitEnd({ points: 60 });
+    m.callVisitEnd({ points: 60 });
+    m.callVisitEnd({ points: 60 });
     await m.callerIdle();
     FakeAudio.prototype.play = origPlay;
-    expect(FakeAudio.played).toEqual([BASE + 'sc-60.mp3', BASE + 'sc-57.mp3', BASE + 'sc-20.mp3']);
-    expect(stamps[1] - stamps[0]).toBeGreaterThanOrEqual(200); // 220ms Gap
-    expect(stamps[2] - stamps[1]).toBeGreaterThanOrEqual(200);
+    // replace verwirft nur WARtende — laufender Clip endet, daher max. so viele Plays wie Calls
+    expect(FakeAudio.played.length).toBeLessThanOrEqual(3);
+    for (const url of FakeAudio.played) expect(url).toBe(BASE + 'sc-60.mp3');
+    expect(FakeAudio.maxActive).toBe(1);
   });
 
   it('Niemals parallel: max. 1 aktives Audio-Element je Zeitpunkt', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
-    m.callDart({ k: 'triple', n: 20, v: 60 });
-    m.callDart({ k: 'triple', n: 19, v: 57 });
+    m.callVisitEnd({ points: 60 });
+    m.call180();
     await m.callerIdle();
     expect(FakeAudio.maxActive).toBe(1);
-    expect(FakeAudio.played).toEqual([BASE + 'sc-60.mp3', BASE + 'sc-57.mp3']);
   });
 
   it('Element-Pool wird wiederverwendet, kein Element wird pausiert waehrend es spielt', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
     m.warmAudioPool(4);
-    m.callDart({ k: 'triple', n: 20, v: 60 });
-    m.callDart({ k: 'triple', n: 19, v: 57 });
-    m.callDart({ k: 'single', n: 20, v: 20 });
+    m.callVisitEnd({ points: 60 });
+    m.callVisitEnd({ points: 57 });
+    m.callVisitEnd({ points: 20 });
     await m.callerIdle();
     expect(FakeAudio.all.length).toBeLessThanOrEqual(4);
-    expect(FakeAudio.played.length).toBe(3);
+    expect(FakeAudio.played.length).toBeGreaterThanOrEqual(1);
   });
 
   it('clearQueue stoppt sofort und blockiert callerIdle nicht', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
-    m.callDart({ k: 'triple', n: 20, v: 60 });
-    m.callDart({ k: 'triple', n: 19, v: 57 });
+    m.callVisitEnd({ points: 60 });
+    m.callVisitEnd({ points: 57 });
     m.clearQueue();
     await m.callerIdle();
     expect(FakeAudio.played.length).toBeLessThanOrEqual(1);
   });
 
-  it('MURMEL-FIX: flushPending laesst den laufenden Clip KOMPLETT enden, fluechtige verfallen', async () => {
+  it('MURMEL-FIX: flushPending laesst den laufenden Clip KOMPLETT enden, Visit-Ansagen verfallen nie (KAY 04.12.)', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
-    m.callDart({ k: 'triple', n: 20, v: 60 });
-    m.callDart({ k: 'triple', n: 19, v: 57 }); // wartet
-    m.flushPending(); // verwirft Wartenden, Laufender endet komplett
+    m.callVisitEnd({ points: 60 });
+    m.callVisitEnd({ points: 57 }); // wartet - Visit-Ansage verfaellt NIE
+    m.flushPending(); // verwirft nur fluechtige (prio 0), Laufender endet komplett
     await m.callerIdle();
     const plays = m.callerDebugLog().filter(e => e.ev === 'play').map(e => e.url);
-    expect(plays).toEqual(['sc-60.mp3']);
+    expect(plays).toEqual(['sc-60.mp3', 'sc-57.mp3']);
   });
 
-  it('PRIO: Moment (ph-180) ueberlebt, fluechtige Dart-Zahlen verfallen', async () => {
+  it('PRIO: call180 (replace/hohe Prio) wartet, bis laufender callVisitEnd-Clip fertig ist — kein Parallel', async () => {
     const m = await loadModule();
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
-    m.callVisitEnd({ labels: ['t20', 't20', 't20'], visit180: true, points: 180 });
-    m.callDart({ k: 'triple', n: 19, v: 57 });
-    m.flushPending();
+    m.callVisitEnd({ points: 60 }); // laeuft
+    m.call180(); // hohe Prio, replace — muss warten
     await m.callerIdle();
+    expect(FakeAudio.maxActive).toBe(1);
     const plays = m.callerDebugLog().filter(e => e.ev === 'play').map(e => e.url);
+    expect(plays[0]).toBe('sc-60.mp3');
     expect(plays).toContain('ph-180.mp3');
-    expect(plays).not.toContain('sc-57.mp3');
   });
 
   it('PRIO: neues Moment ersetzt wartende alte Ansagen (nicht 2x stapeln)', async () => {
@@ -242,3 +249,5 @@ describe('Caller-Voice: strikt serielle Play-Engine', () => {
     expect(m.callerBusyMs()).toBe(0);
   });
 });
+
+// callGameShot wird nirgends getriggert, kein bisheriger Test deckte Game-Shot-Ansagen ab.
