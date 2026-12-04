@@ -42,3 +42,8 @@
 - 2. Lauf (loudnorm2.sh): 2996/2996 ok, fail=0 (brian 1081, daniel 969, classic-en 946).
 - Beweis mean_volume danach: sc-60 -20.3, sc-100 -17.2, rest-170 -18.9, rest-501 -18.1, co-20 -19.4, dx-D16 -20.1, ph-180 -17.6, visit-140 -16.4 dB (vorher -22 bis -25.5, TP -1.5).
 - Backup (Originale): /var/www/dart-app-caller/_backup-loudnorm-20261204/ (unveraendert, da Lauf 1 nichts anfasste).
+
+## Handy-Beweis (04.12. 13:53, Kays Oppo 3B164B01MWL00000 am Air, adb)
+- Chrome LIVE dart.gemivo.de: NEUE Version geladen (Navy/Sky, Checkmark-Chips, SVG-Nav) — glm-sicht /tmp/oppo-dart-01.png: SCORE 7/10
+- Nach Fix8 (.chip.opt white-space normal + panel-muted #4a617c): glm-sicht /tmp/oppo-dart-02.png: SCORE 7/10, Dartboard-Chip bricht JETZT UMBRUCH statt abgeschnitten zu sein (Fix am echten Geraet bewiesen), Live-Version 1.0.1796392426, CSS-Regeln live (grep 4 Treffer)
+- Rest-Kritikpunkte (Solo-Chip-Raster, SPIELEN-Breadcrumb, Muted-Feinkontrast): naechste Iteration

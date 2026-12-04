@@ -977,3 +977,20 @@ button.listitem strong { color: var(--panel-ink); }
 .previewtile { background: #fff; border: 1px solid #dbe6f2; border-radius: 12px; padding: 10px 8px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
 .previewtile .num { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #0f2338; }
 .row .chip { flex: 1 1 calc(25% - 8px); }
+/* DartPro v2 – Mini-Fix */
+
+/* 1. Icon-Chips: umbrechen statt clippen */
+.chip.opt {
+  white-space: normal;
+  min-height: 36px;
+  padding: 6px 8px;
+  line-height: 1.25;
+}
+
+/* 2. Kontrast auf hellen Karten (WCAG-AA) */
+.panel .muted,
+.panel .small.muted {
+  color: #4a617c;
+}
+
+/* 3. .view .muted { color: #93a8bd; } bleibt unveraendert */
