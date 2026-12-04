@@ -132,8 +132,8 @@ function renderSetup(view) {
 
   const outBtn = toggleChip('Double Out', true, v => sel.doubleOut = v);
   const inBtn = toggleChip('Double In', false, v => sel.doubleIn = v);
-  const boardBtn = toggleChip('Dartboard-Eingabe (Overlay)', false, v => sel.useBoard = v);
-  const camBtn = toggleChip('KAMERA zählt selbst', false, v => sel.useCamera = v);
+  const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), 'Dartboard-Eingabe');
+  const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), 'Kamera zählt selbst');
   const x01opts = el('div', {}, el('div', { class: 'row mt' }, outBtn, inBtn, boardBtn, camBtn));
 
   const startBtn = el('button', {
@@ -221,7 +221,7 @@ function renderX01Game(view) {
   view.className = 'view view-game';
 
   const top = el('div', { class: 'gtop' },
-    el('span', { class: 'glabel' }, `X01 ${st.start} · ${st.doubleOut ? 'DO' : 'SO'} · ${st.setsTo ? `Best of ${st.setsTo} Sets · First to ${st.firstTo}` : `Best of ${st.firstTo}`}`),
+    el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'Double Out' : 'Straight Out'}`),
     el('span', { class: 'spacer' }),
     el('button', { class: 'gbtn', onclick: () => undo(session), title: 'Undo' }, icon('i-undo'), el('span', { class: 'hide-sm' }, 'Undo')),
     session.useBoard ? el('button', { class: 'gbtn', onclick: () => showBoardOverlay(session) }, icon('i-target'), el('span', { class: 'hide-sm' }, 'Scheibe')) : '',
@@ -409,8 +409,7 @@ function buildPad(view, session) {
     el('button', { class: 'padkey hot num', onclick: () => firePad(session, view, () => padSpecial('t20')) }, 'T20'),
     el('button', { class: 'padkey num', onclick: () => firePad(session, view, () => padSpecial('25')) }, '25'),
     el('button', { class: 'padkey bull num', onclick: () => firePad(session, view, () => padSpecial('bull')) }, 'BULL'),
-    el('button', { class: 'padkey miss', onclick: () => firePad(session, view, () => padSpecial('miss')) }, 'MISS'),
-    el('button', { class: 'padkey undo', onclick: () => undo(session), title: 'Undo' }, icon('i-undo'))
+    el('button', { class: 'padkey miss', onclick: () => firePad(session, view, () => padSpecial('miss')) }, 'MISS')
   );
 
   pad.append(modeRow, grid, special);
@@ -509,7 +508,7 @@ function paintGame(view, session) {
   vb.innerHTML = '';
   for (let i = 0; i < 3; i++) {
     const code = st.leg.visit[i];
-    vb.append(el('div', { class: 'dartpill' + (code ? '' : ' empty') }, code || '·'));
+    vb.append(el('div', { class: 'dartpill' + (code ? '' : ' empty') }, code || String(i + 1)));
   }
 }
 

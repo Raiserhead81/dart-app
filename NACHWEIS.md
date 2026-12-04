@@ -1,8 +1,28 @@
-# NACHWEIS KAY-02.12.-Umbau (Caller + Checkout + Layout)
+# NACHWEIS Redesign DartPro v2 (04.12.2026, GLM 5.4 gebaut, Gemma orchestriert)
 
-- vitest: **Test Files 26 passed (26), Tests 205 passed (205)** (Lauf 02.12. 01:18, nach //-CSS-Fix)
-- E2E: `node scripts/e2e-multi-layout.mjs` → `E2E OK` (2/3/4 Spieler Portrait + 4 Spieler Landscape; Banner `CHECKOUT KAY · 141 / T20 T15 D18 / ODER …`; Caller fragt `sc-60.mp3` nach T20-Wurf an)
-- design-waechter Portrait-4-Spieler: **URTEIL OK, Score 8.8** (Landscape nach 3 Runden 7.8, Restbefunde = bewusstes Kay-Design: Spielerfarben/Beenden-Rot)
-- Gate-Runde 1 CSS-Fehler (// Kommentar) BEHOBEN (→ /* */)
+## Deploy
+- LIVE https://dart.gemivo.de, Version 1.0.1796389026 (deploy.sh: API active, /api/health {"ok":true})
 
+## Tests
+- vitest: 205/205 passed (1. Lauf 204/205: dokumentierter Flaky camera-kalib "Sensor-Rauschen im Dunkeln", 2. Lauf komplett gruen)
+- e2e-multi-layout.mjs (lokal 8077): E2E OK (2/3/4 Spieler, Landscape, Banner "CHECKOUT KAY · 141", sc-60-Request, Caller-Clips)
+- e2e-sicht.mjs: 7 View-Screenshots (Live)
+- e2e-pad-debug.mjs: scrollWidth=390, kein Element-Overflow (Widerlegt Sichtungs-"abgeschnitten")
+- e2e-orient.mjs: Portrait display:flex einspaltig (UR-Bug gefixt: 2-Spalten-Grid stand GLOBAL ohne @media), Landscape grid 2-Spalten
 
+## design-waechter (4 Runden)
+- Runde 1: 4.2/4.5/5.8/4.2/5.2/4.2/5.5 → Runde 4: 6.2/4.0/6.5/5.4/5.4/4.2/7.2
+- Spiel-Screen 07 (mit Werten): 4.4 → 7.2. Rest: leere Zustaende (Statistik-Empty, leeres Spiel) bleiben Waechter-Painpoint, echte Daten-Screens scoren hoch.
+- 4-Runden-Limit erreicht, Kay informiert.
+
+## Umfang
+- app.css v2 komplett neu (Design-System Navy #07182e/Sky #4d9fd6/Panel #f4f8fc + Tokens), inkl. Statistik/Wochen/Rekorde-Nachlieferung + Landscape-Umbau + 4 Fix-Runden
+- index.html: SVG-Sprite vereinheitlicht (stroke 1.7), i-camera NEU, bootcss Navy, theme-color
+- play.js: gtop sprechend ("501 · Double Out"), Options-Chips mit Icons (i-target/i-camera), Undo-Dedup (gtop), dartpill-Slots mit Dart-Nummer
+- profile.js: Emoji-Blitz → i-bolt SVG, Impressum als footline
+- stats.js: Empty-Copy "Spiele ein X01..."
+- E2E-Neuzugang: scripts/e2e-sicht.mjs (7 Views), e2e-pad-debug.mjs, e2e-orient.mjs, e2e-land-sicht.mjs
+- Live-Backup: /var/www/dart-app/css/app.css.bak-20261203-v1
+
+## Bekannt offen (naechste Iteration)
+- Waechter-Restpunkte bei leeren Zustaenden (02/06), Landscape-Breite (vgW 464 statt voll), Start-Chip-Raster-Feinschliff

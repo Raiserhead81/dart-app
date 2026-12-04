@@ -14,7 +14,6 @@ export function renderProfile(view) {
   // ----- Profile -----
   const profPanel = el('div', { class: 'panel' },
     el('h2', {}, 'Profile', el('span', { class: 'sub' }, `${s.profiles.length}/${MAX_PROFILES} · Statistiken pro Spieler getrennt`)),
-    el('a', { href: '#/legal', style: 'display:inline-block;margin:0 8px 10px 0;font-size:13px' }, 'Impressum & Datenschutz'),
     // ===== KAMERA-KALIBRIERUNG (direkt im Profil, wie Kay es will) =====
     (function kameraSektion() {
       const host = el('div', { class: 'panel', id: 'profilkamera' });
@@ -83,14 +82,14 @@ export function renderProfile(view) {
       kalibBtn.style.display = 'none';
       // KAY: TORCH - Handy-LED als Scheibenbeleuchtung (Dunkelheits-Killer)
       let torchAn = false;
-      const torchBtn = el('button', { class: 'btn wide mt', style: 'display:none' }, '💡 Blitz an (Scheibe beleuchten)');
+      const torchBtn = el('button', { class: 'btn wide mt', style: 'display:none' }, icon('i-bolt'), ' Blitz an (Scheibe beleuchten)');
       torchBtn.style.display = '';
       torchBtn.onclick = async () => {
         const t = window.__profilStream?.getVideoTracks?.()[0];
         if (!t) return;
         torchAn = !torchAn;
         const ok = await setzeTorch(t, torchAn);
-        torchBtn.textContent = ok ? (torchAn ? '💡 Blitz AUS' : '💡 Blitz an') : 'Blitz nicht verfügbar';
+        torchBtn.innerHTML = ok ? `<svg class="ic"><use href="#i-bolt"></use></svg> ${torchAn ? 'Blitz aus' : 'Blitz an'}` : 'Blitz nicht verfügbar';
         if (!ok) torchAn = false;
       };
       kalibBtn.onclick = async () => {
@@ -266,6 +265,7 @@ export function renderProfile(view) {
       btn);
   })();
   view.append(installRow);
+  view.append(el('p', { class: 'footline' }, el('a', { href: '#/legal' }, 'Impressum & Datenschutz')));
 
   // ----- Daten -----
   const fileInput = el('input', { type: 'file', accept: 'application/json', style: 'display:none' });
