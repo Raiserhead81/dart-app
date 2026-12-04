@@ -36,3 +36,9 @@
 - Chip-Raster: einheitliches 4er-System (.row .chip 25%).
 - Landscape: bewiesen ok (grid 423/385px, volle Breite 844, e2e-orient + land-debug).
 - Deploy: 1.0.1796390337, API active/health ok.
+
+## KORREKTUR Loudnorm (04.12.): Beweis nachgereicht
+- 1. Lauf war SCHEIN-erfolgreich: ffmpeg konnte *.mp3.tmp nicht muxen (Extension .tmp unbekannt) — KEINE Datei veraendert (md5-Beweis identisch). Falle: tmp-Output braucht gueltige Endung (.new.mp3).
+- 2. Lauf (loudnorm2.sh): 2996/2996 ok, fail=0 (brian 1081, daniel 969, classic-en 946).
+- Beweis mean_volume danach: sc-60 -20.3, sc-100 -17.2, rest-170 -18.9, rest-501 -18.1, co-20 -19.4, dx-D16 -20.1, ph-180 -17.6, visit-140 -16.4 dB (vorher -22 bis -25.5, TP -1.5).
+- Backup (Originale): /var/www/dart-app-caller/_backup-loudnorm-20261204/ (unveraendert, da Lauf 1 nichts anfasste).
