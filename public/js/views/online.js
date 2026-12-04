@@ -19,7 +19,7 @@ export function renderOnline(view) {
       el('div', {},
         el('div', { style: 'font-weight:800;font-size:20px' }, auth.name),
         el('div', { class: 'sub muted' }, 'Dein Freundescode'),
-        el('div', { class: 'num', style: 'font-size:34px;font-weight:800;color:#e8dfc8;letter-spacing:.12em' }, auth.friendCode)
+        el('div', { class: 'num', style: 'font-size:34px;font-weight:800;color:#ffffff;letter-spacing:.12em' }, auth.friendCode)
       ),
       el('div', { class: 'row' },
         el('button', {

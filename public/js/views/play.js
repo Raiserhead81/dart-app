@@ -77,10 +77,21 @@ function renderSetup(view) {
     if (!friends.length) return;
     friendRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, 'Netzwerk:'));
     for (const f of friends) {
-      friendRows.append(el('button', { class: 'chip', onclick: () => fillFriend(f.name, f.userId) }, icon('i-user') + ' ' + f.name));
+      friendRows.append(el('button', { class: 'chip', onclick: () => fillFriend(f.name, f.userId) }, icon('i-users'), ' ', f.name));
     }
   };
   renderFriendChips();
+  const profileRows = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin:2px 0 8px' });
+  const renderProfileChips = () => {
+    profileRows.innerHTML = '';
+    const profiles = store.state.profiles || [];
+    if (!profiles.length) return;
+    profileRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, 'Profile:'));
+    for (const p of profiles) {
+      profileRows.append(el('button', { class: 'chip', onclick: () => fillFriend(p.name, p.accountId) }, p.name));
+    }
+  };
+  renderProfileChips();
   if (getAuth()?.token && !(store.state.friends || []).length && !store.state.friendsLoaded) {
     store.state.friendsLoaded = true; // nur einmal pro App-Start automatisch
     import('/js/api.js').then(({ api }) => api.friends().then(fs => {
@@ -213,6 +224,7 @@ function renderSetup(view) {
       el('div', { class: 'sect-head' }, 'Spieler · Anzahl'),
       el('div', { class: 'row' }, ...countChips),
       friendRows,
+      profileRows,
       ...nameInputs.map((inp, i) =>
         el('div', { class: 'spinput', style: '--pc:' + PLAYER_COLORS[i] }, inp))
     ),

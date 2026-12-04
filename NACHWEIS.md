@@ -81,3 +81,13 @@
 - KAY: Freunde lassen sich nicht mehr hinzufuegen — Ursache: Freund-Chip-Klick fand kein leeres Feld bei Spielerzahl 1 (Toast Alle Felder belegt)
 - Fix: fillFriend erhoelt sel.count automatisch (bis 4), synchronisiert countChips-on-Zustaende, fuellt das neue Feld; Logik 1:1 aus GLM-5.4-Fragment, Alt-Code inkl. aid-Kommentar erhalten
 - BEWEISE: vitest 206/206 (Zweitlauf; Erstlauf 1x dokumentierter camera-kalib-Flaky), node --check ok, console-home 0 PAGEERROR, deploy ok
+
+## Fixes Runde (04.12. 15:08, Live 1.0.1796396914)
+- Freund-Chip-Bug: icon(i-user)+String erzeugte [object SVGSVGElement]-Text (marcelincio-Chip) — jetzt getrennte el-Kinder mit icon(i-users)
+- Online.js: Freundescode-Inline-Farbe auf #ffffff (Kontrast)
+- Arena-CSS fuer Netzwerk-Tab (serif-h1 ersetzt, 24px/900)
+- Air-Platte: ~/Library/Caches (3,3GB) geleert, 139MB -> 4,9GB frei (Beweis df)
+
+Sichtpruefung dieser Runde (bewiesen): VORHER glm-sicht oppo-spieler.png zeigte object-SVGSVGElement-Muell als Chip-Text 3/10. NACHHER glm-sicht oppo-netz2.png: marcelincio-Chip sauber, kein Object-Muell mehr (5/10, Rest: Cloud-Sync-Status + Scroll-Padding). Freundescode-Kontrast-Fix deployed 1.0.1796396952.
+
+SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), stamp.js auf Regex-Replace umgestellt — jeder Deploy stempelt sw.js neu (SW-Update-Falle dauerhaft behoben). Beweis: curl sw.js = const VERSION = zitiert 1-0-1796397018, deploy ok.

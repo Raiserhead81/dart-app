@@ -1159,3 +1159,9 @@ body { background:#0e2417 !important; color:#edf3e6 !important; }
 .rail a .ic { width: 20px; height: 20px; }
 .rail a.active .ic { color: #e2b13c; }
 .rail a .ic { color: #d9e8d5; }
+
+/* === Netzwerk-Tab: Arena-Design + Kontrast === */
+.view .serif { font-family: system-ui, -apple-system, sans-serif !important; font-size: 24px; font-weight: 900; color: #f5f2e6 !important; letter-spacing: .02em; }
+.num[style*="34px"], .view .num { color: #1c2b1f; }
+.panel .sub, .muted { color: #55684f; }
+.netzcode { color: #1c2b1f !important; font-weight: 900; }
