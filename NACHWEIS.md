@@ -59,3 +59,7 @@
 - glm-sicht auf neuem Home: 7/10 TV-Scoreboard-Anmutung... credibles Dart-Tool. Home-Finale-CSS: Chip-Kontrast #1e3a5c, nowrap 13.5px, Sektions-Rhythmus 18px, CTA-Gradient.
 - CALLER: 181/181 sc-Clips NEU generiert (Gen-Log GEN ALLE KOMPLETT: ok=181 fail=0): stability 0.95, CAPS+.-Artikulation, EQ highpass=110/Präsenz +6dB@3.2kHz/Tiefe -3dB@200/loudnorm -15LUFS. Backup: _backup-sc-alt-20261204 (181 Clips). Daniel-Broadcaster-Proben (sc-60/100/140) vorbereitet fuer Set-Wechsel.
 - vitest 206/206, deploy API active/health ok, LIVE 200.
+
+## Home-Finalisierung (04.12. 14:22, Live 1.0.1796394117)
+- Waechter-Progression Home: 5.2 -> 5.8 -> 6.4 -> Finale (Chips #16304d !important durchgesetzt, Hero .setup-logo 34px, opt-Chip-Umbruch). Computed-Style-Beweise: chipColor rgb(22,48,77), logoSize 34px, optWrap normal (scripts/chip-check.mjs).
+- Caller-E2E-Beweis: scripts/e2e-caller-beweis2.mjs loggt sc-139.mp3-Request nach Visit 2xT20+T19 (Ansage-Verhalten + neue Clips verkettet bewiesen).

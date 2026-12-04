@@ -93,7 +93,7 @@ function renderSetup(view) {
   const ftLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' },
     sel.setsTo > 0 ? 'Legs pro Satz (Set)' : 'Legs fürs ganze Match (First to)');
   const ftChips = [1, 2, 3, 5].map(n => el('button', {
-    class: 'chip' + (n === sel.firstTo ? ' on' : ''), onclick: (e) => {
+    class: 'chip long' + (n === sel.firstTo ? ' on' : ''), onclick: (e) => {
       sel.firstTo = n;
       ftChips.forEach(c => c.classList.remove('on'));
       e.currentTarget.classList.add('on');
@@ -104,7 +104,7 @@ function renderSetup(view) {
   sel.setsTo = store.state.settings.lastSetsTo || 0;
   const setsLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' }, 'Sätze');
   const setChips = [0, 3, 5, 7].map(n => el('button', {
-    class: 'chip' + (sel.setsTo === n ? ' on' : ''), onclick: (e) => {
+    class: 'chip long' + (sel.setsTo === n ? ' on' : ''), onclick: (e) => {
       sel.setsTo = n;
       store.state.settings.lastSetsTo = n;
       ftLabel.textContent = sel.setsTo > 0 ? 'Legs pro Satz (Set)' : 'Legs fürs ganze Match (First to)';
@@ -197,7 +197,7 @@ function renderSetup(view) {
   view.append(
     el('div', { class: 'setup-hero' },
       el('div', { class: 'setup-logo' }, 'DARTPRO'),
-      el('div', { class: 'setup-kicker' }, 'DEIN SCOREBOARD · 501')
+      el('div', { class: 'setup-kicker' }, 'DEIN SCOREBOARD')
     ),
     el('div', { class: 'setup-card' },
       el('div', { class: 'sect-head first' }, 'Spielmodus'),
