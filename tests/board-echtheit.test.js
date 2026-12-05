@@ -1,12 +1,24 @@
 import { describe, it, expect } from 'vitest';
 import { analyseBoardInFrame } from '../src/camera-engine.js';
 
+// Fester PRNG (mulberry32): Zufall im Test deterministisch, kein Flackern mehr.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 // Kompakter Board-Builder (wie camera-kalib.test.js): Singles schwarz/weiss,
 // Triple+Double rot/gruen, 20 Sektoren, dunkle Umrandung.
 function baueBoard(W, H, cx, cy, r, dunkelFaktor = 1, rauschen = 0, rotGrad = 0) {
   const ROT = [193, 39, 45], GRUEN = [14, 122, 60], SCHWARZ = [20, 20, 20], WEISS = [220, 218, 210];
   const SEKTOREN = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
   const ROTSEK = [20, 18, 13, 10, 2, 3, 7, 8, 14, 12];
+  const rnd = mulberry32(1234);
   const d = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dx = x - cx, dy = y - cy;
@@ -23,7 +35,7 @@ function baueBoard(W, H, cx, cy, r, dunkelFaktor = 1, rauschen = 0, rotGrad = 0)
     else if (rr <= 0.92) c = istRot ? SCHWARZ : WEISS;
     else c = istRot ? ROT : GRUEN;
     const i = (y * W + x) * 4;
-    for (let k = 0; k < 3; k++) d[i + k] = c[k] * dunkelFaktor + (rauschen ? (Math.random() - 0.5) * rauschen : 0);
+    for (let k = 0; k < 3; k++) d[i + k] = c[k] * dunkelFaktor + (rauschen ? (rnd() - 0.5) * rauschen : 0);
     d[i + 3] = 255;
   }
   return { width: W, height: H, data: d };
@@ -49,10 +61,11 @@ function baueTV(W, H) {
 
 // Fernseher-Szene 2: buntes Rauschen (Live-TV).
 function baueTVRauschen(W, H) {
+  const rnd = mulberry32(987);
   const palette = [[200, 40, 40], [30, 150, 60], [60, 80, 200], [230, 200, 60], [150, 40, 160], [40, 40, 40], [220, 220, 220]];
   const d = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const c = palette[Math.floor(Math.random() * palette.length)];
+    const c = palette[Math.floor(rnd() * palette.length)];
     const i = (y * W + x) * 4;
     d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
   }
