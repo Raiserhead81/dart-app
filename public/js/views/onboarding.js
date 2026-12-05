@@ -3,7 +3,7 @@ import { el, icon } from '/js/util.js';
 const SLIDES = [
   {
     titel: 'Punkte tippen',
-    text: 'Zahl antippen, Fertig. DOUBLE und TRIPLE gelten fuer genau einen Wurf, danach wieder Single.',
+    text: 'Zahl antippen, fertig. DOUBLE und TRIPLE gelten für genau einen Wurf, danach wieder Single.',
     mock: () => el('div', { class: 'ob-pad' },
       ...['20', '19', 'T18', '5', '0'].map(t => el('div', { class: 'ob-key' }, t)),
       el('div', { class: 'ob-key on' }, 'DOUBLE'),
@@ -19,9 +19,9 @@ const SLIDES = [
   },
   {
     titel: 'Freunde und Online',
-    text: 'Spiele gegen Freunde, live oder aufgeteilt. Netzwerk-Tab oeffnen und Match starten.',
+    text: 'Spiele gegen Freunde, live oder aufgeteilt. Netzwerk-Tab öffnen und Match starten.',
     mock: () => el('div', { class: 'ob-stat' },
-      el('span', { class: 'ob-friend' }, icon('i-users'), 'Marcel'),
+      el('span', { class: 'ob-friend' }, icon('i-users'), 'Alex'),
       el('span', { class: 'ob-friend' }, icon('i-fire'), 'Livematch'))
   }
 ];
@@ -37,7 +37,7 @@ export function showOnboarding() {
   const text = el('p', { class: 'ob-text' });
   const mockWrap = el('div', { class: 'ob-mock' });
   const next = el('button', { class: 'ob-next', type: 'button' });
-  const skip = el('button', { class: 'ob-skip', type: 'button' }, 'Ueberspringen');
+  const skip = el('button', { class: 'ob-skip', type: 'button' }, 'Überspringen');
 
   const finish = () => { localStorage.setItem('dartpro-onboarded', '1'); overlay.remove(); };
 

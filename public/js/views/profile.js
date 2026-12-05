@@ -324,7 +324,7 @@ export function renderProfile(view) {
   card.append(blockTitel('Darstellung'), themeSeg);
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '5'), ' App'));
   card.append(el('button', { class: 'btn wide mt', type: 'button',
-    onclick: () => { localStorage.removeItem('dartpro-onboarded'); location.hash = '#/home'; } }, 'Einfuehrung nochmal zeigen'));
+    onclick: () => { localStorage.removeItem('dartpro-onboarded'); location.hash = '#/home'; } }, 'Einführung nochmal zeigen'));
   card.append(el('div', { class: 'small muted', style: 'margin:6px 0 0' }, 'Zuletzt gesichert: ' + vorX(store.state.lastAutoSyncOk || store.state.lastSyncAt)));
   // App installieren: PWA (Primär) + APK (Sekundär) in einem Block
   card.append(

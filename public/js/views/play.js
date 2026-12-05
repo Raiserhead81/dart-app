@@ -369,7 +369,7 @@ function renderX01Game(view) {
       const recLabel = el('span', {}, 'Rec');
       const rec = el('button', { class: 'gbtn', style: 'position:absolute;top:8px;right:86px;z-index:5', onclick: async () => {
         const zustand = await toggleAufnahme((size) => { recLabel.textContent = 'Rec'; window.__recInfo = 'fertig ' + (size / 1e6).toFixed(1) + 'MB'; });
-        recLabel.textContent = zustand === 'aufnahme laeuft' ? 'STOP' : 'Rec';
+        recLabel.textContent = zustand === 'aufnahme läuft' ? 'STOP' : 'Rec';
       } }, recLabel);
       h.append(rec, quit);
       return h;
@@ -381,7 +381,7 @@ function renderX01Game(view) {
       // Orientierungswechsel: Auto-Nachkalibrierung sichtbar machen
       const ch = document.getElementById('camHinweis');
       if (!ch) return;
-      if (st === 'orient') { ch.textContent = 'Orientierung geaendert - kalibriere neu...'; ch.style.borderColor = 'var(--gold)'; }
+      if (st === 'orient') { ch.textContent = 'Orientierung geändert, kalibriere neu...'; ch.style.borderColor = 'var(--gold)'; }
       if (st === 'orient-ok') { ch.textContent = 'NEU KALIBRIERT ✓ - weiter'; ch.style.borderColor = 'var(--green)'; }
       if (st === 'orient-fail') { ch.textContent = 'Neu kalibrieren: Bull-Mitte + untere Doppelkante tippen'; ch.style.borderColor = '#e33'; }
     });

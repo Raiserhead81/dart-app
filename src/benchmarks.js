@@ -47,7 +47,7 @@ export function t20ToLevel(pct) {
 export function first9Verdict(avg, first9) {
   if (avg == null || first9 == null) return { label: '—' };
   const diff = avg - first9;
-  if (diff > 5) return { label: 'Langsamer Starter', note: `Einstieg ${Math.round(diff * 10) / 10} unter Schnitt — 5 Min. Warmup vor jedem Spiel`, target: Math.round(avg) };
+  if (diff > 5) return { label: 'Langsamer Starter', note: `Einstieg ${Math.round(diff * 10) / 10} unter Schnitt, 5 Min. Warmup vor jedem Spiel`, target: Math.round(avg) };
   if (diff < -3) return { label: 'Starker Einstieg', note: 'du startest besser als dein Schnitt', target: Math.round(avg) };
   return { label: 'Konstant', note: 'Einstieg passt zum Schnitt', target: Math.round(avg) };
 }
@@ -69,7 +69,7 @@ const SESSION_LIBRARY = {
   checkout: {
     title: 'Checkout-Drill: Reste abwerfen',
     plan: [
-      '3x Checkout 40 (D20) — alle innerhalb von 3 Darts',
+      '3x Checkout 40 (D20), alle innerhalb von 3 Darts',
       '5 Reste aus [32, 36, 41, 64, 81]: jeweils max. 3 Darts',
       'Bob\'s 27 komplett spielen (21 Runden)'
     ],

@@ -121,7 +121,7 @@ export function renderOnlineMatch(view, matchId) {
       const submit = el('button', {
         class: 'btn primary small', onclick: () => {
           const t = parseThrowInput(input.value);
-          if (!t) return toast('Ungueltige Eingabe');
+          if (!t) return toast('Ungültige Eingabe');
           input.value = '';
           throwDart(t, t.k !== 'sum');
         }

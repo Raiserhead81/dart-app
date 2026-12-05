@@ -68,7 +68,7 @@ export function weeklyTrend(games, player, weeks = 12, ref = new Date()) {
 export function weekSummaryText(week) {
   const s = week.stats;
   if (!week.delta || s.darts === 0) {
-    return s.darts === 0 ? `${week.label}: keine Würfe diese Woche – Zeit für ein Training!` : `${week.label}: ${s.darts} Darts, Avg ${fmt(s.avg3)}`;
+    return s.darts === 0 ? `${week.label}: keine Würfe diese Woche, Zeit für ein Training!` : `${week.label}: ${s.darts} Darts, Avg ${fmt(s.avg3)}`;
   }
   const parts = [`${week.label}:`];
   if (week.delta.avg != null) {

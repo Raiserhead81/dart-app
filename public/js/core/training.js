@@ -65,7 +65,7 @@ export function applyTrainingDart(state, thr) {
     if (hitsTargetAtc(state, thr)) {
       state.idx++;
       ev.hit = true;
-      ev.message = 'Treffer! Naechstes Ziel: ' + (state.targets[state.idx] ?? 'Ende');
+      ev.message = 'Treffer! Nächstes Ziel: ' + (state.targets[state.idx] ?? 'Ende');
       if (state.idx >= state.targets.length) {
         state.finished = true;
         ev.type = 'done';
@@ -130,7 +130,7 @@ export function applyTrainingDart(state, thr) {
       state.idx++;
       state.routeHits++;
       ev.hit = true;
-      ev.message = `${want} – weiter!`;
+      ev.message = `${want}, weiter!`;
       if (state.idx >= state.route.length) {
         state.idx = 0;
         state.route = null;
@@ -146,7 +146,7 @@ export function applyTrainingDart(state, thr) {
     } else {
       state.misses++;
       ev.hit = false;
-      ev.message = `Falsch – erwartet: ${want}`;
+      ev.message = `Falsch, erwartet: ${want}`;
     }
     return ev;
   }
@@ -167,10 +167,10 @@ export function applyTrainingDart(state, thr) {
       if (state.round >= state.maxRounds || state.score <= 0) {
         state.finished = true;
         ev.type = 'done';
-        ev.message = state.score <= 0 ? `Aus bei D${state.round <= 20 ? state.round : 'Bull'} – Score ${state.score}` : `Bob's 27 fertig: ${state.score}`;
+        ev.message = state.score <= 0 ? `Aus bei D${state.round <= 20 ? state.round : 'Bull'}, Score ${state.score}` : `Bob's 27 fertig: ${state.score}`;
       } else {
         state.round++;
-        ev.message = 'Naechstes Doppel: ' + (state.round <= 20 ? 'D' + state.round : 'Bull');
+        ev.message = 'Nächstes Doppel: ' + (state.round <= 20 ? 'D' + state.round : 'Bull');
       }
     } else {
       ev.message = hits ? 'Treffer!' : 'Daneben';
@@ -190,7 +190,7 @@ export function trainingSummary(state) {
       const done = state.finished;
       return {
         headline: done ? `${state.throws.length} Darts bis komplett` : `Ziel ${state.idx + 1}/${state.targets.length}`,
-        detail: done ? null : `${state.targets[state.idx]} als naechstes`,
+        detail: done ? null : `${state.targets[state.idx]} als nächstes`,
         darts: t.length,
         progress: state.idx / state.targets.length
       };

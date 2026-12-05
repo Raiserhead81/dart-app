@@ -118,7 +118,7 @@ export function applyDart(state, thr) {
       if (leg.visit.length >= 3) {
         pushVisit(state, p, false);
         endVisit(state);
-        return { ...ev, type: 'turn', message: 'Kein Doppel – keine Punkte' };
+        return { ...ev, type: 'turn', message: 'Kein Doppel, keine Punkte' };
       }
       return { ...ev, type: 'noin', message: 'Double-In: kein Score' };
     }

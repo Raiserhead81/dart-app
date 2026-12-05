@@ -76,7 +76,7 @@ export function importJSON(text, current) {
   try {
     obj = JSON.parse(text);
   } catch (e) {
-    return { ok: false, error: 'Kein gueltiges JSON' };
+    return { ok: false, error: 'Kein gültiges JSON' };
   }
   const data = obj && obj.data ? obj.data : obj;
   if (!data || !Array.isArray(data.games)) return { ok: false, error: 'Kein DartPro-Export (games fehlt)' };

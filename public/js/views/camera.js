@@ -47,7 +47,7 @@ export function toggleAufnahme(fertig) {
       resolve('gestartet-und-gestoppt ' + blob.size);
     };
     recorder.start(500);
-    resolve('aufnahme laeuft');
+    resolve('aufnahme läuft');
   });
 }
 let cal = null; // {cx, cy, r}
@@ -445,7 +445,7 @@ export function mountCam(host, onThrow, onStatus) {
       const px = (lx - offX) / sc, py = (ly - offY) / sc;
       if (phase.mode === 'kalib-bull') {
         cal = { cx: px, cy: py, r: 100 };
-        note.textContent = 'Jetzt UNTERE aeussere Doppelkante antippen';
+        note.textContent = 'Jetzt UNTERE äußere Doppelkante antippen';
         phase.mode = 'kalib-rand';
       } else {
         cal.r = Math.abs(py - cal.cy);
@@ -647,7 +647,7 @@ export function renderCamera(view) {
     if (!erg) {
       // FALLBACK: automatisch gescheitert -> MANUELL per Finger-Tipps (100% zuverlaessig)
       kalibBtn.textContent = 'Auto fehlgeschlagen - MANUELL: tippe aufs BULL';
-      kalibErgebnis.textContent = 'Automatische Erkennung fand kein Board (zu dunkel/entsaettigt). TIPPE JETZT: 1. Bull-Mitte  2. untere aeussere Doppelkante  3. nochmal Bull (Kontrolle).';
+      kalibErgebnis.textContent = 'Automatische Erkennung fand kein Board (zu dunkel/entsättigt). TIPPE JETZT: 1. Bull-Mitte  2. untere äußere Doppelkante  3. nochmal Bull (Kontrolle).';
       phase.mode = 'kalib-bull';
       window.__manuellKalib = (c) => { zeichneRaster(video, c); kalibBtn.textContent = '✓ Manuell kalibriert - nochmal?'; };
       return;
@@ -678,7 +678,7 @@ export function renderCamera(view) {
     el('p', { class: 'kicker' }, 'Kamera-Assistent'),
     el('div', { class: 'panel' },
       el('h2', {}, 'Scheibe filmen', el('span', { class: 'sub' }, 'Handy ~1m davor')), lensRow, host, zoom, status, startBtn, refBtn, erkenne,
-      el('p', { class: 'small muted mt' }, 'Test-Modus: kalibrieren, Referenz, werfen, erkennen. Auto-Zaehlung im Spiel folgt als nächster Schritt.')
+      el('p', { class: 'small muted mt' }, 'Test-Modus: kalibrieren, Referenz, werfen, erkennen. Auto-Zählung im Spiel folgt als nächster Schritt.')
     )
   );
 }
@@ -715,9 +715,9 @@ export function autoKalibriere(videoEl, onProgress) {
     if (ergs.length < 3) {
       let warum;
       if (hell < 25) warum = 'ZU DUNKEL (Helligkeit ' + Math.round(hell) + ') - Licht an / Taschenlampe an die Scheibe';
-      else if (bestQ >= 60) warum = 'SCHEIBE GESEHEN, aber unsicher (' + ergs.length + '/5 Frames, q=' + Math.round(bestQ) + ') - Handy ruhig halten und nochmal';
-      else if (bestE && bestE.r > 0 && bestE.r <= 25) warum = 'SCHEIBE ZU KLEIN / zu weit weg (r=' + Math.round(bestE.r) + 'px) - Handy naeher ran';
-      else if (bestE && bestE.r >= 270 * 0.75) warum = 'SCHEIBE ZU GROSS / zu nah (r=' + Math.round(bestE.r) + 'px) - Handy weiter weg';
+      else if (bestQ >= 60) warum = 'SCHEIBE GESEHEN, aber unsicher (' + ergs.length + '/5 Frames, q=' + Math.round(bestQ) + '), Handy ruhig halten und nochmal';
+      else if (bestE && bestE.r > 0 && bestE.r <= 25) warum = 'SCHEIBE ZU KLEIN / zu weit weg (r=' + Math.round(bestE.r) + 'px), Handy näher ran';
+      else if (bestE && bestE.r >= 270 * 0.75) warum = 'SCHEIBE ZU GROSS / zu nah (r=' + Math.round(bestE.r) + 'px), Handy weiter weg';
       else warum = 'KEINE SCHEIBE IM BILD (bestes q=' + Math.round(bestQ) + ', Helligkeit ' + Math.round(hell) + ') - Scheibe mittig, gut anleuchten';
       autoKalibriere.diag = { warum, bestQ: Math.round(bestQ), hell: Math.round(hell), frames: ergs.length };
       resolve(null); return;
