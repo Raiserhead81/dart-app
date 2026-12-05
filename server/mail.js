@@ -30,12 +30,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 export function resetMailHtml(name, code, { viaAdmin = false } = {}) {
   return `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0c1712;padding:28px;color:#f3ecdb">
   <div style="max-width:440px;margin:0 auto;background:#12211a;border:1px solid #26402f;border-radius:16px;padding:26px">
-    <div style="font-weight:900;letter-spacing:.06em;color:#e2b13c;font-size:20px">DARTPRO</div>
+    <div style="font-weight:900;letter-spacing:.06em;color:#c9ab72;font-size:20px">DARTPRO</div>
     <p style="margin:18px 0 6px">Hallo ${esc(name)},</p>
     <p style="margin:0 0 18px;color:#d9d0bb">${viaAdmin
       ? `für das Konto <b>${esc(name)}</b> wurde ein neues Passwort angefordert. Das Konto hat keine E-Mail hinterlegt, deshalb geht der Code an den Admin.`
       : 'du hast ein neues Passwort angefordert. Gib diesen Code in der App ein:'}</p>
-    <div style="font-size:34px;font-weight:900;letter-spacing:.3em;color:#e2b13c;text-align:center;padding:14px;background:#0c1712;border-radius:12px">${esc(code)}</div>
+    <div style="font-size:34px;font-weight:900;letter-spacing:.3em;color:#c9ab72;text-align:center;padding:14px;background:#0c1712;border-radius:12px">${esc(code)}</div>
     <p style="margin:18px 0 0;color:#aab09f;font-size:13px">Der Code gilt 15 Minuten. Wenn du das nicht warst, ignoriere diese Mail, dein Passwort bleibt dann unverändert.</p>
   </div></div>`;
 }

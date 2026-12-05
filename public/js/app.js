@@ -83,14 +83,15 @@ export function fitGameScreen() {
   const pad = g.querySelector('#pad');
   if (!pad) return;
   // Unterkante des Pads (natuerliche Hoehe, ohne min-height-Streckung) gegen Rail-Oberkante
-  const limit = () => (railFixed ? rail.getBoundingClientRect().top : window.innerHeight) - 6 + window.scrollY;
+  // Grenze in Dokument-Koordinaten (ohne Scroll): Viewport-Hoehe minus feste Leiste
+  const limit = () => window.innerHeight - (railFixed ? rail.offsetHeight : 0) - 6;
   const over = () => {
     g.style.setProperty('min-height', '0px', 'important');
     const pb = pad.getBoundingClientRect().bottom + window.scrollY;
     g.style.removeProperty('min-height');
     return pb - limit();
   };
-  const ROWS = 7, BASE = 50, MIN = 34, MAX = 64, TOL = 3;
+  const ROWS = Number(pad.dataset.rows) || 7, BASE = 56, MIN = 38, MAX = 104, TOL = 3;
   const tryKh = () => {
     g.style.setProperty('--kh', BASE + 'px');
     const o = over();

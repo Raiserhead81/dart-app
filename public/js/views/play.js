@@ -264,7 +264,6 @@ function renderX01Game(view) {
     el('button', { class: 'gbtn icon', onclick: endEarly, title: 'Beenden' }, icon('i-x')),
     el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'D-Out' : 'S-Out'}${st.doubleIn ? ' · D-In' : ''}${st.firstTo > 1 ? ' · FT' + st.firstTo : ''}`),
     el('span', { class: 'spacer' }),
-    el('button', { class: 'gbtn icon', onclick: () => undo(session), title: 'Undo' }, icon('i-undo')),
     session.useBoard ? el('button', { class: 'gbtn icon', onclick: () => showBoardOverlay(session), title: 'Scheibe' }, icon('i-target')) : '',
     el('button', { class: 'gbtn icon cam' + (session.useCamera ? ' on' : ''), id: 'camtoggle', onclick: (e) => {
       session.useCamera = !session.useCamera;
@@ -296,7 +295,8 @@ function renderX01Game(view) {
   const visitbar = el('div', { class: 'visitbar', id: 'visitbar' });
   const pad = el('div', { class: 'pad', id: 'pad' });
 
-  view.append(top, cards, checkout, visitbar, pad);
+  const statusline = el('div', { class: 'statusline', id: 'statusline' });
+  view.append(top, cards, checkout, visitbar, statusline, pad);
 
   // KAY: KAMERA VOLLAUTO (X01) - PiP oben, erkennt Wuerfe, zaehlt SELBST (3s Korrektur)
   if (session.useCamera) {
@@ -413,49 +413,39 @@ function renderX01Game(view) {
 
 /* ---- Pad: Tap zaehlt SOFORT ---- */
 function buildPad(view, session) {
+  // KAY 05.12. v3: 7er-Tastenfeld (1-20 + 25) und Aktionsreihe 0 | DOUBLE | TRIPLE | ZURUECK.
+  // DOUBLE/TRIPLE gelten fuer genau einen Wurf, danach automatisch wieder Single.
   const pad = view.querySelector('#pad');
   if (!pad) return;
   session.padMode = session.padMode || 'single';
-  pad.dataset.mode = session.padMode; // KAY 05.12.: Zahlentasten zeigen den aktiven Modus (D/T)
-
-  const modeRow = el('div', { class: 'padmodes' });
-  const modeBtns = [['single', 'SINGLE'], ['double', 'DOUBLE'], ['triple', 'TRIPLE']].map(([m, label]) => el('button', {
-    class: 'padmode' + (session.padMode === m ? ' on' : ''),
-    onclick: (e) => {
-      session.padMode = m;
-      buzz(HAPTIC.tap);
-      modeBtns.forEach(b => b.classList.remove('on'));
-      e.currentTarget.classList.add('on');
-      pad.dataset.mode = m;
-    }
-  }, label));
-  modeRow.append(...modeBtns);
-
-  const grid = el('div', { class: 'padgrid' });
-  // KAY: aufsteigend wie Telefontastatur — 1 oben links, nicht 20 (11.11.)
-  for (let n = 1; n <= 20; n++) {
+  pad.dataset.mode = session.padMode;
+  const setMode = (m) => {
+    session.padMode = m;
+    pad.dataset.mode = m;
+    dBtn.classList.toggle('on', m === 'double');
+    tBtn.classList.toggle('on', m === 'triple');
+  };
+  const grid = el('div', { class: 'padgrid7' });
+  const keys = [...Array.from({ length: 20 }, (_, k) => k + 1), 25];
+  for (const n of keys) {
     grid.append(el('button', {
-      class: 'padkey num',
+      class: 'padkey num' + (n === 25 ? ' bullkey' : ''),
       onclick: () => {
-        firePad(session, view, () => padThrow(session.padMode, n));
-        // KAY: DOUBLE/TRIPLE gelten nur fuer DEN EINEN Wurf — danach automatisch zurueck auf SINGLE
-        if (session.padMode !== 'single') {
-          session.padMode = 'single';
-          modeBtns.forEach(b => b.classList.toggle('on', b.textContent === 'SINGLE'));
-          pad.dataset.mode = 'single';
-        }
+        const m = session.padMode;
+        if (n === 25 && m === 'triple') { toast('Triple 25 gibt es nicht'); return; }
+        // Modus VOR dem Wurf zuruecksetzen: der Wurf rendert das Pad evtl. neu (Spielerwechsel)
+        if (m !== 'single') setMode('single');
+        firePad(session, view, () => n === 25 ? padSpecial(m === 'double' ? 'bull' : '25') : padThrow(m, n));
       }
-    }, String(n)));
+    }, n === 25 ? '25' : String(n)));
   }
-
-  const special = el('div', { class: 'padspecial' },
-    el('button', { class: 'padkey hot num', onclick: () => firePad(session, view, () => padSpecial('t20')) }, 'T20'),
-    el('button', { class: 'padkey num', onclick: () => firePad(session, view, () => padSpecial('25')) }, '25'),
-    el('button', { class: 'padkey bull num', onclick: () => firePad(session, view, () => padSpecial('bull')) }, 'BULL'),
-    el('button', { class: 'padkey miss', onclick: () => firePad(session, view, () => padSpecial('miss')) }, 'MISS')
-  );
-
-  pad.append(modeRow, grid, special);
+  const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { setMode('single'); firePad(session, view, () => padSpecial('miss')); } }, '0');
+  const dBtn = el('button', { class: 'padkey act dbl' + (session.padMode === 'double' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'double' ? 'single' : 'double'); } }, 'DOUBLE');
+  const tBtn = el('button', { class: 'padkey act trp' + (session.padMode === 'triple' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
+  const backBtn = el('button', { class: 'padkey act back', onclick: () => undo(session) }, icon('i-undo'), 'ZURÜCK');
+  const actions = el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn);
+  pad.dataset.rows = '4';
+  pad.append(grid, actions);
 }
 
 function firePad(session, view, makeThr) {
@@ -506,7 +496,7 @@ function scorecircle(i, rest, scored, st, restTickMemo) {
   wrap.innerHTML =
     '<svg viewBox="0 0 60 60">' +
     '<circle cx="30" cy="30" r="26" fill="none" stroke="#26402f" stroke-width="5"/>' +
-    '<circle cx="30" cy="30" r="26" fill="none" stroke="#e2b13c" stroke-width="5" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '"/>' +
+    '<circle cx="30" cy="30" r="26" fill="none" stroke="#c9ab72" stroke-width="5" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '"/>' +
     '</svg>';
   wrap.appendChild(el('span', { class: 'sb-circle-num' }, String(rest)));
   return wrap;
@@ -540,29 +530,36 @@ function paintGame(view, session) {
       ? st.leg.visit.slice()
       : (lv && Array.isArray(lv.codes) ? lv.codes.slice(-3) : []);
     while (throwCodes.length < 3) throwCodes.push('');
-    cards.append(el('div', { class: 'sb-row' + (turn ? ' active' : ' dim'), style: `--pc:${color}` },
-      el('div', { class: 'sb-id' },
-  el('div', { class: 'sb-nameline' },
-    el('span', { class: 'sb-marker' }),
-    el('b', { class: 'sb-pname' }, p.name)
-  ),
-  el('div', { class: 'sb-legline' },
-    el('span', { class: 'sb-leglabel' }, 'Legs '),
-    el('span', { class: 'legboxes' }, ...setChipsUi, ...legBoxes)
-  )
-),
-      el('div', { class: 'sb-throws' }, el('span', { class: 'sb-throws-label' }, 'WÜRFE'), ...throwCodes.map(code => el('span', { class: 'sb-t' }, code))),
-      scorecircle(i, rest, scored, st, restTickMemo),
-      darts > 0 ? el('div', { class: 'sb-meta' },
-        el('span', { class: 'sb-kpi' }, 'LØ ' + fmtA(avgs.leg)),
-        el('span', { class: 'sb-kpi' }, 'MØ ' + fmtA(avgs.match)),
-        st.setsTo ? el('span', { class: 'sb-kpi' }, 'Sets ' + st.setsWon[i]) : null,
-        el('span', { class: 'sb-kpi last' }, lv != null ? 'Last ' + lv.points : darts + ' Darts')
-      ) : null,
-      ...(coRoute && turn ? [el('div', { class: 'co-mini num' }, 'CO ' + coRoute.join(' '))] : [])
+    // KAY 05.12. v3: Score-Zeile im Tabellen-Stil: links grosser Rest-Ring + Name,
+    // rechts oben die 3 Wuerfe, darunter Legs | Sets | Match-Ø | Letzte Aufnahme.
+    const stat = (label, value, cls = '') => el('div', { class: 'pc-stat ' + cls }, el('b', { class: 'num' }, value), el('span', {}, label));
+    cards.append(el('div', { class: 'pc-row' + (turn ? ' active' : ' dim'), style: `--pc:${color}` },
+      el('div', { class: 'pc-left' },
+        scorecircle(i, rest, scored, st, restTickMemo),
+        el('div', { class: 'pc-name' }, p.name)
+      ),
+      el('div', { class: 'pc-throws' }, ...throwCodes.map(code => el('span', { class: 'pc-t num' + (code ? ' on' : '') }, code))),
+      el('div', { class: 'pc-stats' },
+        stat('Legs', String(st.legsWon[i])),
+        st.setsTo ? stat('Sets', String(st.setsWon[i])) : null,
+        stat('Match-Ø', fmtA(avgs.match), 'avg'),
+        stat(turn ? 'Leg-Ø' : 'Letzte', turn ? fmtA(avgs.leg) : (lv != null ? String(lv.points) : '–'))
+      )
     ));
     restTickMemo[i] = rest;
   });
+  // KAY 05.12. v3: Statuszeile ueber dem Tastenfeld: Runde, wer dran ist, Checkout-Weg
+  const sl = view.querySelector('#statusline');
+  if (sl) {
+    const cur = st.current;
+    const runde = st.visits.filter(v => v.p === cur && v.leg === st.leg.legNo).length + 1;
+    const restC = st.leg.remaining[cur];
+    const co = (!st.finished && st.doubleOut && restC >= 2 && restC <= 170) ? suggestCheckout(restC, 3 - st.leg.visit.length) : null;
+    sl.replaceChildren(
+      st.finished ? el('span', {}, 'Spiel beendet') : el('span', {}, `Runde ${runde} · `, el('b', {}, st.players[cur].name), ' ist dran'),
+      co ? el('span', { class: 'sl-co num' }, co.join(' ')) : ''
+    );
+  }
   // KAY 05.12.: Kartenhoehe aendert sich im Spiel (KPI-Zeile, CO-Zeile) -> Tasten neu einpassen
   requestAnimationFrame(() => fitGameScreen());
 }

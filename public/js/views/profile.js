@@ -13,7 +13,7 @@ export function renderProfile(view) {
   // Karten-Look als Token-Werte inline: app.css Zeile 1 ist ein Markdown-Fence => :root-Tokens tot (--card/--line/--ink leer).
   // Entspricht exakt var(--card)/var(--line)/var(--ink) — sobald der Fence entfernt ist, harmlos redundant.
   const card = el('div', { class: 'setup-card', style: 'background:#12211a;border:1px solid #26402f;color:#f3ecdb' });
-  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#f3ecdb;line-height:1.3;margin:18px 0 6px;border-left:3px solid #e2b13c;padding-left:10px' }, t);
+  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#f3ecdb;line-height:1.3;margin:18px 0 6px;border-left:3px solid #c9ab72;padding-left:10px' }, t);
   const desc = (t, m) => el('p', { style: 'font-size:13px;color:#d5dae1;line-height:1.5;margin:' + (m || '0 0 10px') }, t);
 
   // ---------- SEKTION 1: PROFILE ----------
@@ -22,13 +22,13 @@ export function renderProfile(view) {
     el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' Profile'),
     desc(`${s.profiles.length} von ${MAX_PROFILES} Profilen, Statistiken je Spieler getrennt.`),
     el('div', { class: 'list' },
-      ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#e2b13c !important' : '') },
+      ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#c9ab72 !important' : '') },
         el('div', { class: 'row' },
           el('div', { class: 'title grow', style: 'font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, p.name),
           s.activeProfile === p.name ? el('span', { class: 'chip on small' }, 'aktiv') : ''
         ),
         el('div', { class: 'sub' }, p.accountId ? 'Konto: ' + p.accountName : 'lokal',
-          p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#e2b13c;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
+          p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#c9ab72;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
         s.activeProfile === p.name ? el('div', { style: 'font-size:12.5px;color:#bdbfaa;line-height:1.45' }, 'Aktives Profil, zum Löschen erst ein anderes Profil aktiv setzen.') : '',
         s.activeProfile !== p.name ? el('div', { class: 'row' },
           el('button', { class: 'btn small', onclick: () => { setActiveProfile(s, p.name); store.save(); rerender(); } }, 'aktiv setzen'),
@@ -57,7 +57,7 @@ export function renderProfile(view) {
   // ---------- SEKTION 2: KAMERA-KALIBRIERUNG ----------
   function kameraSektion() {
     const host = el('div', { id: 'profilkamera' });
-    const status = el('div', { class: 'small', id: 'kamerastatus', style: 'font-weight:700;color:' + (store.state.settings.cameraCal ? '#f3ecdb' : '#e2b13c') }, store.state.settings.cameraCal ? '✓ kalibriert' : 'noch nicht kalibriert');
+    const status = el('div', { class: 'small', id: 'kamerastatus', style: 'font-weight:700;color:' + (store.state.settings.cameraCal ? '#f3ecdb' : '#c9ab72') }, store.state.settings.cameraCal ? '✓ kalibriert' : 'noch nicht kalibriert');
     const videoHost = el('div', { style: 'display:none;margin-top:8px;position:relative' });
     let phase = 'idle';
     const kalibBtn = el('button', { class: 'btn primary wide mt' }, '① Kalibrieren');
@@ -173,8 +173,8 @@ export function renderProfile(view) {
       style: 'position:relative;flex:none;width:56px;height:44px;background:none;border:none;padding:0',
       onclick: () => { caller[key] = !caller[key]; if (key === 'enabled' && caller.enabled) unlockAudio(); configureCaller(caller); store.save(); rerender(); }
     },
-      el('span', { style: 'position:absolute;left:0;top:7px;width:56px;height:30px;border-radius:999px;background:' + (an ? '#e2b13c' : '#26402f') + ';border:1.5px solid ' + (an ? '#e2b13c' : '#3f5e49') }),
-      el('span', { style: 'position:absolute;top:12px;left:' + (an ? '31px' : '5px') + ';width:20px;height:20px;border-radius:50%;background:' + (an ? '#231a05' : '#d9d0bb') })
+      el('span', { style: 'position:absolute;left:0;top:7px;width:56px;height:30px;border-radius:999px;background:' + (an ? '#c9ab72' : '#26402f') + ';border:1.5px solid ' + (an ? '#c9ab72' : '#3f5e49') }),
+      el('span', { style: 'position:absolute;top:12px;left:' + (an ? '31px' : '5px') + ';width:20px;height:20px;border-radius:50%;background:' + (an ? '#1a160c' : '#d9d0bb') })
     );
     return el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' },
       el('div', { class: 'row' }, el('div', { class: 'grow', style: 'font-weight:800;font-size:15px' }, label), b),
@@ -217,12 +217,12 @@ export function renderProfile(view) {
     el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:4px;margin-top:12px' }, el('span', {}, 'Gerätstimme (nur bei Set „Gerätstimme“)'), voiceSelect),
     el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:6px;margin-top:12px' }, tempoLabel,
       el('input', {
-        type: 'range', min: '0.8', max: '1.4', step: '0.05', value: caller.rate ?? 1, style: 'width:100%;accent-color:#e2b13c',
+        type: 'range', min: '0.8', max: '1.4', step: '0.05', value: caller.rate ?? 1, style: 'width:100%;accent-color:#c9ab72',
         oninput: (e) => { tempoLabel.textContent = 'Tempo: ' + (parseFloat(e.target.value) || 1).toFixed(2).replace('.', ',') + '×'; },
         onchange: (e) => { caller.rate = Math.min(1.4, Math.max(.8, parseFloat(e.target.value) || 1)); configureCaller(caller); store.save(); }
       })),
     el('div', { class: 'row mt' },
-      el('button', { class: 'btn wide', style: 'border-color:#e2b13c !important', onclick: () => {
+      el('button', { class: 'btn wide', style: 'border-color:#c9ab72 !important', onclick: () => {
         unlockAudio();
         import('/js/caller-voice.js').then(m => { m.clearQueue(); m.callVisitEnd(170, { forMatch: true }); });
       } }, icon('i-mic'), 'Caller testen (Rest 170)'))
@@ -261,7 +261,7 @@ export function renderProfile(view) {
         const sp = txt.search(/ - |\s\(/);                       // erst ' - ' oder ' ('
         const nm = sp > 0 ? txt.slice(0, sp).trim() : txt, bz = sp > 0 ? txt.slice(sp).replace(/^ - |\s\(/, '').replace(/\)$/, '').trim() : '';
         const mic = icon('i-mic');
-        mic.style.color = '#e2b13c';
+        mic.style.color = '#c9ab72';
         grid.append(el('button', { class: 'chip opt', style: 'align-items:flex-start;justify-content:flex-start;min-height:62px;padding:8px 12px', onclick: () => m.previewSet(s.id) },
           mic,
           el('span', { style: 'min-width:0;flex:1' },
@@ -300,7 +300,7 @@ export function renderProfile(view) {
   });
 
   // APK als ruhestiger Link (Sekundär zum Install-Button)
-  const apkLink = el('a', { href: '/download/dart-app.apk', style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#e2b13c;font-weight:800;font-size:14px' }, icon('i-download'), 'Android-App laden (APK)');
+  const apkLink = el('a', { href: '/download/dart-app.apk', style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#c9ab72;font-weight:800;font-size:14px' }, icon('i-download'), 'Android-App laden (APK)');
 
   const installiert = standalone || store.state.settings.installed;
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' Einstellungen'));
