@@ -1004,3 +1004,25 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 /* v6 runde 4: Login-Ansicht ruhig zentriert statt oben klebend */
 .view-online:has(.auth-panel) { display: flex; flex-direction: column; justify-content: center; min-height: calc(100dvh - 70px); }
 .auth-panel { margin: 0 auto; width: 100%; max-width: 480px; }
+
+/* v6 runde 5 KAY-FIX: Rail-Labels deutlich lesbar (Kay: Buttons nicht lesbar im Dunkelmodus) */
+.rail a { color: #d8d2bd !important; }
+.rail a .ic { color: #d8d2bd !important; }
+.rail a.active .ic { color: #1a160c !important; }
+.home-head span { color: #a9b29f !important; }
+.home-empty { color: #c7cdbb !important; }
+
+/* v6 runde 5 KAY-FIX WURZEL: CTA im Fluss statt fixed - ueberdeckt keine Chips mehr */
+.cta-bar { position: static !important; margin: 14px 0 4px !important; padding: 0 !important; background: none !important; box-shadow: none !important; border-top: none !important; }
+.view-setup { padding-bottom: calc(var(--nav-h, 62px) + 16px) !important; }
+
+/* v6 runde 6 KAY-FIX NETZ: Button-Texte unlesbar-IMMUN (alle Engines, alle Zustaende) */
+.chip.on, .btn.primary, .ob-next, .cta-bar .btn.primary { background-image: linear-gradient(#e2c78f, #c9ab72) !important; background-color: #c9ab72 !important; color: #1a160c !important; font-weight: 800; -webkit-text-fill-color: #1a160c; }
+.chip.on:active, .btn.primary:active { background-image: linear-gradient(#d9bc80, #b89a5f) !important; }
+.rail a { color: #dcd6c3 !important; font-weight: 800; }
+.rail a .ic { color: #dcd6c3 !important; }
+.view input::placeholder, .spinput input::placeholder { color: #98a08d !important; opacity: 1 !important; }
+.linkbtn { color: #e2c78f !important; }
+
+/* v6 runde 6b: Rail-Labels groesser (10.5 -> 11.5px) fuer Handy-Lesbarkeit */
+.rail a { font-size: 11.5px !important; }
