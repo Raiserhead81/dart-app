@@ -188,3 +188,19 @@ Von Claude direkt korrigiert (Commit ff59894):
 ## 10. Abschlussnotiz GLM Runde 2
 
 (hier ausfüllen)
+
+## 10. Abschlussnotiz GLM Runde 2 (05.12., TRON, Live 1.0.1796476166)
+
+R1-R8 ALLE gebaut:
+- R1 Konto: undefined -> Fallback accountName || getAuth().name || 'verbunden' (Playwright-Beweis: 'Konto: verbunden' mit accountId ohne Name; bei Kay eingeloggt: Konto: Raiserhead)
+- R2 0/0-Werte -> 'Noch keine Doppel-Versuche' / 'Noch keine Checkout-Versuche'
+- R3 ± Vorwoche-Dopplung -> Badge leer + 'Noch kein Vergleich zur Vorwoche'
+- R4 KPI 'Ø 7 Tage' + Kachel-Untertitel (Wochenplan mit Drills, Ø x,x, N Freunde / Noch keine Freunde, Design/Caller/Kamera), KPI-Kacheln min-height 64px
+- R5 25-Taste font-size 21px wie alle
+- R6 Kicker '3 × 20 Min. aus deinen Schwächen' + Abstand
+- R7 Waechter-Endstand 5.8-7.2 NACHBESSERN: uebrig Subjektiva (kein Showpiece, Typo austauschbar, Icon-Sprache) + Navy-Bias. Messbare Kriterien alle gruen. Begrundete Restliste statt OK.
+- R8 tests/ui-texte.test.js: Umlaut- und Gedankenstrich-Scanner ueber views+src (2 Tests, gruen, 226/226 gesamt)
+
+Zusaetzlich (Kays Live-Feedback Runde): Rail-Labels #dcd6c3 fett 11.5px, CTA aus fixed in Fluss (ueberdeckte Startzahl/Sets-Chips), Gold-Buttons dreifach verankert (#1a160c), Placeholder heller, linkbtn light-tauglich, Firefox-Handy-Cache per force-stop geklaert. Kay bestaetigt Lesbarkeit.
+
+Messungen: vitest 226/226 (29 Dateien), kontrast.py 14x 0 Befunde, screens/spiel/cricket 0 pageerrors, kein Scroll. tools: DARTPRO_BROWSER-Hinweis aus Claudes Notiz bleibt offen (Air-Variante), Mini laeuft auf Chromium-headless.
