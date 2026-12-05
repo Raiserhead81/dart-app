@@ -36,7 +36,7 @@ export function renderProfile(view) {
           el('div', { class: 'title grow', style: 'font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, p.name),
           s.activeProfile === p.name ? el('span', { class: 'chip on small' }, 'aktiv') : ''
         ),
-        el('div', { class: 'sub' }, p.accountId ? 'Konto: ' + p.accountName : 'lokal',
+        el('div', { class: 'sub' }, p.accountId ? 'Konto: ' + (p.accountName || (typeof getAuth === 'function' && getAuth() && getAuth().name) || 'verbunden') : 'lokal',
           p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#c9ab72;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
         s.activeProfile === p.name ? el('div', { style: 'font-size:12.5px;color:#bdbfaa;line-height:1.45' }, 'Aktives Profil, zum Löschen erst ein anderes Profil aktiv setzen.') : '',
         s.activeProfile !== p.name ? el('div', { class: 'row' },

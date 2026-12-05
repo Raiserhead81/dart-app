@@ -20,7 +20,7 @@ export function renderHome(view) {
     const kpiRow = el('div', { class: 'kpi-row' },
       el('button', { class: 'tile kpi gold', onclick: () => navigate('#/stats') },
         el('b', {}, fmt(statsRecent.avg3, 1)),
-        el('span', {}, '3-Dart-Ø 7T')),
+        el('span', {}, 'Ø 7 Tage')),
       el('button', { class: 'tile kpi', onclick: () => navigate('#/stats') },
         el('b', {}, statsAll.bestVisit != null ? statsAll.bestVisit : '-'),
         el('span', {}, 'Beste Aufnahme')),
@@ -45,16 +45,19 @@ export function renderHome(view) {
     dartSvg(),
     el('b', {}, 'Neues Spiel')));
 
-  const mkTile = (ic, label, hash) =>
+  const mkTile = (ic, label, sub, hash) =>
     el('button', { class: 'tile', onclick: () => navigate(hash) },
       icon(ic),
-      el('span', {}, label));
+      el('span', {}, label),
+      sub ? el('small', { style: 'font-size:10px;letter-spacing:.02em;color:#8a917f;font-weight:700;text-transform:none' }, sub) : '');
 
+  const friends = store.state.friends || [];
+  const stAll = (games.length && cur) ? computePlayerStats(games, cur) : null;
   view.append(el('div', { class: 'tile-grid' },
-    mkTile('i-bolt', 'Training', '#/training'),
-    mkTile('i-chart', 'Statistik', '#/stats'),
-    mkTile('i-users', 'Netzwerk', '#/online'),
-    mkTile('i-gear', 'Profil', '#/profile')));
+    mkTile('i-bolt', 'Training', 'Wochenplan mit Drills', '#/training'),
+    mkTile('i-chart', 'Statistik', stAll && stAll.avg3 != null ? 'Ø ' + fmt(stAll.avg3, 1) : 'Noch keine Spiele', '#/stats'),
+    mkTile('i-users', 'Netzwerk', friends.length === 0 ? 'Noch keine Freunde' : friends.length === 1 ? '1 Freund' : friends.length + ' Freunde', '#/online'),
+    mkTile('i-gear', 'Profil', 'Design, Caller, Kamera', '#/profile')));
 
   if (!localStorage.getItem('dartpro-onboarded')) {
     import('./onboarding.js').then(m => m.showOnboarding());

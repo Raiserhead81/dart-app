@@ -84,7 +84,7 @@ export function renderStats(view, arg) {
 
   const delta = trend[11]?.delta;
   const badge = (d, invert = false) => {
-    if (d == null || isNaN(d)) return el('span', { class: 'badge progchip' }, '± Vorwoche');
+    if (d == null || isNaN(d)) return '';
     const good = invert ? d < 0 : d > 0;
     return el('span', {
       class: 'badge' + (good ? '' : ' down'),
@@ -101,8 +101,8 @@ export function renderStats(view, arg) {
     el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-top:6px' },
       el('span', { style: ZWEIT }, 'Punkte je 3 Darts'),
       el('span', { style: 'display:inline-flex;align-items:center;gap:6px;flex:none' },
-        badge(delta?.avg),
-        el('span', { style: ZWEIT }, 'zur Vorwoche'))),
+        delta?.avg != null && !isNaN(delta?.avg) ? badge(delta?.avg) : '',
+        el('span', { style: ZWEIT }, delta?.avg != null && !isNaN(delta?.avg) ? 'zur Vorwoche' : 'Noch kein Vergleich zur Vorwoche'))),
     el('div', { class: 'herominis' },
       mini(String(stats.counts.c180), '180er'),
       mini(String(stats.counts.c100), '100+'),
@@ -156,8 +156,8 @@ export function renderStats(view, arg) {
   card.append(
     el('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px' },
       kpi('First 9', fmt(stats.first9), 'Punkte je 3 Darts zu Leg-Beginn'),
-      kpi('Doppel-Quote', pct(stats.doubles.pct), stats.doubles.hits + ' von ' + stats.doubles.attempts + ' Doppel-Darts getroffen'),
-      kpi('Checkout-Quote', pct(stats.checkout.pct), stats.checkout.hits + ' von ' + stats.checkout.attempts + ' Versuchen verwandelt'),
+      kpi('Doppel-Quote', pct(stats.doubles.pct), stats.doubles.attempts > 0 ? stats.doubles.hits + ' von ' + stats.doubles.attempts + ' Doppel-Darts getroffen' : 'Noch keine Doppel-Versuche'),
+      kpi('Checkout-Quote', pct(stats.checkout.pct), stats.checkout.attempts > 0 ? stats.checkout.hits + ' von ' + stats.checkout.attempts + ' Versuchen verwandelt' : 'Noch keine Checkout-Versuche'),
       kpi('T20-Quote', stats.t20.pct != null ? fmt(stats.t20.pct) + '%' : '-', stats.t20.hits + ' von ' + stats.t20.darts + ' Darts aufs Triple 20')),
     // Basis der Auswertung als eigene Leiste (statt freischwebender Fliesszeile)
     el('div', { class: 'listitem', style: 'margin-top:10px' },

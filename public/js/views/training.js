@@ -103,7 +103,7 @@ export function renderTraining(view, arg) {
 
   // ----- Wochenplan -----
   const planPanel = el('div', { class: 'panel' },
-    el('h2', {}, 'Dein Wochenplan', el('span', { class: 'sub' }, '3 × 20 Min., abgeleitet aus deinen Schwächen')),
+    el('h2', {}, 'Dein Wochenplan', el('span', { class: 'sub', style: 'margin-top:4px;display:block' }, '3 × 20 Min. aus deinen Schwächen')),
     el('div', { class: 'plan-grid' },
       ...plan.map(s => el('div', { class: 'plancard', style: `--pc:${['#ff7f2a', '#2dd4bf', '#e8b64c'][s.nr - 1]}` },
         el('div', { class: 'plancard-nr' }, 'SESSION ' + s.nr),
