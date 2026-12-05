@@ -12,15 +12,15 @@ export function renderProfile(view) {
   view.innerHTML = '';
   // Karten-Look als Token-Werte inline: app.css Zeile 1 ist ein Markdown-Fence => :root-Tokens tot (--card/--line/--ink leer).
   // Entspricht exakt var(--card)/var(--line)/var(--ink) — sobald der Fence entfernt ist, harmlos redundant.
-  const card = el('div', { class: 'setup-card', style: 'background:#1a1d24;border:1px solid #2f333d;color:#eceef2' });
-  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#eceef2;line-height:1.3;margin:18px 0 6px;border-left:3px solid #e2b13c;padding-left:10px' }, t);
+  const card = el('div', { class: 'setup-card', style: 'background:#12211a;border:1px solid #26402f;color:#f3ecdb' });
+  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#f3ecdb;line-height:1.3;margin:18px 0 6px;border-left:3px solid #e2b13c;padding-left:10px' }, t);
   const desc = (t, m) => el('p', { style: 'font-size:13px;color:#d5dae1;line-height:1.5;margin:' + (m || '0 0 10px') }, t);
 
   // ---------- SEKTION 1: PROFILE ----------
   const nameInput = el('input', { class: 'input', type: 'text', placeholder: 'Name', maxlength: 24 });
   card.append(
     el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' Profile'),
-    desc(`${s.profiles.length} von ${MAX_PROFILES} Profilen — Statistiken je Spieler getrennt.`),
+    desc(`${s.profiles.length} von ${MAX_PROFILES} Profilen, Statistiken je Spieler getrennt.`),
     el('div', { class: 'list' },
       ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#e2b13c !important' : '') },
         el('div', { class: 'row' },
@@ -29,7 +29,7 @@ export function renderProfile(view) {
         ),
         el('div', { class: 'sub' }, p.accountId ? 'Konto: ' + p.accountName : 'lokal',
           p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#e2b13c;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
-        s.activeProfile === p.name ? el('div', { style: 'font-size:12.5px;color:#b0b7c2;line-height:1.45' }, 'Aktives Profil — zum Löschen erst ein anderes Profil aktiv setzen.') : '',
+        s.activeProfile === p.name ? el('div', { style: 'font-size:12.5px;color:#bdbfaa;line-height:1.45' }, 'Aktives Profil, zum Löschen erst ein anderes Profil aktiv setzen.') : '',
         s.activeProfile !== p.name ? el('div', { class: 'row' },
           el('button', { class: 'btn small', onclick: () => { setActiveProfile(s, p.name); store.save(); rerender(); } }, 'aktiv setzen'),
           el('button', { class: 'btn small danger', style: 'border-color:#a33 !important;color:#e88 !important', onclick: () => {
@@ -41,7 +41,7 @@ export function renderProfile(view) {
             }
           } }, 'Löschen')
         ) : ''
-      )) : [el('div', { class: 'listitem' }, el('p', { class: 'muted small', style: 'margin:0' }, 'Noch kein Profil – leg eins an.'))])
+      )) : [el('div', { class: 'listitem' }, el('p', { class: 'muted small', style: 'margin:0' }, 'Noch kein Profil, leg eins an.'))])
     ),
     el('div', { class: 'row mt' },
       el('div', { class: 'spinput', style: 'flex:1 1 130px;min-width:0;--pc:transparent;padding-left:12px' }, nameInput),
@@ -57,7 +57,7 @@ export function renderProfile(view) {
   // ---------- SEKTION 2: KAMERA-KALIBRIERUNG ----------
   function kameraSektion() {
     const host = el('div', { id: 'profilkamera' });
-    const status = el('div', { class: 'small', id: 'kamerastatus', style: 'font-weight:700;color:' + (store.state.settings.cameraCal ? '#eceef2' : '#e2b13c') }, store.state.settings.cameraCal ? '✓ kalibriert' : 'noch nicht kalibriert');
+    const status = el('div', { class: 'small', id: 'kamerastatus', style: 'font-weight:700;color:' + (store.state.settings.cameraCal ? '#f3ecdb' : '#e2b13c') }, store.state.settings.cameraCal ? '✓ kalibriert' : 'noch nicht kalibriert');
     const videoHost = el('div', { style: 'display:none;margin-top:8px;position:relative' });
     let phase = 'idle';
     const kalibBtn = el('button', { class: 'btn primary wide mt' }, '① Kalibrieren');
@@ -173,15 +173,15 @@ export function renderProfile(view) {
       style: 'position:relative;flex:none;width:56px;height:44px;background:none;border:none;padding:0',
       onclick: () => { caller[key] = !caller[key]; if (key === 'enabled' && caller.enabled) unlockAudio(); configureCaller(caller); store.save(); rerender(); }
     },
-      el('span', { style: 'position:absolute;left:0;top:7px;width:56px;height:30px;border-radius:999px;background:' + (an ? '#e2b13c' : '#2f333d') + ';border:1.5px solid ' + (an ? '#e2b13c' : '#4a4f5a') }),
-      el('span', { style: 'position:absolute;top:12px;left:' + (an ? '31px' : '5px') + ';width:20px;height:20px;border-radius:50%;background:' + (an ? '#231a05' : '#c5cad3') })
+      el('span', { style: 'position:absolute;left:0;top:7px;width:56px;height:30px;border-radius:999px;background:' + (an ? '#e2b13c' : '#26402f') + ';border:1.5px solid ' + (an ? '#e2b13c' : '#3f5e49') }),
+      el('span', { style: 'position:absolute;top:12px;left:' + (an ? '31px' : '5px') + ';width:20px;height:20px;border-radius:50%;background:' + (an ? '#231a05' : '#d9d0bb') })
     );
     return el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' },
       el('div', { class: 'row' }, el('div', { class: 'grow', style: 'font-weight:800;font-size:15px' }, label), b),
       el('div', { style: 'font-size:13.5px;color:#d5dae1;line-height:1.45' }, hint));
   };
   const voiceSelect = el('select', {
-    style: 'min-height:46px;padding:0 12px;border-radius:12px;background:#22262f;color:#eceef2;border:1.5px solid #4a4f5a;font-weight:700',
+    style: 'min-height:46px;padding:0 12px;border-radius:12px;background:#1a2d22;color:#f3ecdb;border:1.5px solid #3f5e49;font-weight:700',
     onchange: (e) => { caller.voiceURI = e.target.value || null; configureCaller(caller); store.save(); }
   });
   function fillVoices() {
@@ -198,7 +198,7 @@ export function renderProfile(view) {
   const tempoLabel = el('span', {}, `Tempo: ${(caller.rate ?? 1).toFixed(2).replace('.', ',')}×`);
   card.append(
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Caller'),
-    desc('Echte Stimm-Clips vom Server — fehlt ein Clip, bleibt es still.'),
+    desc('Echte Stimm-Clips vom Server, fehlt ein Clip, bleibt es still.'),
     el('div', { class: 'list' },
       tgl('enabled', 'Caller aktiv', 'Restscore nach jedem Wurfsatz (Kays Kernanforderung)'),
       tgl('checkout', 'Checkout-Ansage', '„Double twenty for the match“ / Route ab Rest 170'),
@@ -308,7 +308,7 @@ export function renderProfile(view) {
   card.append(
     blockTitel(installiert ? 'App' : 'Als App installieren'),
     ...(installiert ? [apkLink] : [
-      desc('Ohne Browserleiste — wie eine echte App. ' + (isIOS ? 'iPhone: Safari → Teilen → Zum Home-Bildschirm' : 'Installiert DartPro als App (Android/Chrome).')),
+      desc('Ohne Browserleiste, wie eine echte App. ' + (isIOS ? 'iPhone: Safari → Teilen → Zum Home-Bildschirm' : 'Installiert DartPro als App (Android/Chrome).')),
       el('div', { class: 'row' }, installBtn),
       el('div', { class: 'small muted', style: 'margin:8px 0 0' }, 'Alternativ:'),
       apkLink
@@ -345,7 +345,7 @@ export function renderProfile(view) {
 
   view.append(
     el('p', { class: 'kicker', style: 'padding-top:10px' }, 'Profil & Einstellungen'),
-    el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px;color:#eceef2' }, 'Einstellungen'),
+    el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px;color:#f3ecdb' }, 'Einstellungen'),
     card,
     el('p', { class: 'footline', style: 'margin-top:24px' }, el('a', { href: '#/legal' }, 'Impressum & Datenschutz'))
   );

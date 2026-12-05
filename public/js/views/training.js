@@ -20,7 +20,7 @@ const DESCRIPTIONS = {
   shanghai: { rules: 'Runden 1 bis 7, je 3 Darts auf die Runden-Zahl. Single zählt 1, Doppel 2, Triple 3 Punkte. S+D+T derselben Zahl in einer Runde = Shanghai = sofortiger Gesamtsieg. Maximal 63 Punkte.', trains: 'Zielfelder 1-7 gezielt treffen', goal: 'über 35 Punkte' },
   bob27: { rules: "Start bei 27 Punkten. Je Runde 3 Darts auf D1 bis D20, dann Bull. Jeder Treffer bringt das Doppel (2 x Wert), alle 3 daneben kosten den doppelten Wert. Ende bei 0 oder nach 21 Runden.", trains: 'Doubles unter Punktdruck', goal: 'Score 50+ gut, 100+ Weltklasse' },
   t20: { rules: '25 Darts auf Triple 20. Nur T20 zählt als Hit, andere 20er zaehlen Punkte aber keinen Hit.', trains: 'Scoring-Power auf das wichtigste Feld', goal: '8/25 solide, 12/25 stark, 15/25 Turnier' },
-  checkout: { rules: '14 klassische Reste (32 bis 170). Die Route wird angezeigt — wirf sie Darts für Darts nach. Falsches Segment zählt als Fehler.', trains: 'Checkout-Routen aus dem Kopf, sauber ausspielen', goal: '10/14 Reste, max. 20 Fehler' }
+  checkout: { rules: '14 klassische Reste (32 bis 170). Die Route wird angezeigt, wirf sie Darts für Darts nach. Falsches Segment zählt als Fehler.', trains: 'Checkout-Routen aus dem Kopf, sauber ausspielen', goal: '10/14 Reste, max. 20 Fehler' }
 };
 
 const TECHNIK = [
@@ -34,7 +34,7 @@ const TECHNIK = [
     t: 'Griff', svg: 'grip',
     text: '3 bis 4 Finger halten den Dart ruhig, Spitze zeigt leicht nach oben. Griffpunkt so, dass der Dart beim Loslassen gerade fliegt.',
     check: 'Selbst-Test: Rutscht der Dart beim Schwung? Dann Grifffläche wechseln.',
-    wrong: 'Fehler: Todesgriff — verkrampte Finger killen den Wurf.'
+    wrong: 'Fehler: Todesgriff, verkrampte Finger killen den Wurf.'
   },
   {
     t: 'Arm & Wurf', svg: 'arm',
@@ -51,12 +51,12 @@ const TECHNIK = [
   {
     t: 'Häufige Fehler', svg: null,
     list: [
-      'Schwanken/Lehnen — Gewicht auf Vorderfuß',
-      'Todesgriff — Dart ruhig halten, nicht verkrampt',
-      'Ganzer Arm wirft — Oberarm still, Unterarm arbeitet',
-      'Kein Follow-through — Hand zeigt aufs Target',
-      'Kopf zieht mit — Kopf still, beide Augen offen',
-      'Jeder Dart neue Routine — gleiche Routine 100x'
+      'Schwanken/Lehnen, Gewicht auf Vorderfuß',
+      'Todesgriff, Dart ruhig halten, nicht verkrampt',
+      'Ganzer Arm wirft, Oberarm still, Unterarm arbeitet',
+      'Kein Follow-through, Hand zeigt aufs Target',
+      'Kopf zieht mit, Kopf still, beide Augen offen',
+      'Jeder Dart neue Routine, gleiche Routine 100x'
     ]
   },
   {
@@ -97,7 +97,7 @@ export function renderTraining(view, arg) {
   view.append(
     el('p', { class: 'kicker' }, 'Training'),
     el('h1', { class: 'display', style: 'margin:0 0 6px' }, 'Drills & Plan'),
-    el('p', { class: 'muted', style: 'margin:0 0 14px' }, `für ${player} — jede Session 20 Minuten, jede Marke messbar`)
+    el('p', { class: 'muted', style: 'margin:0 0 14px' }, `für ${player}, jede Session 20 Minuten, jede Marke messbar`)
   );
 
   // ----- Wochenplan -----
@@ -140,7 +140,7 @@ export function renderTraining(view, arg) {
     benchRow('Doppel-%', stats.doubles.pct != null ? stats.doubles.pct + '%' : '-', dbLvl),
     benchRow('Checkout-%', stats.checkout.pct != null ? stats.checkout.pct + '%' : '-', coLvl),
     benchRow('T20-Quote', stats.t20.pct != null ? String(stats.t20.pct).replace('.', ',') + '%' : '-', t20Lvl),
-    el('div', { class: 'small muted mt' }, `Skala Avg: <40 Anfänger · 40-60 Hobby · 60-80 sehr gut · 80+ Profi. Aktuell: ${avgLvl.label}${avgLvl.next ? ' — nächstes Ziel Avg ' + avgLvl.next : ''}.`)
+    el('div', { class: 'small muted mt' }, `Skala Avg: <40 Anfänger · 40-60 Hobby · 60-80 sehr gut · 80+ Profi. Aktuell: ${avgLvl.label}${avgLvl.next ? ', nächstes Ziel Avg ' + avgLvl.next : ''}.`)
   ));
 
   // ----- Drills -----
@@ -285,7 +285,7 @@ function finishTraining(session) {
       el('h2', {}, s.label),
       el('div', { class: 'value num', style: 'font-size:40px;font-weight:800;color:#e8dfc8' }, sum.headline),
       sum.detail ? el('div', { class: 'muted' }, sum.detail) : '',
-      el('div', { class: 'muted small mt' }, `${s.throws.length} Darts — Ergebnis zählt für deine Wochen-Statistik`)
+      el('div', { class: 'muted small mt' }, `${s.throws.length} Darts, Ergebnis zählt für deine Wochen-Statistik`)
     ),
     el('div', { class: 'row', style: 'justify-content:center' },
       el('button', { class: 'btn primary', onclick: () => { startTraining(s.type); } }, 'Nochmal'),

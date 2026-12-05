@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DartPro — Scoreboard &amp; Fortschritt</title>
 <meta name="description" content="Dart-Scoreboard mit Wochen-Statistik, Stärken/Schwächen-Analyse und Trainingsdrills.">
-<meta name="theme-color" content="#07182e">
+<meta name="theme-color" content="#0c1712">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -17,12 +17,12 @@
 <style id="bootcss">
   /* Kritisches CSS inline — Kaltstart ohne weissen Flash. Wird nach dem ersten
      Rendern von app.js entfernt (damit Desktop-Regeln aus app.css greifen). */
-  :root { --bg:#07182e; --text:#e8f0f8; --line:#1d3a5c; --nav-h:62px; }
+  :root { --bg:#0c1712; --text:#f3ecdb; --line:#26402f; --nav-h:62px; }
   html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100dvh; }
-  .rail { position:fixed; bottom:0; left:0; right:0; z-index:40; display:flex; background:rgba(7,24,46,.95); border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .rail a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; color:#93a8bd; text-decoration:none; font-size:10.5px; font-weight:800; text-transform:uppercase; padding:7px 2px; min-height:48px; justify-content:center; }
+  .rail { position:fixed; bottom:0; left:0; right:0; z-index:40; display:flex; background:rgba(12,23,18,.95); border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .rail a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; color:#bdbfaa; text-decoration:none; font-size:10.5px; font-weight:800; text-transform:uppercase; padding:7px 2px; min-height:48px; justify-content:center; }
   .view { padding:16px 12px calc(var(--nav-h) + 22px); max-width:1080px; margin:0 auto; }
-  .boot-hint { position:fixed; inset:auto 0 84px 0; text-align:center; color:#5b6f85; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+  .boot-hint { position:fixed; inset:auto 0 84px 0; text-align:center; color:#7a8574; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
 </style>
 </head>
 <body>

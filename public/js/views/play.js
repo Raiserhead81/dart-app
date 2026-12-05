@@ -47,7 +47,7 @@ function renderSetup(view) {
   const nameInputs = names.map((n, i) => {
     const inp = el('input', {
       type: 'text', value: i === 0 ? n : n.startsWith('Spieler') ? '' : n,
-      'data-pi': i, placeholder: 'Spieler ' + (i + 1) + '...', maxlength: 24
+      'data-pi': i, placeholder: 'Name Spieler ' + (i + 1), maxlength: 24
     });
     inp.addEventListener('input', () => { delete inp.dataset.aid; }); // Hand-Edit loescht Konto-Verknuepfung
     return inp;
@@ -220,7 +220,12 @@ function renderSetup(view) {
   (function tickWarm() {
     const w = warmClipProgress();
     if (!w.running && w.total === 0) { import('/js/caller-voice.js').then(m => m.warmClipCache(2)).catch(() => {}); }
-    warmLine.textContent = w.running ? 'Caller wird geladen \u2026 ' + Math.round(w.done / Math.max(1, w.total) * 100) + ' %' : '';
+    // KAY 05.12.: Fortschritt als duenne Leiste im Start-Button statt loser Textzeile
+    const pct = Math.round(w.done / Math.max(1, w.total) * 100);
+    warmLine.textContent = '';
+    let fill = startBtn.querySelector('.warmfill');
+    if (w.running) { if (!fill) { fill = el('span', { class: 'warmfill' }); startBtn.append(fill); } fill.style.width = pct + '%'; startBtn.title = 'Caller wird geladen ' + pct + ' %'; }
+    else if (fill) fill.remove();
     if (w.running) setTimeout(tickWarm, 500);
   })();
 
@@ -257,7 +262,7 @@ function renderX01Game(view) {
 
   const top = el('div', { class: 'gtop' },
     el('button', { class: 'gbtn icon', onclick: endEarly, title: 'Beenden' }, icon('i-x')),
-    el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'Double Out' : 'Straight Out'}`),
+    el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'D-Out' : 'S-Out'}${st.doubleIn ? ' · D-In' : ''}${st.firstTo > 1 ? ' · FT' + st.firstTo : ''}`),
     el('span', { class: 'spacer' }),
     el('button', { class: 'gbtn icon', onclick: () => undo(session), title: 'Undo' }, icon('i-undo')),
     session.useBoard ? el('button', { class: 'gbtn icon', onclick: () => showBoardOverlay(session), title: 'Scheibe' }, icon('i-target')) : '',
@@ -284,7 +289,6 @@ function renderX01Game(view) {
         e.currentTarget.classList.remove('on');
       }
     }, title: 'Kamera' }, icon('i-camera'))
-    , el('button', { class: 'gbtn icon', onclick: endEarly, title: 'Beenden' }, icon('i-x'))
   );
 
   const cards = el('div', { class: 'sb-table', id: 'scorecards' });
@@ -412,6 +416,7 @@ function buildPad(view, session) {
   const pad = view.querySelector('#pad');
   if (!pad) return;
   session.padMode = session.padMode || 'single';
+  pad.dataset.mode = session.padMode; // KAY 05.12.: Zahlentasten zeigen den aktiven Modus (D/T)
 
   const modeRow = el('div', { class: 'padmodes' });
   const modeBtns = [['single', 'SINGLE'], ['double', 'DOUBLE'], ['triple', 'TRIPLE']].map(([m, label]) => el('button', {
@@ -421,6 +426,7 @@ function buildPad(view, session) {
       buzz(HAPTIC.tap);
       modeBtns.forEach(b => b.classList.remove('on'));
       e.currentTarget.classList.add('on');
+      pad.dataset.mode = m;
     }
   }, label));
   modeRow.append(...modeBtns);
@@ -436,6 +442,7 @@ function buildPad(view, session) {
         if (session.padMode !== 'single') {
           session.padMode = 'single';
           modeBtns.forEach(b => b.classList.toggle('on', b.textContent === 'SINGLE'));
+          pad.dataset.mode = 'single';
         }
       }
     }, String(n)));
@@ -461,7 +468,7 @@ function showBoardOverlay(session) {
   host.innerHTML = '';
   const sheet = el('div', { class: 'sheet' },
     el('div', { class: 'sheet-head' },
-      el('span', { class: 'kicker', style: 'margin:0' }, 'Dartboard — Tap zählt sofort'),
+      el('span', { class: 'kicker', style: 'margin:0' }, 'Dartboard, Tap zählt sofort'),
       el('button', { class: 'gbtn', onclick: () => { host.innerHTML = ''; } }, icon('i-x'))),
     buildBoard({
       onThrow: (seg) => {
@@ -498,7 +505,7 @@ function scorecircle(i, rest, scored, st, restTickMemo) {
   const wrap = el('div', { class: 'sb-circle num' + (restTickMemo[i] !== rest ? ' tick' : '') });
   wrap.innerHTML =
     '<svg viewBox="0 0 60 60">' +
-    '<circle cx="30" cy="30" r="26" fill="none" stroke="#2f333d" stroke-width="5"/>' +
+    '<circle cx="30" cy="30" r="26" fill="none" stroke="#26402f" stroke-width="5"/>' +
     '<circle cx="30" cy="30" r="26" fill="none" stroke="#e2b13c" stroke-width="5" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '"/>' +
     '</svg>';
   wrap.appendChild(el('span', { class: 'sb-circle-num' }, String(rest)));
@@ -738,7 +745,7 @@ function undo(session) {
 // daempfig nach (rot + rx/ry), damit der naechste Wurf von selbst stimmt.
 function zeigeKorrekturBanner(session, view, seg, punkt) {
   const korrektur = el('div', { style: 'position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:60;background:var(--red-deep);border:1px solid var(--red);border-radius:12px;padding:10px 16px;font-weight:900;font-size:14px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5)' },
-    el('span', {}, `${seg.label} GEZÄHLT — falsch? `),
+    el('span', {}, `${seg.label} GEZÄHLT, falsch? `),
     el('button', { class: 'btn small', onclick: () => {
       korrektur.remove();
       const v = document.querySelector('#camhost video');

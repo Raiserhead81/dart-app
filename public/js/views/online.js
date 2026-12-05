@@ -119,7 +119,7 @@ async function renderFriends(view) {
     const rank = await api.ranking();
     const byId = new Map(rank.map(r => [r.userId, r]));
     if (!friends.length) {
-      list.append(el('p', { class: 'muted' }, 'Noch keine Freunde – teile deinen Freundescode oder füge einen Code hinzu.'));
+      list.append(el('p', { class: 'muted' }, 'Noch keine Freunde, teile deinen Freundescode oder füge einen Code hinzu.'));
     }
     for (const f of friends) {
       const r = byId.get(f.userId);
@@ -179,7 +179,7 @@ async function renderMatches(view) {
       panel.append(el('div', { class: 'listitem' },
         el('div', { class: 'grow' },
           el('div', { class: 'title' }, `gegen ${opp}`),
-          el('div', { class: 'sub num' }, `${m.start} DO · ${m.legsWonMe}:${m.legsWonOpp} · ${m.status === 'active' ? 'läuft – du bist ' + (m.myTurn ? 'am Zug' : 'nicht am Zug') : m.status}`)),
+          el('div', { class: 'sub num' }, `${m.start} DO · ${m.legsWonMe}:${m.legsWonOpp} · ${m.status === 'active' ? 'läuft, du bist ' + (m.myTurn ? 'am Zug' : 'nicht am Zug') : m.status}`)),
         m.status === 'active' ? el('button', {
           class: 'btn small primary', onclick: () => {
             location.hash = '#/match/' + m.matchId;

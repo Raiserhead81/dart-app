@@ -90,7 +90,7 @@ export function fitGameScreen() {
     g.style.removeProperty('min-height');
     return pb - limit();
   };
-  const ROWS = 7.6, BASE = 50, MIN = 34, MAX = 64, TOL = 3;
+  const ROWS = 7, BASE = 50, MIN = 34, MAX = 64, TOL = 3;
   const tryKh = () => {
     g.style.setProperty('--kh', BASE + 'px');
     const o = over();
@@ -116,6 +116,13 @@ export function fitGameScreen() {
   }
 }
 window.addEventListener('resize', fitGameScreen);
+// KAY 05.12.: erst nach Webfont/finaler Kartenhoehe sauber messen (sonst ~30px Luecke ueber der Leiste)
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitGameScreen());
+if (window.ResizeObserver) {
+  let roT = 0;
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(roT); roT = requestAnimationFrame(() => { if (document.querySelector('.view-game')) fitGameScreen(); }); });
+  new MutationObserver(() => { const sc = document.getElementById('scorecards'); if (sc && !sc.__ro) { sc.__ro = 1; ro.observe(sc); } }).observe(document.body, { childList: true, subtree: true });
+}
 window.addEventListener('orientationchange', fitGameScreen);
 
 // Boot-Hint entfernen, sobald die App das erste Mal gerendert hat

@@ -83,7 +83,7 @@ export function renderOnlineMatch(view, matchId) {
       status.textContent = m.winnerId === getAuth()?.userId ? 'Du hast gewonnen!' : 'Match beendet';
     } else {
       status.className = 'banner ' + (m.myTurn ? 'win' : 'info');
-      status.textContent = m.myTurn ? 'Du bist am Zug' : 'Gegner ist am Zug – live synchronisiert';
+      status.textContent = m.myTurn ? 'Du bist am Zug' : 'Gegner ist am Zug, live synchronisiert';
     }
     view.prepend(status);
 

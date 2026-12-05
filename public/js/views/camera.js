@@ -654,7 +654,7 @@ export function renderCamera(view) {
     }
     cal = erg; saveCal();
     kalibBtn.textContent = '✓ Kalibriert - nochmal?';
-    kalibErgebnis.textContent = 'Zentrum ' + Math.round(erg.cx) + '/' + Math.round(erg.cy) + ' · Radius ' + Math.round(erg.r) + 'px — gespeichert, das Spiel nutzt sie ab sofort.';
+    kalibErgebnis.textContent = 'Zentrum ' + Math.round(erg.cx) + '/' + Math.round(erg.cy) + ' · Radius ' + Math.round(erg.r) + 'px, gespeichert, das Spiel nutzt sie ab sofort.';
     zeichneRaster(video, erg);
   };
   refBtn.style.display = '';
