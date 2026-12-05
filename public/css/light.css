@@ -254,6 +254,9 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .ob-rest{border: 2px solid #a37d36;color: #15271d}
 :where(html.light) .ob-friend{border: 1px solid #a37d36}
 :where(html.light) .ob-skip{color: #5c6858}
+:where(html.light) .chip.on{background: #fbf5e8 !important;border-color: #a37d36 !important}
+:where(html.light) .chip.on{border-color: #a37d36 !important}
+:where(html.light) .cta-bar{background: #f4efe2 !important}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }

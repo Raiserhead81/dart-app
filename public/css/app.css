@@ -980,3 +980,19 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .ob-friend { display: flex; gap: 6px; align-items: center; border: 1px solid #c9ab72; border-radius: 12px; padding: 8px 12px; color: #e2c78f; font-weight: 800; font-size: 13px; }
 .ob-next { display: block; width: 100%; margin-top: 18px; background: linear-gradient(#e2c78f,#c9ab72); color: #1a160c; border: none; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 14px; letter-spacing: .06em; cursor: pointer; }
 .ob-skip { margin-top: 10px; display: block; width: 100%; text-align: center; background: none; border: none; color: #aab09f; font-size: 12px; cursor: pointer; }
+
+/* v6: Setup edel */
+.view-setup { padding-bottom: calc(var(--nav-h, 62px) + 110px) !important; }
+.chip.on { background: #15261d !important; color: #e2c78f !important; border-color: #c9ab72 !important; font-weight: 800; }
+.chip.num { min-width: 58px; }
+.setup-hero { padding-top: 8px; }
+
+/* v6 runde 3: Desk-Tabelle korrekt (Chips an = Gold-Flaeche, Verlauf), CTA sauber abgegrenzt, Startzahl-Reihe gleichmaessig */
+.chip.on { background: linear-gradient(#e2c78f, #c9ab72) !important; color: #1a160c !important; border-color: #c9ab72 !important; font-weight: 800; }
+.cta-bar { background: #0c1712 !important; border-top: 1px solid rgba(255,255,255,.07); box-shadow: 0 -8px 24px rgba(0,0,0,.35); }
+.setup-card .row .chip.num { flex: 1 1 0; min-width: 0; }
+
+/* v6: Rail-Icons sauber zentriert, Kicker-Umbruch ruhig */
+.rail a { align-items: center; }
+.rail a .ic { flex: 0 0 20px; margin: 0 auto; }
+.kicker, .setup-kicker, [class*="kicker"] { letter-spacing: .1em; text-wrap: balance; }

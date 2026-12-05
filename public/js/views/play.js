@@ -40,6 +40,7 @@ export function renderPlay(view, arg) {
 /* ---------------- Setup ---------------- */
 function renderSetup(view) {
   try { unmountCam(); } catch (e) {} // Spiel vorbei => Kamera aus
+  view.className = 'view view-setup';
   const profiles = store.state.profiles.map(p => p.name);
   const names = [...new Set([activePlayer(), ...profiles, 'Spieler 2', 'Spieler 3', 'Spieler 4'])].slice(0, 4);
   // KAY-NEU: gemerkte Voreinstellung — zuletzt genutzte Kombi ist vorausgewaehlt
@@ -167,7 +168,7 @@ function renderSetup(view) {
   const x01opts = el('div', { style: 'display:' + (sel.mode === 'x01' ? '' : 'none') },
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '2'), ' Startpunktzahl'),
     el('div', { class: 'row' }, ...startChips),
-    el('div', { class: 'sect-head' }, 'Match'),
+    el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Match'),
     el('div', { class: 'row' }, outBtn, inBtn),
     ftLabel,
     el('div', { class: 'row' }, ...ftChips),
@@ -239,7 +240,7 @@ function renderSetup(view) {
       el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' Spielmodus'),
       el('div', { class: 'row' }, ...modeChips),
       x01opts,
-      el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Spieler'),
+      el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' Spieler'),
       el('div', { class: 'row' }, ...countChips),
       friendRows,
       profileRows,
