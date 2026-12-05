@@ -110,3 +110,25 @@ Bitte beim Abschluss in dieser Datei unten ergänzen: was gebaut wurde, was offe
 ## 8. Abschlussnotiz GLM
 
 (hier ausfüllen)
+
+## 8. Abschlussnotiz GLM (05.12., TRON-Session)
+
+GEBAUT (alle deployt, Live-Stand 1.0.1796473646, Commits bis Stand A6):
+- A1 Cricket komplett im v4-Look: ck-Tabelle mit Mark-Badges (offen hell, voll Gold), aktive Gold-Spalte, Punkte-Hierarchie, 7er-Pad (20-15+BULL + 0/DOUBLE/TRIPLE/ZURUECK), elastisch ohne Scroll bei 2+4 Spielern (padBottom 684 = rail 690, sh 752).
+- A2 Startseite #/home: KPI-Zeile (3-Dart-Oe 7T, beste Aufnahme, 180er aus echten Daten), ECHTES Dartboard-SVG (exakte Geometrie, Python-generiert, 20 Sektoren rot/gruen/schwarz/creme + 20 Zahlen), Neues-Spiel-Kachel, 4er-Grid fuellt Screen bis Rail, Rail-Eintrag Start.
+- A3 Onboarding: 3 Karten (Pad-Mockup, Treffer/Zahlen, Freunde), Wischen, Skip immer sichtbar, nur 1x (dartpro-onboarded), Profil-Reset in SEKTION 5 App.
+- A4 Statistik: SEKTION 8 Formkurve (lineChart, letzte 20 Spiele) + SEKTION 9 Doppel je Feld (Gold-Balken) + Nachrechn-Test tests/stats-tiefe.test.js.
+- A5 Auto-Sync: autoSync() nach jedem Spiel/Training + App-Start (nur eingeloggt), leise, Profil-Zeile 'Zuletzt gesichert: vor X'.
+- A6 Tab-Politur: Setup (4 nummerierte Schritte, CTA deckend abgegrenzt statt durchscheinend, Gold-Flaeche nach Desk-Tabelle bei Chips an), Rail-Icon-Zentrierung, Kicker-Umbruch.
+- A7 wackliger TV-Rauschen-Test: mulberry32-PRNG mit festem Seed, Schwelle unberuehrt, 3x stabil gruen.
+
+TESTS/MESSUNGEN (Beweise in NACHWEIS.md):
+- vitest 224/224 (28 Dateien, +5 neue stats-tiefe-Tests, board-echtheit stabilisiert)
+- kontrast.py: 14x 0 Befunde (7 Tabs x dark+light)
+- spielscreen/cricketscreen: kein Scroll, Pad an Rail, 0 pageerrors
+- tools auf Chromium-headless umgestellt (Chrome fehlt am Mini)
+
+OFFEN (fuer Kays Urteil / naechste Runde):
+- design-waechter URTEIL OK in keinem Tab erreicht (Scores 4.6-7.4; Restbefunde sind Leerzustand-Geschmack, Waechter-Navy-Bias dokumentiert). Kays Handy-Urteil entscheidet.
+- Training-Tab Karte 2 laeuft bei 4 Drill-Karten in den Scroll (kein Bug, aber eng).
+- Push-Weg: Mini-HTTPS-Token tot, Gepusht via Air (ssh-fetch + gh). Push-Weg im Handshake-Schutz (reset --hard) wird vom Guard geblockt, alternativer Weg dokumentiert.

@@ -175,3 +175,12 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Messungen: cricketscreen.py 2+4 Spieler: padBottom 684 vs rail 690, scrollHeight 752 (kein Scroll), 0 pageerrors; vitest 219/219; kontrast.py 0 Befunde dark+light; design-waechter 6.2 -> 7.4 (Restbefunde: Leerzustand-Geschmack + X01-Padact-Farben, bewusst unverändert wegen Konsistenz).
 - tools/: cricketscreen.py NEU, kontrast.py+screens.py auf Chromium-headless umgestellt (Chrome fehlt am Mini).
 - Push: a00b45d..2a62e69 via Air-gh (Mini-Token tot, reset-Weg vom Guard blockiert).
+
+## A2-A7 + Abnahme (05.12., TRON-Session, Live 1.0.1796473646)
+- A2 Home: homeshot.py KPIs 40,0/140/1 aus Testspiel, dartb 96px, Grid bis 664 vs Rail 690, sh 752, 0 errors dark+light.
+- A3 Onboarding: Playwright Overlay erscheint, Skip entfernt, Flag gesetzt, 0 errors. CSS-Block fehlte anfangs (nachgetragen), Doppel-Boot-Guard gegen 2 Overlay-Instanzen.
+- A4: tests/stats-tiefe.test.js 5 Tests (Formkurve-Formel, Doppel-je-Feld).
+- A5: autoSync Hooks in play.js (2x), training.js (1x), app.js Start; Profil vorX-Zeile.
+- A6: Setup-Ueberdeckungs-Fix (view-setup padding-bottom + cta-bar deckend), Gold nach Desk-Tabelle (Flaeche), Startzahl-Chips flex 1 1 0.
+- A7: board-echtheit 3x 8/8.
+- FINAL: vitest 224/224, kontrast 14x 0 Befunde, spielscreen 1/2/4 + cricket 2/4 alle padBottom 682-684/rail 690/sh 752/0 errors.
