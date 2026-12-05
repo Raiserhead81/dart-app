@@ -404,7 +404,7 @@ export function renderStats(view, arg) {
       : g.summary?.darts != null ? g.summary.darts + ' Darts' : g.summary?.score != null ? String(g.summary.score) : '';
     card.append(el('div', { class: 'list' }, ...mine.map(g => {
       const erg = ergVon(g);
-      return el('div', { class: 'listitem' },
+      return el('div', { class: 'listitem', style: (g.kind === 'x01' && erg && erg.legs && erg.legs.length ? 'cursor:pointer' : ''), onclick: (g.kind === 'x01' && erg && erg.legs && erg.legs.length) ? () => showReplay(g, erg) : null },
         el('div', { class: 'grow' },
           el('div', { class: 'title', style: 'font-size:15px' }, g.label || g.kind),
           el('div', { style: 'font-size:12px;line-height:1.4;color:#a7aeb9' },
@@ -520,4 +520,45 @@ export function animateStatsFx(view) {
       } catch (e) { /* egal */ }
     }
   });
+}
+
+// E6: Match-Replay - Leg-fuer-Leg eines X01-Spiels
+function showReplay(g, erg) {
+  document.getElementById('replay')?.remove();
+  const ov = el('div', { id: 'replay', style: 'position:fixed;inset:0;z-index:90;background:rgba(12,23,18,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px' },
+    el('div', { style: 'width:100%;max-width:420px;max-height:80vh;overflow:auto;background:#12211a;border:1px solid #26402f;border-radius:20px;padding:20px 16px' },
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;gap:10px' },
+        el('h2', { style: 'margin:0;font-size:18px;font-weight:900;color:#f3ecdb' }, g.label || '501'),
+        el('span', { style: 'font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8a917f' }, 'REPLAY')),
+      el('div', { style: 'font-size:12px;color:#a7aeb9;margin:2px 0 10px' },
+        new Date(g.date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + (g.online ? ' · Online' : '')),
+      el('table', { class: 'ck-tbl', style: 'width:100%;border-collapse:collapse;margin-top:6px' },
+        el('thead', {}, el('tr', { class: 'ck-head' },
+          el('th', { class: 'ck-name' }, 'Leg'),
+          ...g.players.map(pn => el('th', { class: 'ck-name' }, pn)))),
+        el('tbody', {},
+          ...replayLegZeilen(g, erg))),
+      el('button', { class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => ov.remove() }, 'Schließen')));
+  document.body.append(ov);
+}
+
+function replayLegZeilen(g, erg) {
+  const legsNach = new Map();
+  const alleLegs = (g.results || []).flatMap(r => r.legs || []);
+  for (const l of alleLegs) {
+    if (!legsNach.has(l.leg)) legsNach.set(l.leg, []);
+    legsNach.get(l.leg).push(l);
+  }
+  const zeilen = [];
+  for (const [legNo, eintrage] of [...legsNach.entries()].sort((a, b) => a[0] - b[0])) {
+    zeilen.push(el('tr', { class: 'ck-row' },
+      el('td', { class: 'ck-num' }, 'Leg ' + legNo),
+      ...g.players.map(pn => {
+        const e = eintrage.find(x => (g.results[x.p] || {}).player === pn) || eintrage.find(x => g.players[x.p] === pn);
+        const sieg = e && e.won;
+        return el('td', { class: 'ck-pts num' + (sieg ? ' on' : '') },
+          e ? (e.points + ' Pkt · ' + (e.darts > 0 ? Math.round(e.points / e.darts * 300) / 100 : '-') + ' Ø') : '-');
+      })));
+  }
+  return zeilen;
 }

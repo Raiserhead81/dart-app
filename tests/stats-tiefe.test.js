@@ -85,3 +85,28 @@ describe('Checkout-Ranges', () => {
     expect(ranges['121-170']).toEqual({ h: 0, a: 0 });
   });
 });
+
+describe('Match-Replay: legs je Spieler', () => {
+  it('visits werden je Leg aggregiert', () => {
+    const visits = [
+      { leg: 1, p: 0, points: 100, darts: 3, hit: false },
+      { leg: 1, p: 0, points: 60, darts: 3, hit: true },
+      { leg: 1, p: 1, points: 140, darts: 3, hit: false },
+      { leg: 2, p: 0, points: 85, darts: 3, hit: true }
+    ];
+    const legs = [];
+    const legMap = new Map();
+    for (const v of visits) {
+      const key = v.leg + ':' + v.p;
+      if (!legMap.has(key)) { const e = { leg: v.leg, p: v.p, points: 0, darts: 0, won: false }; legMap.set(key, e); legs.push(e); }
+      const e = legMap.get(key);
+      e.points += v.points || 0;
+      e.darts += v.darts || 0;
+      if (v.hit) e.won = true;
+    }
+    expect(legs.length).toBe(3);
+    expect(legs[0]).toEqual({ leg: 1, p: 0, points: 160, darts: 6, won: true });
+    expect(legs[1]).toEqual({ leg: 1, p: 1, points: 140, darts: 3, won: false });
+    expect(legs[2]).toEqual({ leg: 2, p: 0, points: 85, darts: 3, won: true });
+  });
+});

@@ -63,6 +63,17 @@ export function buildX01GameRecord(state, meta = {}) {
       }
     }
     const ranges = { '2-40': { h: 0, a: 0 }, '41-80': { h: 0, a: 0 }, '81-120': { h: 0, a: 0 }, '121-170': { h: 0, a: 0 } };
+    // E6: Match-Replay - je Spieler Punkte/Darts je Leg aus visits
+    const legs = [];
+    const legMap = new Map();
+    for (const v of visits) {
+      const key = v.leg + ':' + v.p;
+      if (!legMap.has(key)) { const e = { leg: v.leg, p: v.p, points: 0, darts: 0, won: false }; legMap.set(key, e); legs.push(e); }
+      const e = legMap.get(key);
+      e.points += v.points || 0;
+      e.darts += v.darts || 0;
+      if (v.hit) e.won = true;
+    }
     for (const v of visits) {
       const rests = v.atRests || [];
       for (const r of rests) {
@@ -86,7 +97,7 @@ export function buildX01GameRecord(state, meta = {}) {
       avg3: totalDarts > 0 ? Math.round(points / totalDarts * 3 * 10) / 10 : null,
       first9: { points: f9p, darts: f9d },
       doubles: dubs,
-      checkouts: co, ranges,
+      checkouts: co, ranges, legs,
       counts: { c100, c140, c180 },
       bestVisit: best,
       visits: visits.length
