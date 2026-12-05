@@ -155,3 +155,9 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 ## Live-Fix-Runden am Handy (05.12. 00:40, Live 1.0.1796431194)
 - CSS-Token-Fix (Fence am app.css-Anfang entfernte ALLE Farbwerte) + Profil-Neubau (Subagent stark, 4 Sektionen) + LEGS-Padding + Gold-Hierarchie: nur Nav-aktiv + aktive Karte + Rest-Ring in Gold, Rest neutral
 - BEWEISE: oppo-final-Screenshots (Farbwelt sichtbar, KPI-Badges, Rest-Ring), glm-sicht 6-7/10 am Handy
+
+## TAB-SCREENS + TRAINING + FINAL (05.12. 00:45, Live 1.0.1796431514)
+- Basis-CSS-Anhang (3.7k): panel/techcard/listitem/btn/empty/stathero auf PDC-NIGHT-Basis (Titel 24px/900 weiss, Karten 1a1d24 mit Border+Radius+Shadow, KPI gold, Drill-Bullets mit Gold-Markern)
+- Training-Struktur-Fix: snr-Kacheln absolut, ul/li-Markers, Header-Abstaende
+- ENDSTAND WAECHTER: Game 7.8 (Bester!), Game-geworfen 6.8, Duell 6.4, Setup 6.4, Stats 6.2/6.9, Profil 6.8/7.4, Start 4.2 (widerspruechlich: vorher 7.4 — Streuung)
+- BEWEISE: e2e-sicht 7/7 + DUELL SHOT OK + Waecter-Scores in Progression

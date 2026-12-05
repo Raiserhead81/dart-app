@@ -502,3 +502,54 @@ ul li { color: #c5cad3; }
 .padkey.miss { border-color: #4a2020 !important; color: #e88a8a !important; background: #1a1d24 !important; }
 .sb-row.active .sb-throws { border-color: #3f434d !important; }
 .sb-row.active .sb-t { background: #22262f !important; color: #e2b13c !important; border: 1px solid #6b5a2e !important; }
+/* DartPro Tab-Screens-Reparatur – Anhang zur PDC-v3 app.css */
+
+/* 1. Basis-Typo */
+.view h1, .view h2, .view h3 { color: #eceef2 !important; font-size: 24px !important; font-weight: 900 !important; margin: 0 0 12px !important; letter-spacing: .01em !important; }
+.view .kicker, .view .sub { color: #9aa0ad !important; font-size: 11px !important; text-transform: uppercase !important; letter-spacing: .1em !important; font-weight: 700 !important; }
+
+/* 2. Karten */
+.panel, .techcard, .plancard, .benchrow, .sheet { background: #1a1d24 !important; border: 1px solid #2f333d !important; border-radius: 14px !important; padding: 14px !important; margin: 0 0 12px !important; box-shadow: 0 2px 12px rgba(0,0,0,.25) !important; }
+
+/* 3. Listen-Items */
+.listitem, .drill, .benchrow { background: #1d2027 !important; border: 1px solid #2f333d !important; border-radius: 10px !important; padding: 10px 12px !important; color: #d5dae1 !important; }
+
+/* 4. KPI / Stats */
+.kpi, .hero-kpi, .hero-num, .heromini { color: #e2b13c !important; font-size: 22px !important; font-weight: 900 !important; font-variant-numeric: tabular-nums !important; }
+.hero-sub, .wh-sub, .wh-note { color: #9aa0ad !important; font-size: 11px !important; }
+
+/* 5. Trainings-Drills */
+.plancard-nr { width: 28px !important; height: 28px !important; border-radius: 8px !important; background: #e2b13c !important; color: #231a05 !important; font-weight: 900 !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 14px !important; flex: none !important; }
+.plancard-title { color: #eceef2 !important; font-weight: 800 !important; font-size: 16px !important; }
+.planpass { color: #e2b13c !important; background: rgba(226,177,60,.12) !important; border: 1px solid #6b5a2e !important; font-weight: 800 !important; font-size: 11px !important; padding: 3px 10px !important; border-radius: 999px !important; }
+.planworld { color: #5ec97e !important; background: rgba(46,161,79,.12) !important; border: 1px solid #2a5a38 !important; font-weight: 800 !important; font-size: 11px !important; padding: 3px 10px !important; border-radius: 999px !important; }
+
+/* 6. Typo / Netzwerk-Fix */
+.serif { font-family: system-ui, -apple-system, sans-serif !important; font-size: 24px !important; font-weight: 900 !important; color: #eceef2 !important; }
+.view .small, .view .muted { color: #9aa0ad !important; font-size: 12px !important; }
+
+/* 7. Listen */
+.view .row { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; padding: 4px 0 !important; }
+.view .grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important; gap: 10px !important; }
+
+/* 8. Buttons */
+.btn, .btn.secondary { background: #22262f !important; color: #eceef2 !important; border: 1.5px solid #4a4f5a !important; border-radius: 12px !important; min-height: 44px !important; padding: 0 16px !important; font-weight: 700 !important; }
+
+/* 9. Leere-Zustände */
+.empty { background: #1a1d24 !important; border: 1px solid #2f333d !important; border-radius: 14px !important; min-height: 30vh !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; text-align: center !important; color: #9aa0ad !important; padding: 24px !important; }
+.empty h2 { color: #eceef2 !important; font-size: 20px !important; margin: 0 0 8px !important; }
+
+/* 10. Stats-Werte */
+.stathero { background: #1a1d24 !important; border: 1px solid #2f333d !important; border-radius: 14px !important; padding: 16px !important; }
+.stathero-name { color: #e2b13c !important; font-size: 20px !important; font-weight: 900 !important; }
+
+/* === Training-Fix: SESSION-Labels + Struktur === */
+.view .kicker, .view .sub, .kicker, .sub { color: #b0b6c0 !important; }
+.plan-grid .snr, .plancard .snr { width: 28px; height: 28px; border-radius: 8px; background: #e2b13c; color: #231a05; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex: none; margin-bottom: 8px; }
+.view h2 + .kicker { display: block; margin: -6px 0 16px; color: #9aa0ad !important; }
+.view h2 { margin: 8px 0 4px !important; }
+.plan-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+.plancard { display: flex; flex-direction: column; gap: 6px; padding: 14px !important; position: relative; }
+.plancard .snr { position: absolute; top: 12px; right: 12px; margin-bottom: 0; }
+.plancard ul { margin: 4px 0 8px; padding-left: 16px; line-height: 1.8; color: #c5cad3; font-size: 13px; }
+.plancard ul li::marker { color: #e2b13c; }
