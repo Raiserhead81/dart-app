@@ -515,6 +515,26 @@ function heatCounts(session, i) {
   return c;
 }
 
+// KAY 05.12.: Zahlen des laufenden Spiels fuer den Spieler am Zug (neben dem Trefferbild)
+function miniStats(st, i) {
+  const vs = st.visits.filter(v => v.p === i);
+  const fin = vs.filter(v => v.phase === 'finish');
+  const avg = averages(st, i).match;
+  const f = (v) => v != null ? String(v).replace('.', ',') : '–';
+  return [
+    ['3-Dart-Ø', f(avg), 'gold'],
+    ['Beste', vs.length ? String(Math.max(...vs.map(v => v.points))) : '–'],
+    ['100+', String(vs.filter(v => v.points >= 100 && v.points < 140).length)],
+    ['140+', String(vs.filter(v => v.points >= 140 && v.points < 180).length)],
+    ['180', String(vs.filter(v => v.points === 180).length)],
+    ['Checkout', fin.length ? `${fin.filter(v => v.hit).length}/${fin.length}` : '–']
+  ];
+}
+function statGrid(st, i) {
+  return el('div', { class: 'mb-grid' }, ...miniStats(st, i).map(([k, v, cls]) =>
+    el('div', { class: 'mb-cell' + (cls ? ' ' + cls : '') }, el('b', { class: 'num' }, v), el('span', {}, k))));
+}
+
 function paintMiniboard(view, session) {
   const mb = view.querySelector('#miniboard');
   if (!mb) return;
@@ -529,7 +549,8 @@ function paintMiniboard(view, session) {
     board,
     el('div', { class: 'mb-cap' },
       el('span', { class: 'mb-name' }, st.players[i].name),
-      el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Trefferbild entsteht beim Werfen'))
+      el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Trefferbild entsteht beim Werfen'),
+      statGrid(st, i))
   );
 }
 
@@ -547,6 +568,7 @@ function openHeatOverlay(session) {
     el('div', { class: 'ho-card' },
       el('div', { class: 'ho-head' }, el('span', { class: 'mb-name' }, st.players[i].name), el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Noch keine Treffer in diesem Spiel')),
       board,
+      statGrid(st, i),
       el('div', { class: 'ho-hint' }, 'Tippen zum Schließen')));
   document.body.append(ov);
 }

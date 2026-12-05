@@ -27,3 +27,6 @@
 :where(html.light) .mb-name { color: #85621f !important; }
 :where(html.light) .heatoverlay { background: rgba(244,239,226,.75); }
 :where(html.light) .heatoverlay .ho-card { background: #fffdf7; border-color: #e6dcc4; box-shadow: 0 24px 60px rgba(80,60,20,.18); }
+:where(html.light) .mb-cell.gold b { color: #85621f !important; }
+:where(html.light) .mb-grid { border-top-color: #ece3cd; }
+:where(html.light) .mb-cell:nth-child(n+4) { border-top-color: #f0e8d6; }

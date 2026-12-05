@@ -131,6 +131,7 @@ export function fitGameScreen() {
       // Board in die Luecke (Abstaende oben/unten: 8px)
       mb.style.display = 'flex';
       mb.style.height = (frei - 16) + 'px';
+      mb.classList.toggle('tight', frei < 150);
       const rest = over();
       if (rest < -TOL) { const mt = parseFloat(getComputedStyle(pad).marginTop) || 0; pad.style.setProperty('margin-top', Math.round(mt - rest) + 'px', 'important'); }
       else if (rest > TOL) mb.style.height = Math.max(0, frei - 16 - rest) + 'px';

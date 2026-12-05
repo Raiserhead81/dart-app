@@ -829,3 +829,21 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .heatoverlay .ho-hint { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #7a8574; }
 @keyframes hoIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
 .view-game .gtop { gap: 8px; }
+/* Mini-Statistik neben dem Trefferbild */
+.miniboard { justify-content: flex-start !important; gap: 12px !important; }
+.miniboard .mb-svg { max-width: 48% !important; flex: none; }
+.miniboard .mb-cap { flex: 1; align-self: center; }
+.mb-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0; margin-top: 6px; border-top: 1px solid rgba(255,255,255,.07); }
+.mb-cell { display: flex; flex-direction: column; align-items: flex-start; padding: 6px 0 4px; min-width: 0; }
+.mb-cell:nth-child(n+4) { border-top: 1px solid rgba(255,255,255,.05); }
+.mb-cell b { font-size: 16px; font-weight: 800; color: #f3ecdb; line-height: 1.1; letter-spacing: -.01em; }
+.mb-cell.gold b { color: #e2c78f; }
+.mb-cell span { font-size: 8.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8a917f; white-space: nowrap; }
+.heatoverlay .mb-grid { align-self: stretch; grid-template-columns: repeat(6, minmax(0,1fr)); border-top-color: rgba(201,171,114,.18); }
+.heatoverlay .mb-cell { align-items: center; }
+.heatoverlay .mb-cell:nth-child(n+4) { border-top: none; }
+/* wenig Hoehe (2 Spieler): kompakter */
+.miniboard.tight .mb-sub { display: none; }
+.miniboard.tight .mb-cell { padding: 3px 0 2px; }
+.miniboard.tight .mb-cell b { font-size: 14px; }
+.miniboard.tight .mb-grid { margin-top: 3px; }
