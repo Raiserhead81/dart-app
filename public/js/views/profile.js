@@ -10,170 +10,180 @@ import { autoKalibriere, setCal, saveCal, camCalRef, setzeTorch, setzeAnsichtsZo
 export function renderProfile(view) {
   const s = store.state;
   view.innerHTML = '';
+  // Karten-Look als Token-Werte inline: app.css Zeile 1 ist ein Markdown-Fence => :root-Tokens tot (--card/--line/--ink leer).
+  // Entspricht exakt var(--card)/var(--line)/var(--ink) — sobald der Fence entfernt ist, harmlos redundant.
+  const card = el('div', { class: 'setup-card', style: 'background:#1a1d24;border:1px solid #2f333d;color:#eceef2' });
+  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#eceef2;line-height:1.3;margin:18px 0 6px;border-left:3px solid #e2b13c;padding-left:10px' }, t);
+  const desc = (t, m) => el('p', { style: 'font-size:13px;color:#d5dae1;line-height:1.5;margin:' + (m || '0 0 10px') }, t);
 
-  // ----- Profile -----
-  const profPanel = el('div', { class: 'panel' },
-    el('h2', {}, 'Profile', el('span', { class: 'sub' }, `${s.profiles.length}/${MAX_PROFILES} · Statistiken pro Spieler getrennt`)),
-    // ===== KAMERA-KALIBRIERUNG (direkt im Profil, wie Kay es will) =====
-    (function kameraSektion() {
-      const host = el('div', { class: 'panel', id: 'profilkamera' });
-      const status = el('div', { class: 'small muted' }, store.state.settings.cameraCal ? '✓ kalibriert' : 'noch nicht kalibriert');
-      const videoHost = el('div', { style: 'display:none;margin-top:8px;position:relative' });
-      let phase = 'idle';
-      const kalibBtn = el('button', { class: 'btn primary wide mt' }, '① Kalibrieren');
-      const startBtn = el('button', { class: 'btn wide mt' }, 'Kamera anzeigen');
-      startBtn.onclick = async () => {
-        const v = el('video', { autoplay: '', playsinline: '', muted: '', style: 'width:100%;max-height:40vh;object-fit:contain;background:#000;border-radius:12px;display:block' });
-        videoHost.innerHTML = '';
-        videoHost.append(v);
-        videoHost.style.display = '';
-        kalibBtn.style.display = '';
-        status.textContent = 'starte Kamera…';
-        window.__profilStream = null;
-        try {
-          window.__profilStream = await Promise.race([
-            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }),
-            new Promise((_, rej) => setTimeout(() => rej(new Error('zu lange')), 7000))
-          ]);
-          v.srcObject = window.__profilStream;
-          await v.play().catch(() => {});
-          status.textContent = v.videoWidth ? 'Kamera läuft (' + v.videoWidth + 'px)' : 'warte auf Bild…';
-          // Danach automatisch auf die gespeicherte WEITWINKEL-Linse wechseln
-          try {
-            const gespeichert = localStorage.getItem('dartpro.camera.lenslabel');
-            if (gespeichert) {
-              const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-              const treffer = devs.find(d => d.label === gespeichert);
-              if (treffer) {
-                const ws2 = await Promise.race([
-                  navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: treffer.deviceId } }, audio: false }),
-                  new Promise((_, rej) => setTimeout(() => rej(new Error('lins-timeout')), 5000))
-                ]);
-                window.__profilStream.getTracks().forEach(t => t.stop());
-                window.__profilStream = ws2;
-                v.srcObject = ws2;
-                await v.play().catch(() => {});
-                status.textContent = 'Weitwinkel aktiv (' + v.videoWidth + 'px)';
-              }
-            }
-          } catch (e) { /* Weitwinkel fehlgeschlagen: Standard bleibt */ }
-        } catch (e) {
-          status.textContent = 'FEHLER: ' + e.message;
-        }
-        // Zoom-Regler (rein/raus) unter dem Kamerabild
-        const zoomLabel = el('span', { class: 'small muted', style: 'float:right' }, '1,0x');
-        const zoom = el('input', { type: 'range', min: 30, max: 500, value: 100, step: 5, style: 'width:100%;margin:8px 0 0' });
-        zoom.oninput = () => { setzeAnsichtsZoom(v, zoom.value / 100); zoomLabel.textContent = (zoom.value / 100).toFixed(1).replace('.', ',') + 'x'; };
-        videoHost.append(el('div', {}, zoomLabel), zoom);
-        // Manuelle Kalibrier-Taps (falls Auto versagt): Bull, dann untere Doppelkante
-        v.onclick = async (ev) => {
-          if (phase !== 'kalib-bull' && phase !== 'kalib-rand') return;
-          const rect = v.getBoundingClientRect();
-          const zoom = leseAnsichtsZoom(v);
-          const lx = (ev.clientX - rect.left) / zoom, ly = (ev.clientY - rect.top) / zoom;
-          const sc = Math.min(v.offsetWidth / (v.videoWidth || v.offsetWidth), v.offsetHeight / (v.videoHeight || v.offsetHeight));
-          const px = (lx - (v.offsetWidth - (v.videoWidth || v.offsetWidth) * sc) / 2) / sc;
-          const py = (ly - (v.offsetHeight - (v.videoHeight || v.offsetHeight) * sc) / 2) / sc;
-          const c = camCalRef() || { cx: 0, cy: 0, r: 100 };
-          if (phase === 'kalib-bull') { c.cx = px; c.cy = py; c.r = c.r || 100; setCal(c); phase = 'kalib-rand'; status.textContent = 'Jetzt UNTERE äußere Doppelkante antippen'; }
-          else { c.r = Math.abs(py - c.cy); setCal(c); saveCal(); phase = 'idle'; status.textContent = '✓ Manuell kalibriert (R=' + Math.round(c.r) + 'px)'; kalibBtn.textContent = 'Neu kalibrieren'; }
-        };
-      };
-      kalibBtn.style.display = 'none';
-      // KAY: TORCH - Handy-LED als Scheibenbeleuchtung (Dunkelheits-Killer)
-      let torchAn = false;
-      const torchBtn = el('button', { class: 'btn wide mt', style: 'display:none' }, icon('i-bolt'), ' Blitz an (Scheibe beleuchten)');
-      torchBtn.style.display = '';
-      torchBtn.onclick = async () => {
-        const t = window.__profilStream?.getVideoTracks?.()[0];
-        if (!t) return;
-        torchAn = !torchAn;
-        const ok = await setzeTorch(t, torchAn);
-        torchBtn.innerHTML = ok ? `<svg class="ic"><use href="#i-bolt"></use></svg> ${torchAn ? 'Blitz aus' : 'Blitz an'}` : 'Blitz nicht verfügbar';
-        if (!ok) torchAn = false;
-      };
-      kalibBtn.onclick = async () => {
-        const v = videoHost.querySelector('video');
-        if (!v) { status.textContent = 'Erst Kamera anzeigen'; return; }
-        const v2 = videoHost.querySelector('video');
-        if (!v2 || !v2.videoWidth) { kalibBtn.textContent = 'Erst Kamera anzeigen!'; return; }
-        kalibBtn.disabled = true;
-        const erg = await autoKalibriere(v2, (p, gute) => {
-          kalibBtn.textContent = 'Kalibriere… ' + p + ' %';
-          status.textContent = 'Kalibriere… ' + p + ' % (' + gute + '/5 Frames erkannt)';
-        });
-        kalibBtn.disabled = false;
-        if (erg) {
-          setCal(erg); saveCal();
-          kalibBtn.textContent = 'Neu kalibrieren';
-          status.textContent = '✓ Automatisch kalibriert (' + Math.round(erg.r) + 'px Radius): Mitte ' + Math.round(erg.cx) + '/' + Math.round(erg.cy);
-        } else {
-          phase = 'kalib-bull';
-          kalibBtn.textContent = 'Auto fehlgeschlagen - tippe aufs BULL';
-          status.textContent = 'Automatik fand nichts (zu dunkel). TIPPE: 1. Bull-Mitte  2. untere Doppelkante';
-        }
-      };
-      host.append(
-        el('h2', {}, 'Kamera-Kalibrierung'),
-        status, startBtn, videoHost, torchBtn, kalibBtn,
-        el('p', { class: 'small muted mt' }, 'Handy vor die Scheibe, Kalibrieren drücken. Bei Dunkelheit: Bull und untere Doppelkante antippen.')
-      );
-      setTimeout(() => { if (host.isConnected) return; const t = document.querySelector('#profilanchor'); if (t) t.after(host); else view.prepend ? view.prepend(host) : view.append(host); }, 0);
-    })(),
-    el('a', { href: '#/camera', style: 'display:inline-block;margin:0 0 10px;font-size:13px' }, 'Kamera-Assistent'),
+  // ---------- SEKTION 1: PROFILE ----------
+  const nameInput = el('input', { class: 'input', type: 'text', placeholder: 'Name', maxlength: 24 });
+  card.append(
+    el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' Profile'),
+    desc(`${s.profiles.length} von ${MAX_PROFILES} Profilen — Statistiken je Spieler getrennt.`),
     el('div', { class: 'list' },
-      ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem' },
-        el('div', { class: 'grow' },
-          el('div', { class: 'title' }, p.name,
-            p.friendCode ? el('span', { class: 'mono', style: 'margin-left:8px' }, 'Code ' + p.friendCode) : ''),
-          el('div', { class: 'sub' }, p.accountId ? 'Konto: ' + p.accountName : 'lokal')
+      ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#e2b13c !important' : '') },
+        el('div', { class: 'row' },
+          el('div', { class: 'title grow', style: 'font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, p.name),
+          s.activeProfile === p.name ? el('span', { class: 'chip on small' }, 'aktiv') : ''
         ),
-        s.activeProfile === p.name ? el('span', { class: 'chip on small' }, 'aktiv') :
-          el('button', {
-            class: 'btn small', onclick: () => { setActiveProfile(s, p.name); store.save(); rerender(); }
-          }, 'aktiv setzen'),
-        s.activeProfile !== p.name ? el('button', {
-          class: 'btn small danger', onclick: () => {
-            if (confirm(`Profil "${p.name}" inkl. Spiele löschen?`)) {
+        el('div', { class: 'sub' }, p.accountId ? 'Konto: ' + p.accountName : 'lokal',
+          p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#e2b13c;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
+        s.activeProfile === p.name ? el('div', { style: 'font-size:12.5px;color:#b0b7c2;line-height:1.45' }, 'Aktives Profil — zum Löschen erst ein anderes Profil aktiv setzen.') : '',
+        s.activeProfile !== p.name ? el('div', { class: 'row' },
+          el('button', { class: 'btn small', onclick: () => { setActiveProfile(s, p.name); store.save(); rerender(); } }, 'aktiv setzen'),
+          el('button', { class: 'btn small danger', style: 'border-color:#a33 !important;color:#e88 !important', onclick: () => {
+            if (confirm(`Profil „${p.name}“ inkl. Spiele löschen?`)) {
               s.profiles = s.profiles.filter(x => x.name !== p.name);
               s.games = s.games.filter(g => !(g.results || []).some(r => r.player === p.name));
               if (s.activeProfile === p.name) s.activeProfile = s.profiles[0]?.name || null;
               store.save(); rerender();
             }
-          }
-        }, 'Löschen') : ''
-      )) : [el('p', { class: 'muted' }, 'Noch kein Profil – leg eins an.')]),
-    )
-  );
-  const nameInput = el('input', { type: 'text', placeholder: 'Name', maxlength: 24, style: 'max-width:260px' });
-  profPanel.append(el('div', { class: 'row mt' },
-    nameInput,
-    el('button', {
-      class: 'btn', onclick: () => {
+          } }, 'Löschen')
+        ) : ''
+      )) : [el('div', { class: 'listitem' }, el('p', { class: 'muted small', style: 'margin:0' }, 'Noch kein Profil – leg eins an.'))])
+    ),
+    el('div', { class: 'row mt' },
+      el('div', { class: 'spinput', style: 'flex:1 1 130px;min-width:0;--pc:transparent;padding-left:12px' }, nameInput),
+      el('button', { class: 'btn', onclick: () => {
         const res = addProfile(s, nameInput.value);
         if (!res.ok) return toast(res.error);
         nameInput.value = '';
         store.save(); rerender();
-      }
-    }, icon('i-plus'), 'Profil anlegen')
-  ));
+      } }, icon('i-plus'), 'Profil anlegen')
+    )
+  );
 
-  // ----- Caller -----
+  // ---------- SEKTION 2: KAMERA-KALIBRIERUNG ----------
+  function kameraSektion() {
+    const host = el('div', { id: 'profilkamera' });
+    const status = el('div', { class: 'small', id: 'kamerastatus', style: 'font-weight:700;color:' + (store.state.settings.cameraCal ? '#eceef2' : '#e2b13c') }, store.state.settings.cameraCal ? '✓ kalibriert' : 'noch nicht kalibriert');
+    const videoHost = el('div', { style: 'display:none;margin-top:8px;position:relative' });
+    let phase = 'idle';
+    const kalibBtn = el('button', { class: 'btn primary wide mt' }, '① Kalibrieren');
+    const startBtn = el('button', { class: 'btn wide mt' }, 'Kamera anzeigen');
+    startBtn.onclick = async () => {
+      const v = el('video', { autoplay: '', playsinline: '', muted: '', style: 'width:100%;max-height:40vh;object-fit:contain;background:#000;border-radius:12px;display:block' });
+      videoHost.innerHTML = '';
+      videoHost.append(v);
+      videoHost.style.display = '';
+      kalibBtn.style.display = '';
+      status.textContent = 'starte Kamera…';
+      window.__profilStream = null;
+      try {
+        window.__profilStream = await Promise.race([
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('zu lange')), 7000))
+        ]);
+        v.srcObject = window.__profilStream;
+        await v.play().catch(() => {});
+        status.textContent = v.videoWidth ? 'Kamera läuft (' + v.videoWidth + 'px)' : 'warte auf Bild…';
+        // Danach automatisch auf die gespeicherte WEITWINKEL-Linse wechseln
+        try {
+          const gespeichert = localStorage.getItem('dartpro.camera.lenslabel');
+          if (gespeichert) {
+            const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+            const treffer = devs.find(d => d.label === gespeichert);
+            if (treffer) {
+              const ws2 = await Promise.race([
+                navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: treffer.deviceId } }, audio: false }),
+                new Promise((_, rej) => setTimeout(() => rej(new Error('lins-timeout')), 5000))
+              ]);
+              window.__profilStream.getTracks().forEach(t => t.stop());
+              window.__profilStream = ws2;
+              v.srcObject = ws2;
+              await v.play().catch(() => {});
+              status.textContent = 'Weitwinkel aktiv (' + v.videoWidth + 'px)';
+            }
+          }
+        } catch (e) { /* Weitwinkel fehlgeschlagen: Standard bleibt */ }
+      } catch (e) {
+        status.textContent = 'FEHLER: ' + e.message;
+      }
+      // Zoom-Regler (rein/raus) unter dem Kamerabild
+      const zoomLabel = el('span', { class: 'small muted', style: 'float:right' }, '1,0x');
+      const zoom = el('input', { type: 'range', min: 30, max: 500, value: 100, step: 5, style: 'width:100%;margin:8px 0 0' });
+      zoom.oninput = () => { setzeAnsichtsZoom(v, zoom.value / 100); zoomLabel.textContent = (zoom.value / 100).toFixed(1).replace('.', ',') + 'x'; };
+      videoHost.append(el('div', {}, zoomLabel), zoom);
+      // Manuelle Kalibrier-Taps (falls Auto versagt): Bull, dann untere Doppelkante
+      v.onclick = async (ev) => {
+        if (phase !== 'kalib-bull' && phase !== 'kalib-rand') return;
+        const rect = v.getBoundingClientRect();
+        const zoom = leseAnsichtsZoom(v);
+        const lx = (ev.clientX - rect.left) / zoom, ly = (ev.clientY - rect.top) / zoom;
+        const sc = Math.min(v.offsetWidth / (v.videoWidth || v.offsetWidth), v.offsetHeight / (v.videoHeight || v.offsetHeight));
+        const px = (lx - (v.offsetWidth - (v.videoWidth || v.offsetWidth) * sc) / 2) / sc;
+        const py = (ly - (v.offsetHeight - (v.videoHeight || v.offsetHeight) * sc) / 2) / sc;
+        const c = camCalRef() || { cx: 0, cy: 0, r: 100 };
+        if (phase === 'kalib-bull') { c.cx = px; c.cy = py; c.r = c.r || 100; setCal(c); phase = 'kalib-rand'; status.textContent = 'Jetzt UNTERE äußere Doppelkante antippen'; }
+        else { c.r = Math.abs(py - c.cy); setCal(c); saveCal(); phase = 'idle'; status.textContent = '✓ Manuell kalibriert (R=' + Math.round(c.r) + 'px)'; kalibBtn.textContent = 'Neu kalibrieren'; }
+      };
+    };
+    kalibBtn.style.display = 'none';
+    // KAY: TORCH - Handy-LED als Scheibenbeleuchtung (Dunkelheits-Killer)
+    let torchAn = false;
+    const torchBtn = el('button', { class: 'btn wide mt', style: 'display:none' }, icon('i-bolt'), ' Blitz an (Scheibe beleuchten)');
+    torchBtn.style.display = '';
+    torchBtn.onclick = async () => {
+      const t = window.__profilStream?.getVideoTracks?.()[0];
+      if (!t) return;
+      torchAn = !torchAn;
+      const ok = await setzeTorch(t, torchAn);
+      torchBtn.innerHTML = ok ? `<svg class="ic"><use href="#i-bolt"></use></svg> ${torchAn ? 'Blitz aus' : 'Blitz an'}` : 'Blitz nicht verfügbar';
+      if (!ok) torchAn = false;
+    };
+    kalibBtn.onclick = async () => {
+      const v = videoHost.querySelector('video');
+      if (!v) { status.textContent = 'Erst Kamera anzeigen'; return; }
+      const v2 = videoHost.querySelector('video');
+      if (!v2 || !v2.videoWidth) { kalibBtn.textContent = 'Erst Kamera anzeigen!'; return; }
+      kalibBtn.disabled = true;
+      const erg = await autoKalibriere(v2, (p, gute) => {
+        kalibBtn.textContent = 'Kalibriere… ' + p + ' %';
+        status.textContent = 'Kalibriere… ' + p + ' % (' + gute + '/5 Frames erkannt)';
+      });
+      kalibBtn.disabled = false;
+      if (erg) {
+        setCal(erg); saveCal();
+        kalibBtn.textContent = 'Neu kalibrieren';
+        status.textContent = '✓ Automatisch kalibriert (' + Math.round(erg.r) + 'px Radius): Mitte ' + Math.round(erg.cx) + '/' + Math.round(erg.cy);
+      } else {
+        phase = 'kalib-bull';
+        kalibBtn.textContent = 'Auto fehlgeschlagen - tippe aufs BULL';
+        status.textContent = 'Automatik fand nichts (zu dunkel). TIPPE: 1. Bull-Mitte  2. untere Doppelkante';
+      }
+    };
+    host.append(status, startBtn, videoHost, torchBtn, kalibBtn,
+      el('p', { class: 'small muted', style: 'margin:10px 0 0' }, 'Handy vor die Scheibe, Kalibrieren drücken. Bei Dunkelheit: Bull und untere Doppelkante antippen.'));
+    return host;
+  }
+  card.append(
+    el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '2'), ' Kamera-Kalibrierung'),
+    kameraSektion(),
+    el('a', { href: '#/camera', style: 'display:inline-block;margin-top:10px;font-size:13px' }, 'Kamera-Assistent')
+  );
+
+  // ---------- SEKTION 3: CALLER ----------
   const cs = callerSettings();
   const caller = s.settings.caller || (s.settings.caller = { ...cs });
   const tgl = (key, label, hint) => {
+    const an = !!caller[key];
     const b = el('button', {
-      class: 'chip' + (caller[key] ? ' on' : ''), onclick: () => {
-        caller[key] = !caller[key];
-        if (key === 'enabled' && caller.enabled) unlockAudio();
-        configureCaller(caller);
-        store.save(); rerender();
-      }
-    }, label);
-    return el('div', { class: 'row', style: 'justify-content:space-between;margin:8px 0' }, el('div', {},
-      el('div', { style: 'font-weight:700' }, label), el('div', { class: 'small muted' }, hint)), b);
+      role: 'switch', 'aria-checked': an ? 'true' : 'false', 'aria-label': label,
+      style: 'position:relative;flex:none;width:56px;height:44px;background:none;border:none;padding:0',
+      onclick: () => { caller[key] = !caller[key]; if (key === 'enabled' && caller.enabled) unlockAudio(); configureCaller(caller); store.save(); rerender(); }
+    },
+      el('span', { style: 'position:absolute;left:0;top:7px;width:56px;height:30px;border-radius:999px;background:' + (an ? '#e2b13c' : '#2f333d') + ';border:1.5px solid ' + (an ? '#e2b13c' : '#4a4f5a') }),
+      el('span', { style: 'position:absolute;top:12px;left:' + (an ? '31px' : '5px') + ';width:20px;height:20px;border-radius:50%;background:' + (an ? '#231a05' : '#c5cad3') })
+    );
+    return el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' },
+      el('div', { class: 'row' }, el('div', { class: 'grow', style: 'font-weight:800;font-size:15px' }, label), b),
+      el('div', { style: 'font-size:13.5px;color:#d5dae1;line-height:1.45' }, hint));
   };
-  const voiceSelect = el('select', { onchange: (e) => { caller.voiceURI = e.target.value || null; configureCaller(caller); store.save(); } });
+  const voiceSelect = el('select', {
+    style: 'min-height:46px;padding:0 12px;border-radius:12px;background:#22262f;color:#eceef2;border:1.5px solid #4a4f5a;font-weight:700',
+    onchange: (e) => { caller.voiceURI = e.target.value || null; configureCaller(caller); store.save(); }
+  });
   function fillVoices() {
     if (!('speechSynthesis' in window)) return;
     const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(caller.lang === 'de' ? 'de' : 'en'));
@@ -184,90 +194,99 @@ export function renderProfile(view) {
   fillVoices();
   if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = fillVoices;
 
-  const callerPanel = el('div', { class: 'panel' },
-    el('h2', {}, 'Caller', el('span', { class: 'sub' }, 'echte Clips vom Server — fehlt ein Clip: Stille, kein Stimm-Mix')),
-    tgl('enabled', 'Caller aktiv', 'Restscore nach jedem Wurfsatz (Kays Kernanforderung)'),
-    tgl('checkout', 'Checkout-Ansage', '„Double twenty for the match" / Route ab Rest 170'),
-    tgl('dartCalls', 'Wurfpunkte je Dart', '„Treble twenty", 180 mit Schmackes'),
-    tgl('applause', 'Applaus bei Game Shot', 'Publikums-Beifall wie im TV (Mixkit CC0)'),
-    el('div', { id: 'voicesets' }, el('p', { class: 'muted small' }, 'Stimm-Sets werden geladen…')),
-    el('div', { class: 'row', style: 'margin:10px 0' },
+  const voicesets = el('div', { id: 'voicesets' }, el('p', { class: 'muted small', style: 'margin:8px 0' }, 'Stimm-Sets werden geladen…'));
+  const tempoLabel = el('span', {}, `Tempo: ${(caller.rate ?? 1).toFixed(2).replace('.', ',')}×`);
+  card.append(
+    el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Caller'),
+    desc('Echte Stimm-Clips vom Server — fehlt ein Clip, bleibt es still.'),
+    el('div', { class: 'list' },
+      tgl('enabled', 'Caller aktiv', 'Restscore nach jedem Wurfsatz (Kays Kernanforderung)'),
+      tgl('checkout', 'Checkout-Ansage', '„Double twenty for the match“ / Route ab Rest 170'),
+      tgl('dartCalls', 'Wurfpunkte je Dart', '„Treble twenty“, 180 mit Schmackes'),
+      tgl('applause', 'Applaus bei Game Shot', 'Publikums-Beifall wie im TV (Mixkit CC0)')
+    ),
+    voicesets,
+    el('div', { class: 'row mt' },
       [['en', 'Englisch'], ['de', 'Deutsch']].map(([v, l]) => el('button', {
-        class: 'chip' + (caller.lang === v ? ' on' : ''), onclick: (e) => {
+        class: 'chip long' + (caller.lang === v ? ' on' : ''), style: 'flex:1 1 calc(50% - 8px) !important', onclick: (e) => {
           caller.lang = v; configureCaller(caller); store.save();
           [...e.currentTarget.parentNode.children].forEach(c => c.classList.remove('on'));
           e.currentTarget.classList.add('on'); fillVoices();
         }
       }, l))),
-    el('label', { class: 'field' }, el('span', {}, 'Gerätstimme (nur bei Set „Gerätstimme")'), voiceSelect),
-    el('label', { class: 'field' }, el('span', {}, `Tempo: ${caller.rate ?? 1}`),
+    el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:4px;margin-top:12px' }, el('span', {}, 'Gerätstimme (nur bei Set „Gerätstimme“)'), voiceSelect),
+    el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:6px;margin-top:12px' }, tempoLabel,
       el('input', {
-        type: 'number', step: '0.05', min: '0.8', max: '1.4', value: caller.rate ?? 1,
+        type: 'range', min: '0.8', max: '1.4', step: '0.05', value: caller.rate ?? 1, style: 'width:100%;accent-color:#e2b13c',
+        oninput: (e) => { tempoLabel.textContent = 'Tempo: ' + (parseFloat(e.target.value) || 1).toFixed(2).replace('.', ',') + '×'; },
         onchange: (e) => { caller.rate = Math.min(1.4, Math.max(.8, parseFloat(e.target.value) || 1)); configureCaller(caller); store.save(); }
       })),
-    el('div', { class: 'row' },
-      el('button', {
-        class: 'btn small', onclick: () => {
-          unlockAudio();
-          import('/js/caller-voice.js').then(m => { m.clearQueue(); m.callVisitEnd(170, { forMatch: true }); });
-        }
-      }, icon('i-mic'), 'Caller testen (Rest 170)'))
+    el('div', { class: 'row mt' },
+      el('button', { class: 'btn wide', style: 'border-color:#e2b13c !important', onclick: () => {
+        unlockAudio();
+        import('/js/caller-voice.js').then(m => { m.clearQueue(); m.callVisitEnd(170, { forMatch: true }); });
+      } }, icon('i-mic'), 'Caller testen (Rest 170)'))
   );
 
   // Stimm-Sets dynamisch aus Manifest
   import('/js/caller-voice.js').then(async m => {
     const mf = await m.loadCallerManifest();
-    const box = callerPanel.querySelector('#voicesets');
-    box.innerHTML = '';
-    box.append(el('div', { class: 'small', style: 'font-weight:800;color:#e8dfc8;margin:8px 0 6px' }, 'Stimme'));
+    voicesets.innerHTML = '';
     const full = (mf.sets || []).filter(s => s.full !== false);
     const previews = (mf.sets || []).filter(s => s.full === false);
+    const voll = el('div', { class: 'list' });
+    voicesets.append(blockTitel('Stimme'), voll);
     for (const s of full) {
-      box.append(el('div', { class: 'row', style: 'justify-content:space-between;margin:4px 0' },
+      const tags = [s.complete === false ? 'läuft noch ein' : '', s.provider === 'elevenlabs' ? 'Premium' : ''].filter(Boolean).join(' · ');
+      voll.append(el('div', { class: 'listitem' },
         el('button', {
-          class: 'chip' + ((caller.voiceSet || 'elevenlabs-brian') === s.id ? ' on' : ''),
-          onclick: (e) => {
-            caller.voiceSet = s.id; configureCaller(caller); store.save();
-            box.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
-            e.currentTarget.classList.add('on');
-          }
-        }, s.label + (s.complete === false ? '  · läuft noch ein' : '') + (s.provider === 'elevenlabs' ? '  · Premium' : '')),
-        el('button', { class: 'btn small ghost', onclick: () => m.previewSet(s.id) }, 'Anhören')
+          class: 'chip opt' + ((caller.voiceSet || 'elevenlabs-brian') === s.id ? ' on' : ''),
+          style: 'flex:1 1 auto;justify-content:flex-start;padding:6px 12px',
+          onclick: (e) => { caller.voiceSet = s.id; configureCaller(caller); store.save(); voicesets.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); e.currentTarget.classList.add('on'); }
+        },
+          el('span', {},
+            el('span', { style: 'display:block' }, s.label),
+            tags ? el('span', { style: 'display:block;font-size:12px;font-weight:700;opacity:.75' }, tags) : ''
+          )
+        ),
+        el('button', { class: 'chip', style: 'align-self:stretch', onclick: () => m.previewSet(s.id) }, 'Anhören')
       ));
     }
     if (previews.length) {
-      box.append(el('div', { class: 'small muted', style: 'margin:10px 0 4px' }, 'Weitere Stimmen (Vorschau) — wenn eine gefällt: gen-caller.sh --voice-id'));
+      voicesets.append(blockTitel('Weitere Stimmen (Vorschau)'));
+      voicesets.append(el('p', { class: 'small muted', style: 'margin:0 0 8px' }, 'Antippen zum Anhören.'));
+      const grid = el('div', { style: 'display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:8px' });
       for (const s of previews) {
-        box.append(el('div', { class: 'row', style: 'justify-content:space-between;margin:2px 0' },
-          el('span', { class: 'chip small' }, s.label),
-          el('button', { class: 'btn small ghost', onclick: () => m.previewSet(s.id) }, 'Anhören')
+        const txt = String(s.label || '').replace(/^Vorschau:\s*/, '');
+        const sp = txt.search(/ - |\s\(/);                       // erst ' - ' oder ' ('
+        const nm = sp > 0 ? txt.slice(0, sp).trim() : txt, bz = sp > 0 ? txt.slice(sp).replace(/^ - |\s\(/, '').replace(/\)$/, '').trim() : '';
+        const mic = icon('i-mic');
+        mic.style.color = '#e2b13c';
+        grid.append(el('button', { class: 'chip opt', style: 'align-items:flex-start;justify-content:flex-start;min-height:62px;padding:8px 12px', onclick: () => m.previewSet(s.id) },
+          mic,
+          el('span', { style: 'min-width:0;flex:1' },
+            el('span', { style: 'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, nm),
+            bz ? el('span', { class: 'small muted', style: 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden' }, bz) : '')
         ));
       }
+      voicesets.append(grid);
     }
   }).catch(() => {});
 
-  // ----- Als App installieren (Fullscreen ohne Browserchrom) -----
-  const installRow = (() => {
-    const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
-    if (standalone || store.state.settings.installed) return '';
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const btn = el('button', {
-      class: 'btn primary wide mt',
-      onclick: async () => {
-        const evt = window.__installEvt;
-        if (evt) { evt.prompt(); const r = await evt.userChoice; if (r && r.outcome === 'accepted') { store.state.settings.installed = true; store.save(); rerender(); } }
-        else toast(isIOS ? 'iPhone: In Safari → Teilen → „Zum Home-Bildschirm"' : 'Menü → „Zum Startbildschirm hinzufügen"');
-      }
-    }, icon('i-download'), window.__installEvt ? 'Als App installieren' : isIOS ? 'Zum Home-Bildschirm hinzufügen' : 'Als App installieren');
-    return el('div', { class: 'panel' },
-      el('h2', {}, 'Vollbild', el('span', { class: 'sub' }, 'ohne Browserleiste — wie eine echte App')),
-      el('p', { class: 'muted small', style: 'margin:0 0 4px' }, isIOS ? 'iPhone: Safari → Teilen → Zum Home-Bildschirm' : 'Installiert DartPro als App (Android/Chrome).'),
-      btn);
-  })();
-  view.append(installRow);
-  view.append(el('p', { class: 'footline' }, el('a', { href: '#/legal' }, 'Impressum & Datenschutz')));
+  // ---------- SEKTION 4: EINSTELLUNGEN ----------
 
-  // ----- Daten -----
+  // Vollbild / Install
+  const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installBtn = el('button', {
+    class: 'btn primary', onclick: async () => {
+      const evt = window.__installEvt;
+      if (evt) { evt.prompt(); const r = await evt.userChoice; if (r && r.outcome === 'accepted') { store.state.settings.installed = true; store.save(); rerender(); } }
+      else toast(isIOS ? 'iPhone: In Safari → Teilen → „Zum Home-Bildschirm“' : 'Menü → „Zum Startbildschirm hinzufügen“');
+    }
+  }, icon('i-download'), window.__installEvt ? 'Als App installieren' : isIOS ? 'Zum Home-Bildschirm hinzufügen' : 'Als App installieren');
+
+  // Daten / Import
   const fileInput = el('input', { type: 'file', accept: 'application/json', style: 'display:none' });
   fileInput.addEventListener('change', async (e) => {
     const f = e.target.files[0];
@@ -279,47 +298,55 @@ export function renderProfile(view) {
     toast(`Import: ${res.added} Spiele übernommen`);
     rerender();
   });
-  const dataPanel = el('div', { class: 'panel' },
-    el('h2', {}, 'Daten', el('span', { class: 'sub' }, `${s.games.length} Spiele lokal (localStorage)`)),
-    el('div', { class: 'row' },
-      el('button', {
-        class: 'btn', onclick: () => {
-          download(`dartpro-export-${new Date().toISOString().slice(0, 10)}.json`, exportJSON(s));
-        }
-      }, icon('i-download'), 'Export (JSON)'),
+
+  // APK als ruhestiger Link (Sekundär zum Install-Button)
+  const apkLink = el('a', { href: '/download/dart-app.apk', style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#e2b13c;font-weight:800;font-size:14px' }, icon('i-download'), 'Android-App laden (APK)');
+
+  const installiert = standalone || store.state.settings.installed;
+  card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' Einstellungen'));
+  // App installieren: PWA (Primär) + APK (Sekundär) in einem Block
+  card.append(
+    blockTitel(installiert ? 'App' : 'Als App installieren'),
+    ...(installiert ? [apkLink] : [
+      desc('Ohne Browserleiste — wie eine echte App. ' + (isIOS ? 'iPhone: Safari → Teilen → Zum Home-Bildschirm' : 'Installiert DartPro als App (Android/Chrome).')),
+      el('div', { class: 'row' }, installBtn),
+      el('div', { class: 'small muted', style: 'margin:8px 0 0' }, 'Alternativ:'),
+      apkLink
+    ])
+  );
+  // Daten
+  card.append(
+    blockTitel('Daten'),
+    desc(`${s.games.length} Spiele lokal (localStorage)`),
+    el('div', { style: 'display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:8px' },
+      el('button', { class: 'btn', onclick: () => { download(`dartpro-export-${new Date().toISOString().slice(0, 10)}.json`, exportJSON(s)); } }, icon('i-download'), 'Export (JSON)'),
       el('button', { class: 'btn', onclick: () => fileInput.click() }, icon('i-upload'), 'Import'),
       fileInput,
-      el('button', {
-        class: 'btn danger', onclick: () => {
-          if (confirm('Wirklich ALLE lokalen Daten löschen?')) {
-            localStorage.removeItem('dartpro.v1');
-            location.reload();
-          }
+      el('button', { class: 'btn danger', style: 'grid-column:1/-1;background:rgba(200,16,46,.14) !important;border-color:#c8102e !important;color:#f4b4b4 !important', onclick: () => {
+        if (confirm('Wirklich ALLE lokalen Daten löschen?')) {
+          localStorage.removeItem('dartpro.v1');
+          location.reload();
         }
-      }, 'Alles löschen')
+      } }, 'Alles löschen')
     )
   );
-
-  // ----- App / Update -----
-  // Download-Link 1:1 wie Tennis-App: plain <a href>, keine Extras (Kays Vorgabe 22.10.)
-  const apkLink = el('a', { class: 'btn', href: '/download/dart-app.apk' }, icon('i-download'), 'Android-App laden (APK)');
-  const appPanel = el('div', { class: 'panel' },
-    el('h2', {}, 'App'),
-    el('div', { class: 'row' },
-      apkLink,
-      el('button', { class: 'btn ghost', onclick: startManualUpdateCheck }, 'Nach Update suchen'),
-      el('span', { class: 'mono', id: 'appversion' }, '')
-    ),
-    el('p', { class: 'small muted' }, 'PWA: installierbar über „Zum Home-Bildschirm". Updates kommen automatisch beim Öffnen.')
+  // Updates
+  card.append(
+    blockTitel('Updates'),
+    el('div', { class: 'row' }, el('button', { class: 'btn ghost', onclick: startManualUpdateCheck }, 'Nach Update suchen'), el('span', { class: 'small', id: 'appversion' }, '')),
+    desc('Updates kommen automatisch beim Öffnen.', '8px 0 0')
   );
+
   fetch('/VERSION', { cache: 'no-store' }).then(r => r.text()).then(v => {
     const n = view.querySelector('#appversion');
-    if (n) n.textContent = 'Version ' + v.trim();
+    const teile = v.trim().split('.');
+    n.textContent = teile.length >= 3 ? `Version ${teile[0]}.${teile[1]} · Build ${teile.slice(2).join('.')}` : 'Version ' + v.trim();
   }).catch(() => {});
 
   view.append(
-    el('p', { class: 'kicker' }, 'Profil & Einstellungen'),
-    el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px' }, 'Einstellungen'),
-    profPanel, callerPanel, dataPanel, appPanel
+    el('p', { class: 'kicker', style: 'padding-top:10px' }, 'Profil & Einstellungen'),
+    el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px;color:#eceef2' }, 'Einstellungen'),
+    card,
+    el('p', { class: 'footline', style: 'margin-top:24px' }, el('a', { href: '#/legal' }, 'Impressum & Datenschutz'))
   );
 }

@@ -146,3 +146,8 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Ursache: python-Klammer-Tiefen-Schnitt beim gtop-Tausch hinterliess UR-Beenden-Button + UR-Close als Muell: Browser SyntaxError unexpected token else/klammer, App tot
 - Fix: Beenden als X-Icon-Argument integriert, Muellzeilen entfernt
 - BEWEIS-OUTPUTS woertlich: node --check public/js/views/play.js = EXIT 0 ohne Meldung; scripts/vischeck.mjs: inp true rect x57 y878 w179 h27, ERRS keine; scripts/vpcheck.mjs: 1280x800 ERRS keine INP 4 + 390x844 ERRS keine INP 4
+
+## CSS-Token-Fix: Markdown-Fence am Dateianfang entfernt (05.12. 00:22, Live 1.0.1796430152)
+- Ursache: Commit 68cab18 hinterliess \x60\x60\x60css-Fence am app.css-Anfang: :root-Block tot, alle CSS-Variablen leer, Standard-Text schwarz auf dunkel — die Wurzel ALLER Kontrast-Runden
+- Fix: python3-Startswith-Remove + deploy
+- BEWEISE: computed styles: bg #14161a, accent #e2b13c, ink #eceef2; oppo-token-Screenshot: Farbwelt sichtbar + KPI-Badges lesbar (glm-sicht 7/10)
