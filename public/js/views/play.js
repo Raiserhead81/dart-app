@@ -508,22 +508,10 @@ function scorecircle(i, rest, scored, st, restTickMemo) {
   return wrap;
 }
 
-// KAY 05.12.: Trefferbild des Spielers, der dran ist: gespeicherte Spiele (wie Statistik)
-// + Wuerfe des laufenden Spiels, live. Historie je Name einmal pro Spiel zwischengespeichert.
+// KAY 05.12.: Trefferbild des Spielers, der dran ist, NUR aus dem laufenden Spiel (Kay-Wunsch)
 function heatCounts(session, i) {
-  const st = session.state;
-  const name = st.players[i].name;
-  session._heatHist = session._heatHist || {};
-  if (!session._heatHist[name]) {
-    const h = {};
-    // Platzhalter-Namen ("Spieler 2") sind wechselnde Personen: keine Historie mischen
-    if (!/^Spieler \d+$/.test(name)) {
-      for (const g of store.state.games || []) for (const t of g.boardThrows || []) if (t.p === name && t.c) h[t.c] = (h[t.c] || 0) + 1;
-    }
-    session._heatHist[name] = h;
-  }
-  const c = { ...session._heatHist[name] };
-  for (const t of st.throws[i] || []) if (t.c && t.k !== 'sum' && t.k !== 'miss') c[t.c] = (c[t.c] || 0) + 1;
+  const c = {};
+  for (const t of session.state.throws[i] || []) if (t.c && t.k !== 'sum' && t.k !== 'miss') c[t.c] = (c[t.c] || 0) + 1;
   return c;
 }
 
@@ -541,7 +529,7 @@ function paintMiniboard(view, session) {
     board,
     el('div', { class: 'mb-cap' },
       el('span', { class: 'mb-name' }, st.players[i].name),
-      el('span', { class: 'mb-sub num' }, total ? `Trefferbild · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Trefferbild entsteht beim Werfen'))
+      el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Trefferbild entsteht beim Werfen'))
   );
 }
 
@@ -557,7 +545,7 @@ function openHeatOverlay(session) {
   board.classList.add('ho-svg');
   const ov = el('div', { class: 'heatoverlay', id: 'heatoverlay', role: 'dialog', 'aria-label': 'Trefferbild', onclick: () => ov.remove() },
     el('div', { class: 'ho-card' },
-      el('div', { class: 'ho-head' }, el('span', { class: 'mb-name' }, st.players[i].name), el('span', { class: 'mb-sub num' }, total ? `Trefferbild · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Noch keine Treffer')),
+      el('div', { class: 'ho-head' }, el('span', { class: 'mb-name' }, st.players[i].name), el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Noch keine Treffer in diesem Spiel')),
       board,
       el('div', { class: 'ho-hint' }, 'Tippen zum Schließen')));
   document.body.append(ov);
