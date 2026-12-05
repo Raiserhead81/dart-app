@@ -553,3 +553,20 @@ ul li { color: #c5cad3; }
 .plancard .snr { position: absolute; top: 12px; right: 12px; margin-bottom: 0; }
 .plancard ul { margin: 4px 0 8px; padding-left: 16px; line-height: 1.8; color: #c5cad3; font-size: 13px; }
 .plancard ul li::marker { color: #e2b13c; }
+
+/* === Statistik-Neubau: VORSCHAU-Kennzeichnung lesbar (Pflicht-Info, kein Gefluester) === */
+.previewtile::after { font-size: 9.5px; color: #c5cad3; letter-spacing: .08em; font-weight: 800; }
+
+/* === Statistik-Politur: Restbefunde === */
+.previewtile::after { content: "VORSCHAU" !important; }
+.previewgrid { position: relative; }
+.previewgrid::before { content: none; }
+.previewtile .num { opacity: .6; }
+.previewtile .kicker { opacity: .7; }
+.weekbar .bar { min-height: 8px; border-radius: 4px; }
+.weekrow .badge { border-radius: 6px; font-size: 10px; padding: 2px 6px; font-weight: 800; }
+.weekrow .badge.neg { color: #e88a8a; border: 1px solid #4a2020; background: rgba(200,16,46,.08); }
+.weekrow .badge.pos { color: #5ec97e; border: 1px solid #2a5a38; background: rgba(46,161,79,.08); }
+.view h2 { font-size: 20px; margin: 12px 0 6px; }
+.snre { font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }

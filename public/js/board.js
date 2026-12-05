@@ -104,6 +104,15 @@ export function buildBoard({ onThrow, size = 420 } = {}) {
   return svg;
 }
 
+// Waerme-Farbe der Trefferbild-Skala fuer t = 0..1 ("selten" bis "oft"): dunkles Warmgrau -> Bronze -> Gold.
+// PDC-NIGHT-Palette der Statistik-Seite; Legende in views/stats.js nutzt dieselbe Funktion.
+export function heatRamp(t) {
+  // erst ab der Mitte geht die Flaeche in Bronze/Gold auf — "selten" bleibt dunkles Stahlgrau, "oft" leuchtet
+  const x = Math.pow(Math.min(1, Math.max(0, Number(t) || 0)), 1.6);
+  const r = Math.round(78 + x * 148), g = Math.round(80 + x * 97), b = Math.round(86 - x * 26);
+  return `rgba(${r},${g},${b},${0.8 + x * 0.2})`;
+}
+
 // Heatmap-Variante: counts = { 'T20': n, ... }
 export function buildHeatmap(counts = {}, { size = 340 } = {}) {
   let max = 1;
@@ -122,12 +131,9 @@ export function buildHeatmap(counts = {}, { size = 340 } = {}) {
   };
   mk('circle', { cx: C, cy: C, r: C, fill: '#0c0f0d' });
   const heatColor = (n) => {
-    if (!n) return 'rgba(60,72,64,.25)';
-    const t = Math.min(1, Math.pow(n / max, 0.6));
-    const r = Math.round(46 + t * 180);
-    const g = Math.round(120 + t * 60);
-    const b = Math.round(70 + t * 20);
-    return `rgba(${r},${g},${b},${0.35 + t * 0.65})`;
+    if (!n) return 'rgba(34,38,47,.5)';                   // nie getroffen: dunkles Anthrazit
+    // 5 klare Stufen (0 / ,25 / ,5 / ,75 / 1) — identisch mit der Legende in views/stats.js
+    return heatRamp(Math.ceil(Math.min(1, Math.pow(n / max, 0.45)) * 4) / 4);
   };
   SECTOR_ORDER.forEach((number, i) => {
     const a0 = sectorAngle(i) - Math.PI / 20 * 0.985;

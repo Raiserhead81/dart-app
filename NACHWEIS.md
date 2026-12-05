@@ -161,3 +161,9 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Training-Struktur-Fix: snr-Kacheln absolut, ul/li-Markers, Header-Abstaende
 - ENDSTAND WAECHTER: Game 7.8 (Bester!), Game-geworfen 6.8, Duell 6.4, Setup 6.4, Stats 6.2/6.9, Profil 6.8/7.4, Start 4.2 (widerspruechlich: vorher 7.4 — Streuung)
 - BEWEISE: e2e-sicht 7/7 + DUELL SHOT OK + Waecter-Scores in Progression
+
+## Statistik-Neubau + Politur (05.12. 02:10, Live 1.0.1796436631)
+- Subagent stark: stats.js komplett neu (Hero 3-Dart-OE 64px Gold, 7 nummerierte Sektionen, KPI-Grid 2x2, Wochen-Balken, H2H, Heatmap, Letzte Spiele), board.js Heatmap-Skala Anthrazit->Gold, 674px Overflow auf 390px behoben
+- Politur: Vorschau abgedimmt, Wochen-Positiv/Negativ gruen/rot, tabellen-nums, Badge-Style
+- BEWEISE: kpi 4 + stathero 1 + sectHeads 7 + scrollW 390 + ERRS keine (leer und mit Daten); vitest 206/206; vischeck 0 Errors
+>> Handy abgesteckt, Oppo-Screenshot nicht verfuegbar
