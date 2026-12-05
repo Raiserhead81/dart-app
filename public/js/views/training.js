@@ -8,6 +8,7 @@ import { buildBoard } from '/js/board.js';
 import { el, icon, uid } from '/js/util.js';
 import { clearQueue } from '/js/caller-voice.js';
 import { store, rerender, navigate } from '/js/app.js';
+import { autoSync } from '/js/sync.js';
 import { makeThrow } from '/js/core/segments.js';
 import { computePlayerStats } from '/js/core/stats.js';
 import { analysePlayer } from '/js/core/analysis.js';
@@ -273,6 +274,7 @@ function finishTraining(session) {
     boardThrows: s.throws.filter(t => t.k !== 'sum').map(t => ({ p: s.player, c: t.c, k: t.k, n: t.n, v: t.v }))
   };
   addGame(store.state, record);
+  autoSync('training');
   store.state.session = null;
   store.save();
   window.__DARTPRO_SESSION_ACTIVE = false;

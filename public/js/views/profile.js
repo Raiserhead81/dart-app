@@ -1,3 +1,11 @@
+function vorX(iso) {
+  if (!iso) return 'noch nie';
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (min < 1) return 'gerade eben';
+  if (min < 60) return 'vor ' + min + ' Min';
+  if (min < 1440) return min < 120 ? 'vor 1 Std' : 'vor ' + Math.round(min / 60) + ' Std';
+  return 'vor ' + Math.round(min / 1440) + ' Tagen';
+}
 // Profil & Einstellungen: Profile, Export/Import, Caller-Einstellungen, App-Info.
 
 import { getTheme, setTheme } from '/js/theme.js';
@@ -314,6 +322,10 @@ export function renderProfile(view) {
         onclick: () => { if (getTheme() === t) return; setTheme(t); themeSeg.querySelectorAll('.theme-opt').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); },
         'data-t': t }, icon(ic), label)));
   card.append(blockTitel('Darstellung'), themeSeg);
+  card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '5'), ' App'));
+  card.append(el('button', { class: 'btn wide mt', type: 'button',
+    onclick: () => { localStorage.removeItem('dartpro-onboarded'); location.hash = '#/home'; } }, 'Einfuehrung nochmal zeigen'));
+  card.append(el('div', { class: 'small muted', style: 'margin:6px 0 0' }, 'Zuletzt gesichert: ' + vorX(store.state.lastAutoSyncOk || store.state.lastSyncAt)));
   // App installieren: PWA (Primär) + APK (Sekundär) in einem Block
   card.append(
     ...(inApp ? [] : [blockTitel(installiert ? 'App' : 'Als App installieren')]),

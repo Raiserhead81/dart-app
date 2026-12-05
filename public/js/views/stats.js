@@ -421,6 +421,44 @@ export function renderStats(view, arg) {
     card.append(el('p', { style: ZWEIT }, 'Noch keine Spiele für dieses Profil.'));
   }
 
+  // A4: SEKTION 8 Formkurve
+  const formSpiele = games.filter(g => g.kind === 'x01' && (g.results || []).some(r => r.player === current)).slice(-20);
+  card.append(sect('Formkurve', 8));
+  if (formSpiele.length) {
+    card.append(el('div', { style: 'margin-top:8px' },
+      lineChart([{ values: formSpiele.map(g => {
+        const r = (g.results || []).find(x => x.player === current);
+        return r && r.darts > 0 ? Math.round(r.points / r.darts * 300) / 100 : null;
+      }) }], { height: 160 })),
+      el('span', { style: ZWEIT }, '3-Dart-Ø je Spiel, die letzten 20 (ältere links, neueste rechts)'));
+  } else {
+    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, 'Noch keine Spiele'));
+  }
+
+  // A4: SEKTION 9 Doppel je Feld
+  const doppel = {};
+  for (const g of games) {
+    if (g.kind !== 'x01') continue;
+    for (const t of g.boardThrows || []) {
+      if (t.p !== current || t.k !== 'double') continue;
+      doppel[t.n] = (doppel[t.n] || 0) + 1;
+    }
+  }
+  const eintraege = Object.entries(doppel).sort((a, b) => b[1] - a[1]);
+  card.append(sect('Doppel je Feld', 9));
+  if (!eintraege.length) {
+    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, 'Noch keine Doppel-Darts aufgezeichnet'));
+  } else {
+    const maxHits = eintraege[0][1];
+    for (const [n, hits] of eintraege.slice(0, 8)) {
+      const pctW = Math.round(hits / maxHits * 100);
+      card.append(el('div', { class: 'row', style: 'align-items:center;gap:8px;margin:4px 0' },
+        el('span', { style: 'font-weight:900;min-width:30px' }, 'D' + n),
+        el('div', { style: 'height:8px;border-radius:4px;background:linear-gradient(90deg,#e2c78f,#c9ab72);width:' + pctW + '%;flex:1;min-width:2px' }),
+        el('span', { style: 'font-variant-numeric:tabular-nums;' + ZWEIT }, String(hits))));
+    }
+  }
+
   view.append(kicker, h1, card);
   animateStatsFx(view);
 }

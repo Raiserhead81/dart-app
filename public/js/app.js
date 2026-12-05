@@ -4,6 +4,8 @@ import { applyTheme, getTheme } from '/js/theme.js';
 import { load, persist } from '/js/core/storage.js';
 import { configureCaller } from '/js/caller-voice.js';
 import { startUpdateWatcher } from '/js/update.js';
+import { getAuth } from '/js/api.js';
+import { autoSync } from '/js/sync.js';
 import { renderHome } from '/js/views/home.js';
 import { renderPlay } from '/js/views/play.js';
 import { renderOnlineMatch } from '/js/views/onlinematch.js';
@@ -208,4 +210,5 @@ document.addEventListener('pointerdown', function fsOnce() {
   }
 }, { once: true, capture: true });
 startUpdateWatcher(60000);
+if (getAuth() && getAuth().token) autoSync('start');
 rerender();

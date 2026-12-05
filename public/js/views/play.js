@@ -16,6 +16,7 @@ import { newRecordsBroken } from '/js/core/records.js';
 import { turnHoldMs } from '/js/core/turnhold.js';
 import { padThrow, padSpecial, pushSnapshot, popSnapshot, checkoutLine, HAPTIC } from '/js/core/pad.js';
 import { activePlayer, store, rerender, fitGameScreen } from '/js/app.js';
+import { autoSync } from '/js/sync.js';
 import { cricketMarksTable } from '/js/views/cricket-ui.js';
 import { mountCam, unmountCam, toggleAufnahme, tapEingabeAnbinden, autoKalibriere, leseAnsichtsZoom, starteKorrekturTap, segVonPixel } from '/js/views/camera.js';
 import { saveCal, setCal, camCalRef, gitterTest } from '/js/views/camera.js';
@@ -936,6 +937,7 @@ export function finishSession(session, aborted, ev = null) {
     record = buildX01GameRecord(st, { id: st.id || uid(), date });
     record.durationSec = Math.round((Date.now() - new Date(date).getTime()) / 1000);
     addGame(store.state, record);
+    autoSync('game');
   } else {
     record = {
       id: uid(), kind: session.type === 'cricket' ? 'cricket' : 'cutthroat', mode: st.mode,
@@ -948,6 +950,7 @@ export function finishSession(session, aborted, ev = null) {
       aborted
     };
     addGame(store.state, record);
+    autoSync('game');
   }
   store.state.session = null;
   store.save();

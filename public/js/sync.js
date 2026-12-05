@@ -2,6 +2,7 @@
 
 import { api, getAuth } from '/js/api.js';
 import { store } from '/js/app.js';
+import { toast } from '/js/util.js';
 
 export async function syncNow() {
   const auth = getAuth();
@@ -23,4 +24,18 @@ export async function syncNow() {
   } catch (e) {
     return { ok: false, error: e.message };
   }
+}
+
+export async function autoSync(reason) {
+  const auth = getAuth();
+  if (!auth || !auth.token) return; // nicht eingeloggt: still
+  try {
+    const erg = await syncNow();
+    if (erg && erg.ok) {
+      store.state.lastAutoSyncOk = new Date().toISOString();
+      store.save();
+    } else if (erg && erg.error) {
+      toast('Sicherung fehlgeschlagen: ' + erg.error);
+    }
+  } catch (e) { /* nie blockierend */ }
 }

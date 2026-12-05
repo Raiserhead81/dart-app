@@ -943,3 +943,40 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 /* v4: Home runde 3 */
 .tile-grid { grid-auto-rows: minmax(108px, 1fr); align-content: stretch; }
 .tile.big { align-items: center; }
+
+/* v4: Home dartboard + Layout-Fix */
+.dartb { position: relative; width: 84px; height: 84px; border-radius: 50%; border: 3px solid #33503d; box-sizing: border-box; background: repeating-conic-gradient(rgba(226,199,143,.24) 0 18deg, #12211a 18deg 36deg); }
+.dartb::after { content: ''; position: absolute; inset: 9%; border-radius: 50%; border: 2px solid rgba(201,171,114,.55); }
+.dartb-tri { position: absolute; inset: 26%; border-radius: 50%; border: 2px solid #c9ab72; }
+.dartb-bull { position: absolute; inset: 38%; border-radius: 50%; background: #0c1712; border: 2px solid #c9ab72; display: flex; align-items: center; justify-content: center; }
+.dartb-bullin { width: 12px; height: 12px; border-radius: 50%; background: #c9ab72; }
+.tile.big .dartb { width: 88px; height: 88px; flex: 0 0 auto; }
+/* Layout-Fix: Screen fuellen bis Rail */
+.view-home { min-height: 100dvh; box-sizing: border-box; }
+.tile-grid { grid-auto-rows: minmax(108px, 1fr); }
+
+/* v4: echtes Dartboard */
+.dartb { position: relative; width: 88px; height: 88px; flex: 0 0 auto; background: none; border: none; }
+.dartb::after { display: none; }
+.dartb svg { width: 100%; height: 100%; display: block; }
+.tile.big .dartb { width: 96px; height: 96px; }
+
+/* v4: Onboarding */
+#onboarding { position: fixed; inset: 0; z-index: 60; background: rgba(12,23,18,.92); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ob-card { width: 100%; max-width: 420px; background: #12211a; border: 1px solid #26402f; border-radius: 20px; padding: 22px 18px; box-sizing: border-box; }
+.ob-steps { display: flex; align-items: center; justify-content: space-between; }
+.ob-dots { display: flex; gap: 6px; }
+.ob-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(243,236,219,.2); }
+.ob-dot.on { background: #c9ab72; }
+.ob-steplabel { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8a917f; font-weight: 800; }
+.ob-titel { font-size: 20px; font-weight: 900; color: #f3ecdb; margin: 10px 0 6px; }
+.ob-text { font-size: 13.5px; line-height: 1.55; color: #d9d0bb; margin: 0; }
+.ob-pad { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-top: 14px; }
+.ob-key { background: #0c1712; border: 1px solid #26402f; border-radius: 10px; padding: 10px 0; text-align: center; font-weight: 900; color: #f3ecdb; font-size: 15px; }
+.ob-key.on { color: #c9ab72; border-color: #c9ab72; }
+.ob-stat { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ob-b { background: #0c1712; border: 1px solid #26402f; border-radius: 8px; padding: 6px 10px; font-weight: 900; font-size: 13px; color: #f3ecdb; }
+.ob-rest { width: 34px; height: 34px; border: 2px solid #c9ab72; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #f3ecdb; flex: 0 0 auto; }
+.ob-friend { display: flex; gap: 6px; align-items: center; border: 1px solid #c9ab72; border-radius: 12px; padding: 8px 12px; color: #e2c78f; font-weight: 800; font-size: 13px; }
+.ob-next { display: block; width: 100%; margin-top: 18px; background: linear-gradient(#e2c78f,#c9ab72); color: #1a160c; border: none; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 14px; letter-spacing: .06em; cursor: pointer; }
+.ob-skip { margin-top: 10px; display: block; width: 100%; text-align: center; background: none; border: none; color: #aab09f; font-size: 12px; cursor: pointer; }
