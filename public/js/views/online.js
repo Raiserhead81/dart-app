@@ -78,7 +78,17 @@ function renderAuth(view) {
   const pass = el('input', { type: 'password', placeholder: 'Mindestens 8 Zeichen', autocomplete: 'current-password' });
   const code = el('input', { type: 'text', placeholder: '6-stelliger Code', maxlength: 6, inputmode: 'numeric', autocomplete: 'one-time-code' });
   const f = (label, inp) => el('label', { class: 'field' }, el('span', {}, label), inp);
-  const fName = f('Name', name), fMail = f('E-Mail', email), fPass = f('Passwort', pass), fCode = f('Code aus der E-Mail', code);
+  // KAY 05.12.: Auge zum Anzeigen/Verbergen des Passworts
+  const eye = el('button', { type: 'button', class: 'pw-eye', title: 'Passwort anzeigen', 'aria-label': 'Passwort anzeigen', onclick: (e) => {
+    e.preventDefault();
+    const show = pass.type === 'password';
+    pass.type = show ? 'text' : 'password';
+    eye.replaceChildren(icon(show ? 'i-eye-off' : 'i-eye'));
+    eye.title = show ? 'Passwort verbergen' : 'Passwort anzeigen';
+    eye.setAttribute('aria-label', eye.title);
+  } }, icon('i-eye'));
+  const passWrap = el('div', { class: 'pw-wrap' }, pass, eye);
+  const fName = f('Name', name), fMail = f('E-Mail', email), fPass = f('Passwort', passWrap), fCode = f('Code aus der E-Mail', code);
   const info = el('p', { class: 'small muted', style: 'margin-top:12px' });
   const title = el('h2', {}, 'Konto');
   const lead = el('p', { class: 'small muted' });

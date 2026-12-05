@@ -670,3 +670,9 @@ html, body { background: #0c1712; }
 .mailbox .mailrow { display: flex; gap: 8px; align-items: stretch; }
 .mailbox .mailrow input { flex: 1 1 auto; min-width: 0; }
 .mailbox .mailrow .btn { flex: none; min-height: 48px !important; }
+/* Passwort-Auge */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { padding-right: 52px !important; }
+.pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: #aab09f; border-radius: 10px; cursor: pointer; }
+.pw-eye:active { background: rgba(226,177,60,.12); }
+.pw-eye .ic { width: 22px; height: 22px; }
