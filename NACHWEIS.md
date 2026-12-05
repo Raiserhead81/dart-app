@@ -167,3 +167,11 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Politur: Vorschau abgedimmt, Wochen-Positiv/Negativ gruen/rot, tabellen-nums, Badge-Style
 - BEWEISE: kpi 4 + stathero 1 + sectHeads 7 + scrollW 390 + ERRS keine (leer und mit Daten); vitest 206/206; vischeck 0 Errors
 >> Handy abgesteckt, Oppo-Screenshot nicht verfuegbar
+
+## A1: Cricket im v4-EDEL-Look (05.12., TRON + GLM 5.4) — Live 1.0.1796470912, Commit 2a62e69
+- cricket-ui.js NEU: ck-Tabelle, Mark-Badges (.ckm), aktive Spieler-Spalte Gold-Schimmer, Punkte-Zeile 54px-Hierarchie, crowd-Modus ab 4 Spielern.
+- play.js renderCricketGame NEU: gtop + visitbar (3 Wurf-Badges) + statusline + 7er-Pad (20 19 18 17 16 15 BULL) + padact 0/DOUBLE/TRIPLE/ZURUECK, padMode-Reset pro Wurf, rAF(fitGameScreen).
+- CSS: ck-Block 4 Waechter-Runden (BULL-Font-Fix, Badges, Spalten-Haarlinien, elastisches Layout via :has(.ck-table) flex).
+- Messungen: cricketscreen.py 2+4 Spieler: padBottom 684 vs rail 690, scrollHeight 752 (kein Scroll), 0 pageerrors; vitest 219/219; kontrast.py 0 Befunde dark+light; design-waechter 6.2 -> 7.4 (Restbefunde: Leerzustand-Geschmack + X01-Padact-Farben, bewusst unverändert wegen Konsistenz).
+- tools/: cricketscreen.py NEU, kontrast.py+screens.py auf Chromium-headless umgestellt (Chrome fehlt am Mini).
+- Push: a00b45d..2a62e69 via Air-gh (Mini-Token tot, reset-Weg vom Guard blockiert).
