@@ -5,3 +5,22 @@
 :where(html.light) .sb-circle::after, html.light .pc-left .sb-circle { filter: none !important; }
 :where(html.light) .rail { background: rgba(255,250,240,.96) !important; }
 :where(html.light) ::placeholder { color: #8a8f80 !important; }
+/* v4 edel, hell */
+:where(html.light) .pc-row { background: linear-gradient(180deg, #fffdf7, #fbf6ea) !important; border-color: #e6dcc4 !important; box-shadow: 0 1px 2px rgba(80,60,20,.06), 0 8px 20px rgba(80,60,20,.06) !important; }
+:where(html.light) .pc-row.active { background: #fffdf7 !important; border-color: #c9ab72 !important; box-shadow: 0 0 0 1px rgba(201,171,114,.35), 0 10px 26px rgba(120,90,30,.12) !important; }
+:where(html.light) .pc-row.active .pc-left .sb-circle-num { color: #85621f !important; }
+:where(html.light) .pc-t { background: #f6f0e1 !important; border-color: #ebe1c9 !important; }
+:where(html.light) .pc-stats { border-top-color: #ece3cd; }
+:where(html.light) .pc-stat + .pc-stat { border-left-color: #ece3cd !important; }
+:where(html.light) .pc-stat.avg b, :where(html.light) .padgrid7 .padkey.bullkey { color: #85621f !important; }
+:where(html.light) .padgrid7 .padkey, :where(html.light) .padact .miss { background: linear-gradient(180deg, #fffefa, #fbf6ea) !important; border-color: #e6dcc4 !important; box-shadow: 0 1px 0 #fff inset, 0 2px 5px rgba(80,60,20,.08) !important; }
+:where(html.light) .padact .back { color: #a83232 !important; border-color: rgba(168,50,50,.45) !important; }
+:where(html.light) .padact .dbl.on, :where(html.light) .padact .trp.on { box-shadow: 0 0 0 2px #f4efe2, 0 0 0 3.5px #85621f !important; }
+:where(html.light) .chip { border-color: #ddd1b5 !important; }
+:where(html.light) .card, :where(html.light) .setup-card, :where(html.light) .panel { border-color: #e6dcc4 !important; box-shadow: 0 1px 2px rgba(80,60,20,.05), 0 10px 24px rgba(80,60,20,.06) !important; }
+:where(html.light) .view-game .gtop .gbtn { border-color: #ddd1b5 !important; }
+:where(html.light) .rail { background: rgba(255,251,242,.94) !important; border-top-color: #e6dcc4 !important; }
+:where(html.light) .rail a { color: #6f7967 !important; }
+:where(html.light) .rail a.active { color: #85621f !important; }
+:where(html.light) .statusline > span:first-child::before { box-shadow: none; }
+:where(html.light) .pad[data-mode="double"] .padgrid7 .padkey.bullkey, :where(html.light) .pad[data-mode="triple"] .padgrid7 .padkey.bullkey { color: #15271d !important; }

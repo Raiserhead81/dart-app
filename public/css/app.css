@@ -738,3 +738,80 @@ html, body { background: #0c1712; }
 .theme-opt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 10px; font-weight: 900; font-size: 14px; color: #aab09f; }
 .theme-opt.on { background: #c9ab72; color: #1a160c; }
 .view-game .visitbar, .view-game #coline { display: none !important; }
+
+/* ===================== KAY 05.12. v4: EDEL ===================== */
+@font-face { font-family: 'Manrope'; src: url('/fonts/manrope.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+body, button, input, select, .serif { font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; }
+body { letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
+.num, .pc-t, .pc-stat b, .sb-circle-num, .padkey { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
+h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
+.kicker, .setup-kicker, .sect-head, .blocktitel { letter-spacing: .16em !important; }
+
+/* Karten: ruhiger, Haarlinien statt Rahmen-Gewitter */
+.card, .setup-card, .panel { border: 1px solid rgba(201,171,114,.14) !important; box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 28px rgba(0,0,0,.28) !important; border-radius: 20px !important; }
+
+/* ---- Spielerzeile ---- */
+.pc-row { background: linear-gradient(180deg, #13241b 0%, #0f1d16 100%) !important; border: 1px solid #1d3326 !important; border-left: 1px solid #1d3326 !important; border-radius: 18px !important; padding: 10px 12px 10px 10px !important; position: relative; overflow: hidden; }
+.pc-row::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--pc); opacity: .9; }
+.pc-row.active { background: linear-gradient(180deg, #172b20 0%, #11211a 100%) !important; border-color: rgba(201,171,114,.55) !important; box-shadow: 0 0 0 1px rgba(201,171,114,.18), 0 10px 30px rgba(0,0,0,.35), 0 0 40px rgba(201,171,114,.06) inset !important; }
+.pc-row.dim .pc-name, .pc-row.dim .pc-throws, .pc-row.dim .pc-stats { opacity: .55; }
+.pc-left .sb-circle { filter: none !important; }
+.pc-left .sb-circle::after { display: none !important; }
+.pc-left .sb-circle-num { font-weight: 800 !important; letter-spacing: -.03em; color: #f3ecdb !important; text-shadow: none !important; }
+.pc-row.active .pc-left .sb-circle-num { color: #e9d3a3 !important; }
+.pc-name { font-weight: 700; font-size: 11.5px; letter-spacing: .14em; color: #d9d0bb; }
+.pc-row.active .pc-name { color: #f3ecdb; }
+.pc-t { background: rgba(255,255,255,.035) !important; border: 1px solid rgba(255,255,255,.05) !important; border-radius: 11px !important; font-weight: 700 !important; font-size: 18px !important; color: #f3ecdb; }
+.pc-row.active .pc-t { border-color: rgba(201,171,114,.22) !important; }
+.pc-row.active .pc-t.on { background: linear-gradient(180deg, #e2c78f, #c9ab72) !important; border-color: transparent !important; color: #1a160c !important; box-shadow: 0 4px 12px rgba(201,171,114,.18); }
+.pc-stats { gap: 0 !important; border-top: 1px solid rgba(255,255,255,.06); padding-top: 6px; }
+.pc-stat { background: none !important; border: none !important; border-radius: 0 !important; padding: 2px 0 !important; }
+.pc-stat + .pc-stat { border-left: 1px solid rgba(255,255,255,.07) !important; }
+.pc-stat b { font-weight: 800 !important; font-size: 18px !important; letter-spacing: -.01em; }
+.pc-stat span { font-size: 8.5px !important; font-weight: 700 !important; letter-spacing: .16em !important; color: #8a917f !important; margin-top: 1px; }
+.pc-stat.avg b { color: #e2c78f !important; }
+
+/* ---- Statuszeile: ohne Kasten, mit Goldpunkt ---- */
+.statusline { background: none !important; border: none !important; padding: 2px 4px !important; margin-top: 6px !important; font-size: 13.5px !important; color: #aab09f !important; }
+.statusline > span:first-child::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #c9ab72; margin-right: 8px; vertical-align: 2px; box-shadow: 0 0 10px rgba(201,171,114,.7); }
+.statusline b { font-weight: 800 !important; }
+.statusline .sl-co { font-size: 13px; letter-spacing: .08em !important; }
+
+/* ---- Tastenfeld: ruhig, edel ---- */
+.padgrid7 { gap: 6px !important; }
+.padact { gap: 6px !important; }
+.padgrid7 .padkey { background: linear-gradient(180deg, #16291f, #12221a) !important; border: 1px solid rgba(255,255,255,.045) !important; border-radius: 14px !important; font-weight: 600 !important; font-size: 22px !important; color: #f3ecdb !important; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 2px 6px rgba(0,0,0,.25) !important; transition: transform .08s ease, background .15s ease; }
+.padgrid7 .padkey:active { transform: scale(.96); background: #1f3628 !important; }
+.padgrid7 .padkey.bullkey { color: #e2c78f !important; }
+.padact .padkey { border-radius: 14px !important; font-weight: 800 !important; font-size: 13.5px !important; letter-spacing: .14em !important; box-shadow: none !important; }
+.padact .miss { background: linear-gradient(180deg, #16291f, #12221a) !important; border: 1px solid rgba(255,255,255,.045) !important; color: #f3ecdb !important; font-size: 22px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+.padact .dbl { background: linear-gradient(180deg, #e2c78f, #c9ab72) !important; border: none !important; color: #1a160c !important; }
+.padact .trp { background: linear-gradient(180deg, #b9764a, #9c5a33) !important; border: none !important; color: #fff7ee !important; }
+.padact .back { background: transparent !important; border: 1px solid rgba(226,102,122,.45) !important; color: #e88a8a !important; }
+.padact .dbl.on, .padact .trp.on { box-shadow: 0 0 0 2px #0c1712, 0 0 0 3.5px #e9d3a3 !important; filter: none !important; }
+.pad[data-mode="double"] .padgrid7 .padkey { background: linear-gradient(180deg, rgba(201,171,114,.20), rgba(201,171,114,.12)) !important; border-color: rgba(201,171,114,.45) !important; }
+.pad[data-mode="triple"] .padgrid7 .padkey { background: linear-gradient(180deg, rgba(185,118,74,.26), rgba(156,90,51,.16)) !important; border-color: rgba(185,118,74,.55) !important; }
+.pad[data-mode] .padgrid7 .padkey::before { font-weight: 700; opacity: .7; }
+
+/* ---- Kopfzeile Spiel ---- */
+.view-game .gtop .gbtn { background: transparent !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 12px !important; }
+.view-game .glabel { letter-spacing: .14em !important; font-weight: 700 !important; color: #aab09f !important; }
+
+/* ---- Chips & Buttons ---- */
+.chip { border-width: 1px !important; border-color: rgba(255,255,255,.12) !important; font-weight: 700 !important; border-radius: 12px !important; }
+.chip.on { background: linear-gradient(180deg, #e2c78f, #c9ab72) !important; border-color: transparent !important; color: #1a160c !important; box-shadow: 0 4px 14px rgba(201,171,114,.18) !important; }
+.btn.primary, .btn.primary.wide { background: linear-gradient(180deg, #e2c78f, #c9ab72) !important; color: #1a160c !important; border: none !important; font-weight: 800 !important; letter-spacing: .01em; box-shadow: 0 8px 22px rgba(201,171,114,.22) !important; border-radius: 14px !important; }
+.theme-opt.on { background: linear-gradient(180deg, #e2c78f, #c9ab72) !important; color: #1a160c !important; }
+
+/* ---- Navigation: feiner Indikator statt Goldblock ---- */
+.rail { background: rgba(12,23,18,.92) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid rgba(201,171,114,.12) !important; }
+.rail a { color: #7a8574 !important; font-weight: 700 !important; letter-spacing: .1em !important; position: relative; }
+.rail a.active { background: none !important; color: #e2c78f !important; box-shadow: none !important; }
+.rail a.active::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: #c9ab72; box-shadow: 0 0 12px rgba(201,171,114,.8); }
+/* v4: Ring sauber (kein eckiger Filter-Schimmer, feine Linien) */
+.pc-left .sb-circle circle { filter: none !important; }
+.pc-left .sb-circle .ring-track { stroke-width: 2.4px !important; }
+.pc-left .sb-circle .ring-prog { stroke-width: 3.6px !important; }
+.pc-row.active .pc-left .sb-circle .ring-prog { filter: drop-shadow(0 0 3px rgba(201,171,114,.45)) !important; }
+.padact .trp { background: linear-gradient(180deg, #a3603a, #874a2a) !important; }
+.pad[data-mode="double"] .padgrid7 .padkey.bullkey, .pad[data-mode="triple"] .padgrid7 .padkey.bullkey { color: #f3ecdb !important; }

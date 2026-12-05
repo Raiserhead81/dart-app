@@ -170,6 +170,30 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .padact .dbl.on,:where(html.light) .padact .trp.on{box-shadow: 0 0 0 3px #15271d inset !important}
 :where(html.light) .theme-seg{background: #f4efe2;border: 1px solid #ddd1b5}
 :where(html.light) .theme-opt{color: #5c6858}
+:where(html.light) .card,:where(html.light) .setup-card,:where(html.light) .panel{border: 1px solid rgba(163,125,54,.14) !important}
+:where(html.light) .pc-row.active{border-color: rgba(163,125,54,.55) !important;box-shadow: 0 0 0 1px rgba(163,125,54,.18), 0 10px 30px rgba(0,0,0,.35), 0 0 40px rgba(163,125,54,.06) inset !important}
+:where(html.light) .pc-left .sb-circle-num{color: #15271d !important}
+:where(html.light) .pc-name{color: #2d3c32}
+:where(html.light) .pc-row.active .pc-name{color: #15271d}
+:where(html.light) .pc-t{color: #15271d}
+:where(html.light) .pc-row.active .pc-t{border-color: rgba(163,125,54,.22) !important}
+:where(html.light) .pc-row.active .pc-t.on{box-shadow: 0 4px 12px rgba(163,125,54,.18)}
+:where(html.light) .pc-stat span{color: #5f6857 !important}
+:where(html.light) .statusline{color: #5c6858 !important}
+:where(html.light) .statusline > span:first-child::before{box-shadow: 0 0 10px rgba(163,125,54,.7)}
+:where(html.light) .padgrid7 .padkey{color: #15271d !important}
+:where(html.light) .padact .miss{color: #15271d !important}
+:where(html.light) .padact .back{border: 1px solid rgba(176,48,63,.45) !important;color: #a83232 !important}
+:where(html.light) .padact .dbl.on,:where(html.light) .padact .trp.on{box-shadow: 0 0 0 2px #f4efe2, 0 0 0 3.5px #e9d3a3 !important}
+:where(html.light) .pad[data-mode="double"] .padgrid7 .padkey{border-color: rgba(163,125,54,.45) !important}
+:where(html.light) .view-game .glabel{color: #5c6858 !important}
+:where(html.light) .chip.on{box-shadow: 0 4px 14px rgba(163,125,54,.18) !important}
+:where(html.light) .btn.primary,:where(html.light) .btn.primary.wide{box-shadow: 0 8px 22px rgba(163,125,54,.22) !important}
+:where(html.light) .rail{background: rgba(244,239,226,.92) !important;border-top: 1px solid rgba(163,125,54,.12) !important}
+:where(html.light) .rail a{color: #5f6857 !important}
+:where(html.light) .rail a.active::before{box-shadow: 0 0 12px rgba(163,125,54,.8)}
+:where(html.light) .pc-row.active .pc-left .sb-circle .ring-prog{filter: drop-shadow(0 0 3px rgba(163,125,54,.45)) !important}
+:where(html.light) .pad[data-mode="double"] .padgrid7 .padkey.bullkey,:where(html.light) .pad[data-mode="triple"] .padgrid7 .padkey.bullkey{color: #15271d !important}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }
@@ -177,3 +201,22 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .sb-circle::after, html.light .pc-left .sb-circle { filter: none !important; }
 :where(html.light) .rail { background: rgba(255,250,240,.96) !important; }
 :where(html.light) ::placeholder { color: #8a8f80 !important; }
+/* v4 edel, hell */
+:where(html.light) .pc-row { background: linear-gradient(180deg, #fffdf7, #fbf6ea) !important; border-color: #e6dcc4 !important; box-shadow: 0 1px 2px rgba(80,60,20,.06), 0 8px 20px rgba(80,60,20,.06) !important; }
+:where(html.light) .pc-row.active { background: #fffdf7 !important; border-color: #c9ab72 !important; box-shadow: 0 0 0 1px rgba(201,171,114,.35), 0 10px 26px rgba(120,90,30,.12) !important; }
+:where(html.light) .pc-row.active .pc-left .sb-circle-num { color: #85621f !important; }
+:where(html.light) .pc-t { background: #f6f0e1 !important; border-color: #ebe1c9 !important; }
+:where(html.light) .pc-stats { border-top-color: #ece3cd; }
+:where(html.light) .pc-stat + .pc-stat { border-left-color: #ece3cd !important; }
+:where(html.light) .pc-stat.avg b, :where(html.light) .padgrid7 .padkey.bullkey { color: #85621f !important; }
+:where(html.light) .padgrid7 .padkey, :where(html.light) .padact .miss { background: linear-gradient(180deg, #fffefa, #fbf6ea) !important; border-color: #e6dcc4 !important; box-shadow: 0 1px 0 #fff inset, 0 2px 5px rgba(80,60,20,.08) !important; }
+:where(html.light) .padact .back { color: #a83232 !important; border-color: rgba(168,50,50,.45) !important; }
+:where(html.light) .padact .dbl.on, :where(html.light) .padact .trp.on { box-shadow: 0 0 0 2px #f4efe2, 0 0 0 3.5px #85621f !important; }
+:where(html.light) .chip { border-color: #ddd1b5 !important; }
+:where(html.light) .card, :where(html.light) .setup-card, :where(html.light) .panel { border-color: #e6dcc4 !important; box-shadow: 0 1px 2px rgba(80,60,20,.05), 0 10px 24px rgba(80,60,20,.06) !important; }
+:where(html.light) .view-game .gtop .gbtn { border-color: #ddd1b5 !important; }
+:where(html.light) .rail { background: rgba(255,251,242,.94) !important; border-top-color: #e6dcc4 !important; }
+:where(html.light) .rail a { color: #6f7967 !important; }
+:where(html.light) .rail a.active { color: #85621f !important; }
+:where(html.light) .statusline > span:first-child::before { box-shadow: none; }
+:where(html.light) .pad[data-mode="double"] .padgrid7 .padkey.bullkey, :where(html.light) .pad[data-mode="triple"] .padgrid7 .padkey.bullkey { color: #15271d !important; }

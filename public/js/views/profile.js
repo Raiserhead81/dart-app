@@ -303,7 +303,9 @@ export function renderProfile(view) {
   // APK als ruhestiger Link (Sekundär zum Install-Button)
   const apkLink = el('a', { href: '/download/dart-app.apk', style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#c9ab72;font-weight:800;font-size:14px' }, icon('i-download'), 'Android-App laden (APK)');
 
-  const installiert = standalone || store.state.settings.installed;
+  // In der DartPro-Android-App (WebView) ist nichts mehr zu installieren
+  const inApp = /; wv\)/.test(navigator.userAgent) || !!window.DartProNative;
+  const installiert = standalone || inApp || store.state.settings.installed;
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' Einstellungen'));
   // KAY 05.12.: Darstellung Hell/Dunkel (umschaltbar, wird gemerkt)
   const themeSeg = el('div', { class: 'theme-seg', role: 'radiogroup', 'aria-label': 'Darstellung' },
@@ -314,8 +316,8 @@ export function renderProfile(view) {
   card.append(blockTitel('Darstellung'), themeSeg);
   // App installieren: PWA (Primär) + APK (Sekundär) in einem Block
   card.append(
-    blockTitel(installiert ? 'App' : 'Als App installieren'),
-    ...(installiert ? [apkLink] : [
+    ...(inApp ? [] : [blockTitel(installiert ? 'App' : 'Als App installieren')]),
+    ...(inApp ? [] : installiert ? [apkLink] : [
       desc('Ohne Browserleiste, wie eine echte App. ' + (isIOS ? 'iPhone: Safari → Teilen → Zum Home-Bildschirm' : 'Installiert DartPro als App (Android/Chrome).')),
       el('div', { class: 'row' }, installBtn),
       el('div', { class: 'small muted', style: 'margin:8px 0 0' }, 'Alternativ:'),

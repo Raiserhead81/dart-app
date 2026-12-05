@@ -1,11 +1,11 @@
 // DartPro Service Worker: NETWORK-FIRST fuer App-Code/Navigation (nie cache-first!),
 // Caller-Clips + Icons: cache-first, Offline-Fallback: App-Shell.
-const VERSION = '1-0-1796469003';
+const VERSION = '1-0-1796469454';
 const SHELL = `dartpro-shell-${VERSION}`;
 const ASSETS = `dartpro-assets-${VERSION}`;
 
 const SHELL_FILES = [
-  '/', '/index.html', '/manifest.json', '/css/app.css', '/css/light.css', '/js/theme.js',
+  '/', '/index.html', '/manifest.json', '/css/app.css', '/css/light.css', '/js/theme.js', '/fonts/manrope.woff2',
   '/js/app.js', '/js/util.js', '/js/board.js', '/js/charts.js', '/js/update.js',
   '/js/update-manual.js', '/js/caller-voice.js', '/js/api.js', '/js/sync.js',
   '/js/views/play.js', '/js/views/training.js', '/js/views/stats.js', '/js/views/profile.js',

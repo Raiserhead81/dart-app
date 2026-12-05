@@ -86,6 +86,7 @@ export function fitGameScreen() {
   const railFixed = rail && getComputedStyle(rail).position === 'fixed';
   const pad = g.querySelector('#pad');
   if (!pad) return;
+  pad.style.marginTop = '';
   // Unterkante des Pads (natuerliche Hoehe, ohne min-height-Streckung) gegen Rail-Oberkante
   // Grenze in Dokument-Koordinaten (ohne Scroll): Viewport-Hoehe minus feste Leiste
   const limit = () => window.innerHeight - (railFixed ? rail.offsetHeight : 0) - 6;
@@ -95,7 +96,7 @@ export function fitGameScreen() {
     g.style.removeProperty('min-height');
     return pb - limit();
   };
-  const ROWS = Number(pad.dataset.rows) || 7, BASE = 56, MIN = 38, MAX = 104, TOL = 3;
+  const ROWS = Number(pad.dataset.rows) || 7, BASE = 56, MIN = 38, MAX = 70, TOL = 3;
   const tryKh = () => {
     g.style.setProperty('--kh', BASE + 'px');
     const o = over();
@@ -109,8 +110,13 @@ export function fitGameScreen() {
   };
   let o = tryKh();
   // Ab 2 Spielern immer kompakt (Name + Wuerfe + Rest in einer Zeile)
-  if (o > TOL || g.querySelectorAll('.sb-row').length >= 2) { g.classList.add('compact'); o = tryKh(); }
+  if (o > TOL || g.querySelectorAll('.pc-row').length >= 3) { g.classList.add('compact'); o = tryKh(); }
   if (o > TOL) { g.classList.add('ultra'); o = tryKh(); }
+  // Platz uebrig (z. B. 1 Spieler): Tastenfeld an den unteren Rand, Luft darueber
+  if (o < -TOL) {
+    const mt = parseFloat(getComputedStyle(pad).marginTop) || 0;
+    pad.style.setProperty('margin-top', Math.round(mt - o) + 'px', 'important');
+  }
   if (o > TOL) {
     g.style.setProperty('min-height', '0px', 'important');
     const h = g.scrollHeight;

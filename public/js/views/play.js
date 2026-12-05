@@ -497,8 +497,9 @@ function scorecircle(i, rest, scored, st, restTickMemo) {
   const wrap = el('div', { class: 'sb-circle num' + (restTickMemo[i] !== rest ? ' tick' : '') });
   wrap.innerHTML =
     '<svg viewBox="0 0 60 60">' +
-    '<circle cx="30" cy="30" r="26" fill="none" stroke="#26402f" stroke-width="5"/>' +
-    '<circle cx="30" cy="30" r="26" fill="none" stroke="#c9ab72" stroke-width="5" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '"/>' +
+    '<defs><linearGradient id="rg' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d3a3"/><stop offset=".55" stop-color="#c9ab72"/><stop offset="1" stop-color="#8f6f37"/></linearGradient></defs>' +
+    '<circle class="ring-track" cx="30" cy="30" r="26" fill="none" stroke="#26402f" stroke-width="2.6"/>' +
+    '<circle class="ring-prog" cx="30" cy="30" r="26" fill="none" stroke="url(#rg' + i + ')" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '"/>' +
     '</svg>';
   wrap.appendChild(el('span', { class: 'sb-circle-num' }, String(rest)));
   return wrap;
