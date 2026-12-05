@@ -37,6 +37,7 @@ export function renderOnline(view) {
         }, 'Abmelden')
       )
     ),
+    emailBox(auth),
     el('div', { class: 'small muted mt' }, `Cloud-Sync: ${store.state.lastSyncAt ? new Date(store.state.lastSyncAt).toLocaleString('de-DE') : 'noch nicht synchronisiert'}`),
     el('div', { class: 'row mt' },
       el('button', { class: 'btn small', onclick: async () => { toast('Sync läuft…'); const r = await syncNow(); toast(r.ok ? `Sync ok: ${r.uploaded} hoch, ${r.downloaded} runter` : 'Sync fehlgeschlagen: ' + (r.error || '')); rerender(); } }, 'Jetzt synchronisieren')
@@ -47,47 +48,108 @@ export function renderOnline(view) {
   renderMatches(view);
 }
 
+// KAY 05.12.: E-Mail fuers Konto (Passwort vergessen). Fehlt sie, deutlicher Hinweis + Feld.
+function emailBox(auth) {
+  const box = el('div', { class: 'mailbox mt' });
+  const paint = (me) => {
+    box.innerHTML = '';
+    if (me && me.hasEmail) {
+      box.append(el('div', { class: 'small muted' }, 'E-Mail für „Passwort vergessen“: ' + me.email));
+      return;
+    }
+    const inp = el('input', { type: 'email', placeholder: 'name@beispiel.de', autocomplete: 'email', inputmode: 'email' });
+    box.append(
+      el('div', { class: 'mailhint' }, 'Hinterlege deine E-Mail, damit du dein Passwort zurücksetzen kannst.'),
+      el('div', { class: 'mailrow' }, inp, el('button', { class: 'btn primary small', onclick: async () => {
+        try { await api.setEmail(inp.value.trim()); toast('E-Mail gespeichert'); paint(await api.me()); }
+        catch (e) { toast(e.message || 'Fehler'); }
+      } }, 'Speichern'))
+    );
+  };
+  api.me().then(paint).catch(() => {});
+  return box;
+}
+
 function renderAuth(view) {
-  const mode = { value: 'login' };
+  // KAY 05.12.: Modi login | register | forgot (Code anfordern) | reset (Code + neues Passwort)
+  let mode = 'login';
   const name = el('input', { type: 'text', placeholder: 'Spielername', maxlength: 24, autocomplete: 'username' });
-  const pass = el('input', { type: 'password', placeholder: 'Passwort (min. 8 Zeichen)', autocomplete: 'current-password' });
+  const email = el('input', { type: 'email', placeholder: 'name@beispiel.de', maxlength: 254, autocomplete: 'email', inputmode: 'email' });
+  const pass = el('input', { type: 'password', placeholder: 'Mindestens 8 Zeichen', autocomplete: 'current-password' });
+  const code = el('input', { type: 'text', placeholder: '6-stelliger Code', maxlength: 6, inputmode: 'numeric', autocomplete: 'one-time-code' });
+  const f = (label, inp) => el('label', { class: 'field' }, el('span', {}, label), inp);
+  const fName = f('Name', name), fMail = f('E-Mail', email), fPass = f('Passwort', pass), fCode = f('Code aus der E-Mail', code);
+  const info = el('p', { class: 'small muted', style: 'margin-top:12px' });
+  const title = el('h2', {}, 'Konto');
+  const lead = el('p', { class: 'small muted' });
+
+  const finishLogin = async (res, msg) => {
+    setToken(res.token);
+    store.state.auth = { token: res.token, name: res.name, friendCode: res.friendCode, userId: res.userId, hasEmail: res.hasEmail };
+    // Profil anlegen/verknuepfen: Profil bekommt die accountId (Statistik lokal+online)
+    const { addProfile } = await import('/js/core/storage.js');
+    if (!store.state.profiles.some(p => p.name === res.name)) addProfile(store.state, res.name);
+    const prof = store.state.profiles.find(p => p.name === res.name);
+    if (prof) prof.accountId = res.userId;
+    store.state.friendsLoaded = false;
+    store.state.activeProfile = res.name;
+    store.save();
+    toast(msg);
+    rerender();
+  };
+
   const submit = el('button', {
     class: 'btn primary wide', onclick: async () => {
+      submit.disabled = true;
       try {
-        const fn = mode.value === 'login' ? api.login : api.register;
-        const res = await fn(name.value.trim(), pass.value);
-        setToken(res.token);
-        store.state.auth = { token: res.token, name: res.name, friendCode: res.friendCode, userId: res.userId };
-        // Profil anlegen/verknuepfen — KAY 11.11.: Profil bekommt die accountId,
-        // damit lokale Spiele dem Konto zugerechnet werden (Statistik lokal+online).
-        const { addProfile } = await import('/js/core/storage.js');
-        if (!store.state.profiles.some(p => p.name === res.name)) addProfile(store.state, res.name);
-        const prof = store.state.profiles.find(p => p.name === res.name);
-        if (prof) prof.accountId = res.userId;
-        store.state.friendsLoaded = false; // Freunde neu laden
-        store.state.activeProfile = res.name;
-        store.save();
-        toast(mode.value === 'login' ? 'Willkommen zurück!' : `Konto erstellt · Freundescode ${res.friendCode}`);
-        rerender();
-      } catch (e) {
-        toast(e.message || 'Fehler');
-      }
+        if (mode === 'login') await finishLogin(await api.login(name.value.trim(), pass.value), 'Willkommen zurück!');
+        else if (mode === 'register') {
+          const res = await api.register(name.value.trim(), pass.value, email.value.trim());
+          await finishLogin(res, `Konto erstellt · Freundescode ${res.friendCode}`);
+        } else if (mode === 'forgot') {
+          if (!name.value.trim()) throw new Error('Name oder E-Mail eingeben');
+          const r = await api.forgot(name.value.trim());
+          setMode('reset');
+          info.textContent = r.message || 'Code ist unterwegs. Schau in dein Postfach (auch im Spam-Ordner).';
+        } else if (mode === 'reset') {
+          const res = await api.reset(name.value.trim(), code.value.trim(), pass.value);
+          await finishLogin(res, 'Neues Passwort gesetzt, du bist eingeloggt');
+        }
+      } catch (e) { toast(e.message || 'Fehler'); }
+      finally { submit.disabled = false; }
     }
-  }, 'Einloggen');
-  const switchBtn = el('button', {
-    class: 'btn ghost small', onclick: () => {
-      mode.value = mode.value === 'login' ? 'register' : 'login';
-      submit.textContent = mode.value === 'login' ? 'Einloggen' : 'Konto erstellen';
-      switchBtn.textContent = mode.value === 'login' ? 'Neu hier? Konto erstellen' : 'Schon Konto? Einloggen';
-    }
-  }, 'Neu hier? Konto erstellen');
+  });
+  const forgotBtn = el('button', { class: 'linkbtn', onclick: () => setMode('forgot') }, 'Passwort vergessen?');
+  const haveCodeBtn = el('button', { class: 'linkbtn', onclick: () => setMode('reset') }, 'Ich habe schon einen Code');
+  const switchBtn = el('button', { class: 'btn ghost small', onclick: () => setMode(mode === 'register' ? 'login' : mode === 'login' ? 'register' : 'login') });
 
-  view.append(el('div', { class: 'panel', style: 'max-width:460px' },
-    el('h2', {}, 'Konto'),
-    el('p', { class: 'small muted' }, 'Für Online-Matches, Freundes-Rangliste und geräteübergreifende Statistik. Offline-Spiele bleiben immer lokal gespeichert.'),
-    el('label', { class: 'field' }, el('span', {}, 'Name'), name),
-    el('label', { class: 'field' }, el('span', {}, 'Passwort'), pass),
-    submit, el('div', { class: 'center mt' }, switchBtn)
+  function setMode(m) {
+    mode = m;
+    fMail.hidden = m !== 'register';
+    fPass.hidden = m === 'forgot';
+    fCode.hidden = m !== 'reset';
+    forgotBtn.hidden = m !== 'login';
+    haveCodeBtn.hidden = m !== 'forgot';
+    fName.querySelector('span').textContent = (m === 'forgot' || m === 'reset') ? 'Name oder E-Mail' : 'Name';
+    fPass.querySelector('span').textContent = m === 'reset' ? 'Neues Passwort' : 'Passwort';
+    pass.autocomplete = (m === 'register' || m === 'reset') ? 'new-password' : 'current-password';
+    title.textContent = { login: 'Einloggen', register: 'Konto erstellen', forgot: 'Passwort vergessen', reset: 'Neues Passwort' }[m];
+    lead.textContent = {
+      login: 'Für Online-Matches, Freundes-Rangliste und geräteübergreifende Statistik. Offline-Spiele bleiben immer lokal gespeichert.',
+      register: 'Die E-Mail brauchst du nur, falls du dein Passwort vergisst. Wir schicken dir keine Werbung.',
+      forgot: 'Gib deinen Spielernamen oder deine E-Mail ein. Wir schicken dir einen 6-stelligen Code.',
+      reset: 'Gib den Code aus der E-Mail und dein neues Passwort ein.'
+    }[m];
+    submit.textContent = { login: 'Einloggen', register: 'Konto erstellen', forgot: 'Code per E-Mail schicken', reset: 'Passwort speichern' }[m];
+    switchBtn.textContent = m === 'login' ? 'Neu hier? Konto erstellen' : 'Zurück zum Einloggen';
+    if (m !== 'reset') info.textContent = '';
+  }
+  setMode('login');
+
+  view.append(el('div', { class: 'panel auth-panel' },
+    title, lead, fName, fMail, fPass, fCode,
+    el('div', { class: 'auth-forgot' }, forgotBtn, haveCodeBtn),
+    submit, info, el('div', { class: 'center mt' }, switchBtn)
   ));
 }
 

@@ -36,7 +36,10 @@ async function req(path, opts = {}) {
 }
 
 export const api = {
-  register: (name, password) => req('/auth/register', { method: 'POST', body: { name, password } }),
+  register: (name, password, email) => req('/auth/register', { method: 'POST', body: { name, password, email } }),
+  forgot: (name) => req('/auth/forgot', { method: 'POST', body: { name } }),
+  reset: (name, code, password) => req('/auth/reset', { method: 'POST', body: { name, code, password } }),
+  setEmail: (email) => req('/auth/email', { method: 'PUT', body: { email } }),
   login: (name, password) => req('/auth/login', { method: 'POST', body: { name, password } }),
   me: () => req('/auth/me'),
   friends: () => req('/friends'),

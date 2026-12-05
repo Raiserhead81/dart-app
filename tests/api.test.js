@@ -1,6 +1,7 @@
 // API-Integrationstests: In-Memory-DB, echte HTTP-Aufrufe gegen die Express-App.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { app } from '../server/index.js';
+import { outbox } from '../server/mail.js';
 
 let server, base;
 const D = { k: 'double', n: 16, v: 32 };
@@ -33,16 +34,16 @@ describe('health + auth', () => {
   });
 
   it('register + login + me', async () => {
-    const reg = await call('/auth/register', { method: 'POST', body: { name: 'KayTest', password: 'langespasswort1' } });
+    const reg = await call('/auth/register', { method: 'POST', body: { name: 'KayTest', password: 'langespasswort1', email: 'kaytest@test.de' } });
     expect(reg.status).toBe(200);
     expect(reg.data.friendCode).toMatch(/^\d{6}$/);
     const me = await call('/auth/me', { token: reg.data.token });
     expect(me.data.name).toBe('KayTest');
-    const login = await call('/auth/login', { method: 'POST', body: { name: 'KayTest', password: 'langespasswort1' } });
+    const login = await call('/auth/login', { method: 'POST', body: { name: 'KayTest', password: 'langespasswort1', email: 'kaytest@test.de' } });
     expect(login.data.token).toBeTruthy();
-    const bad = await call('/auth/login', { method: 'POST', body: { name: 'KayTest', password: 'falsch' } });
+    const bad = await call('/auth/login', { method: 'POST', body: { name: 'KayTest', password: 'falsch', email: 'kaytest@test.de' } });
     expect(bad.status).toBe(401);
-    const short = await call('/auth/register', { method: 'POST', body: { name: 'X2', password: 'kurz' } });
+    const short = await call('/auth/register', { method: 'POST', body: { name: 'X2', password: 'kurz', email: 'x2@test.de' } });
     expect(short.status).toBe(400);
   });
 });
@@ -50,9 +51,9 @@ describe('health + auth', () => {
 describe('Freunde + Rangliste', () => {
   let a, b, c;
   beforeAll(async () => {
-    a = (await call('/auth/register', { method: 'POST', body: { name: 'Anna', password: 'langespasswort1' } })).data;
-    b = (await call('/auth/register', { method: 'POST', body: { name: 'Ben', password: 'langespasswort1' } })).data;
-    c = (await call('/auth/register', { method: 'POST', body: { name: 'Cem', password: 'langespasswort1' } })).data;
+    a = (await call('/auth/register', { method: 'POST', body: { name: 'Anna', password: 'langespasswort1', email: 'anna@test.de' } })).data;
+    b = (await call('/auth/register', { method: 'POST', body: { name: 'Ben', password: 'langespasswort1', email: 'ben@test.de' } })).data;
+    c = (await call('/auth/register', { method: 'POST', body: { name: 'Cem', password: 'langespasswort1', email: 'cem@test.de' } })).data;
   });
 
   it('Freundschaft per Code, beidseitig', async () => {
@@ -152,5 +153,55 @@ describe('Freunde + Rangliste', () => {
     });
     const pullB = await call('/sync/games', { token: b.token });
     expect(pullB.data.games.some(g => String(g.id).startsWith('g-share-2'))).toBe(true);
+  });
+});
+
+describe('Passwort vergessen (05.12.)', () => {
+  it('Registrierung ohne E-Mail wird abgelehnt', async () => {
+    const r = await call('/auth/register', { method: 'POST', body: { name: 'OhneMail', password: 'langespasswort1' } });
+    expect(r.status).toBe(400);
+  });
+  it('forgot -> Code per Mail -> reset -> Login mit neuem Passwort, alte Sessions weg', async () => {
+    const reg = await call('/auth/register', { method: 'POST', body: { name: 'Vergesser', password: 'altespasswort1', email: 'vergesser@test.de' } });
+    expect(reg.status).toBe(200);
+    outbox.length = 0;
+    const f = await call('/auth/forgot', { method: 'POST', body: { name: 'vergesser' } });
+    expect(f.status).toBe(200);
+    expect(outbox).toHaveLength(1);
+    expect(outbox[0].to).toBe('vergesser@test.de');
+    const code = outbox[0].html.match(/>(\d{6})</)[1];
+    const wrong = await call('/auth/reset', { method: 'POST', body: { name: 'Vergesser', code: code === '000000' ? '111111' : '000000', password: 'neuespasswort1' } });
+    expect(wrong.status).toBe(400);
+    const ok = await call('/auth/reset', { method: 'POST', body: { name: 'Vergesser', code, password: 'neuespasswort1' } });
+    expect(ok.status).toBe(200);
+    expect(ok.data.token).toBeTruthy();
+    expect((await call('/auth/me', { token: reg.data.token })).status).toBe(401);
+    expect((await call('/auth/login', { method: 'POST', body: { name: 'Vergesser', password: 'altespasswort1' } })).status).toBe(401);
+    expect((await call('/auth/login', { method: 'POST', body: { name: 'Vergesser', password: 'neuespasswort1' } })).status).toBe(200);
+    const again = await call('/auth/reset', { method: 'POST', body: { name: 'Vergesser', code, password: 'drittespasswort' } });
+    expect(again.status).toBe(400);
+  });
+  it('unbekanntes Konto: gleiche Antwort, keine Mail', async () => {
+    outbox.length = 0;
+    const f = await call('/auth/forgot', { method: 'POST', body: { name: 'gibtsnicht' } });
+    expect(f.status).toBe(200);
+    expect(outbox).toHaveLength(0);
+  });
+  it('nach 5 Fehlversuchen ist der Code gesperrt', async () => {
+    await call('/auth/register', { method: 'POST', body: { name: 'Brute', password: 'langespasswort1', email: 'brute@test.de' } });
+    outbox.length = 0;
+    await call('/auth/forgot', { method: 'POST', body: { name: 'Brute' } });
+    const code = outbox[0].html.match(/>(\d{6})</)[1];
+    const falsch = code === '123456' ? '654321' : '123456';
+    for (let i = 0; i < 5; i++) await call('/auth/reset', { method: 'POST', body: { name: 'Brute', code: falsch, password: 'neuespasswort1' } });
+    const r = await call('/auth/reset', { method: 'POST', body: { name: 'Brute', code, password: 'neuespasswort1' } });
+    expect(r.status).toBe(400);
+  });
+  it('E-Mail nachtragen (eingeloggt)', async () => {
+    const reg = await call('/auth/register', { method: 'POST', body: { name: 'Nachtrag', password: 'langespasswort1', email: 'nachtrag@test.de' } });
+    const r = await call('/auth/email', { method: 'PUT', token: reg.data.token, body: { email: 'neu@test.de' } });
+    expect(r.status).toBe(200);
+    const me = await call('/auth/me', { token: reg.data.token });
+    expect(me.data.hasEmail).toBe(true);
   });
 });

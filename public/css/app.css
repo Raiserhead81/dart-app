@@ -661,3 +661,12 @@ html, body { background: #0c1712; }
 .view .panel { max-width: none !important; }
 .view .spinput input { min-height: 0 !important; padding: 12px 0 !important; border: none !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
 .view .setup-card { margin-bottom: 112px !important; }
+/* KAY 05.12.: Login/Passwort vergessen */
+.auth-panel .field[hidden], .auth-panel [hidden] { display: none !important; }
+.auth-forgot { display: flex; justify-content: flex-end; margin: 8px 0 14px; }
+.linkbtn { background: none; border: none; color: #e2b13c; font: inherit; font-size: 14px; font-weight: 700; padding: 6px 0; cursor: pointer; }
+.auth-panel .btn.primary.wide { width: 100%; min-height: 50px; }
+.mailbox .mailhint { color: #e2b13c; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.mailbox .mailrow { display: flex; gap: 8px; align-items: stretch; }
+.mailbox .mailrow input { flex: 1 1 auto; min-width: 0; }
+.mailbox .mailrow .btn { flex: none; min-height: 48px !important; }

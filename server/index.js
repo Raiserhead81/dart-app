@@ -4,6 +4,8 @@
 import express from 'express';
 import { openDb } from './db.js';
 import { hashPassword, checkPassword, newToken, newFriendCode } from './auth.js';
+import { sendMail, resetMailHtml, maskMail } from './mail.js';
+import { createHash, randomInt } from 'node:crypto';
 import { newX01, applyDart } from '../src/x01.js';
 import { buildX01GameRecord } from '../src/result.js';
 import { makeThrow } from '../src/segments.js';
@@ -15,7 +17,9 @@ app.use(express.json({ limit: '2mb' }));
 
 // ---------- Rate-Limit (einfach, in-memory) ----------
 const buckets = new Map();
+const RL_MULT = Number(process.env.DART_RATELIMIT_MULT || 1); // Tests: viele Logins von einer IP
 function rateLimit(limit, windowMs, keyFn = req => req.ip) {
+  limit = limit * RL_MULT;
   return (req, res, next) => {
     const key = keyFn(req);
     const now = Date.now();
@@ -51,7 +55,15 @@ function auth(req, res, next) {
   next();
 }
 
-const pub = u => ({ userId: u.id, name: u.name, friendCode: u.friend_code });
+const pub = u => ({ userId: u.id, name: u.name, friendCode: u.friend_code, email: u.email ? maskMail(u.email) : null, hasEmail: !!u.email });
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+const normMail = m => String(m || '').trim().toLowerCase();
+const newSession = (userId) => {
+  const token = newToken();
+  db.prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?,?,?,?)')
+    .run(token, userId, new Date().toISOString(), new Date(Date.now() + 180 * 864e5).toISOString());
+  return token;
+};
 
 // ---------- Health ----------
 app.get('/api/health', (req, res) => {
@@ -107,10 +119,13 @@ app.post('/api/auth/register', authLimit, (req, res) => {
   const password = String(req.body?.password || '');
   if (!/^[a-zA-Z0-9 _.\-]{2,24}$/.test(name)) return res.status(400).json({ error: 'Name: 2-24 Zeichen (Buchstaben, Zahlen, _ - .)' });
   if (password.length < 8) return res.status(400).json({ error: 'Passwort: mindestens 8 Zeichen' });
-  if (db.prepare('SELECT 1 FROM users WHERE name = ?').get(name)) return res.status(409).json({ error: 'Name vergeben' });
+  const email = normMail(req.body?.email);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Bitte eine gültige E-Mail angeben (für „Passwort vergessen“)' });
+  if (db.prepare('SELECT 1 FROM users WHERE lower(name) = lower(?)').get(name)) return res.status(409).json({ error: 'Name vergeben' });
+  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) return res.status(409).json({ error: 'E-Mail wird schon verwendet' });
   const code = newFriendCode(db);
-  const info = db.prepare('INSERT INTO users (name, pass_hash, friend_code, created_at) VALUES (?,?,?,?)')
-    .run(name, hashPassword(password), code, new Date().toISOString());
+  const info = db.prepare('INSERT INTO users (name, pass_hash, friend_code, created_at, email) VALUES (?,?,?,?,?)')
+    .run(name, hashPassword(password), code, new Date().toISOString(), email);
   const token = newToken();
   db.prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?,?,?,?)')
     .run(token, info.lastInsertRowid, new Date().toISOString(), new Date(Date.now() + 180 * 864e5).toISOString());
@@ -124,10 +139,65 @@ app.post('/api/auth/login', authLimit, (req, res) => {
   const token = newToken();
   db.prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?,?,?,?)')
     .run(token, u.id, new Date().toISOString(), new Date(Date.now() + 180 * 864e5).toISOString());
-  res.json({ token, userId: u.id, name: u.name, friendCode: u.friend_code });
+  res.json({ token, userId: u.id, name: u.name, friendCode: u.friend_code, hasEmail: !!u.email });
 });
 
-app.get('/api/auth/me', auth, (req, res) => res.json(pub(req.user)));
+app.get('/api/auth/me', auth, (req, res) => {
+  const u = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+  res.json(pub(u));
+});
+
+// ---------- Passwort vergessen (KAY 05.12.) ----------
+// Code per Mail an die Konto-Adresse; Konten ohne Mail -> Admin (DART_ADMIN_MAIL).
+// Antwort immer gleich (keine Konto-Aufzaehlung). Code: 6 Ziffern, 15 Min, max 5 Versuche.
+const forgotLimit = rateLimit(5, 15 * 60000, req => 'forgot:' + req.ip);
+const codeHash = (uid, code) => createHash('sha256').update(uid + ':' + code).digest('hex');
+app.post('/api/auth/forgot', forgotLimit, (req, res) => {
+  const ident = String(req.body?.name || '').trim();
+  const generic = { ok: true, message: 'Wenn das Konto existiert, ist ein Code per E-Mail unterwegs.' };
+  if (!ident) return res.status(400).json({ error: 'Name oder E-Mail angeben' });
+  const u = db.prepare('SELECT * FROM users WHERE lower(name) = lower(?) OR email = ?').get(ident, normMail(ident));
+  if (!u) return res.json(generic);
+  const to = u.email || process.env.DART_ADMIN_MAIL;
+  if (!to) return res.json(generic);
+  const code = String(randomInt(0, 1e6)).padStart(6, '0');
+  db.prepare('UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0').run(u.id);
+  db.prepare('INSERT INTO password_resets (user_id, code_hash, expires_at, created_at) VALUES (?,?,?,?)')
+    .run(u.id, codeHash(u.id, code), new Date(Date.now() + 15 * 60000).toISOString(), new Date().toISOString());
+  const r = sendMail(to, 'DartPro: Dein Code für ein neues Passwort', resetMailHtml(u.name, code, { viaAdmin: !u.email }));
+  if (!r.ok) console.error('forgot-mail fehlgeschlagen', u.id, r.error);
+  res.json(generic);
+});
+
+app.post('/api/auth/reset', authLimit, (req, res) => {
+  const ident = String(req.body?.name || '').trim();
+  const code = String(req.body?.code || '').replace(/\D/g, '');
+  const password = String(req.body?.password || '');
+  if (password.length < 8) return res.status(400).json({ error: 'Passwort: mindestens 8 Zeichen' });
+  const u = db.prepare('SELECT * FROM users WHERE lower(name) = lower(?) OR email = ?').get(ident, normMail(ident));
+  const bad = () => res.status(400).json({ error: 'Code falsch oder abgelaufen' });
+  if (!u || code.length !== 6) return bad();
+  const r = db.prepare('SELECT * FROM password_resets WHERE user_id = ? AND used = 0 ORDER BY id DESC LIMIT 1').get(u.id);
+  if (!r || r.expires_at < new Date().toISOString() || r.attempts >= 5) return bad();
+  if (r.code_hash !== codeHash(u.id, code)) {
+    db.prepare('UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?').run(r.id);
+    return bad();
+  }
+  db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(r.id);
+  db.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').run(hashPassword(password), u.id);
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id); // ueberall abmelden (Standard nach Reset)
+  const token = newSession(u.id);
+  res.json({ token, userId: u.id, name: u.name, friendCode: u.friend_code, hasEmail: !!u.email });
+});
+
+app.put('/api/auth/email', auth, (req, res) => {
+  const email = normMail(req.body?.email);
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Ungültige E-Mail' });
+  const other = db.prepare('SELECT id FROM users WHERE email = ? AND id <> ?').get(email, req.user.id);
+  if (other) return res.status(409).json({ error: 'E-Mail wird schon verwendet' });
+  db.prepare('UPDATE users SET email = ? WHERE id = ?').run(email, req.user.id);
+  res.json({ ok: true, email: maskMail(email) });
+});
 
 // ---------- Freunde ----------
 app.get('/api/friends', auth, (req, res) => {

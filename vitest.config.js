@@ -13,7 +13,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     // API-Tests laufen gegen In-Memory-SQLite (unabhaengig von lokalen Dateien)
-    env: { DART_DB_PATH: ':memory:' },
+    env: { DART_DB_PATH: ':memory:', DART_RATELIMIT_MULT: '50' },
     fileParallelism: false
   }
 });

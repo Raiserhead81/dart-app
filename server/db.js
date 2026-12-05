@@ -67,5 +67,19 @@ export function openDb(path) {
   `);
   // Bestehende diag-Tabelle nachrusten (Fehler = Spalte existiert schon, ignorieren)
   try { db.exec('ALTER TABLE diag ADD COLUMN img TEXT'); } catch (e) {}
+  // KAY 05.12.: E-Mail am Konto (Passwort vergessen) + Reset-Codes
+  try { db.exec('ALTER TABLE users ADD COLUMN email TEXT'); } catch (e) {}
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS password_resets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      code_hash TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      used INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_resets_user ON password_resets(user_id, used);
+  `);
   return db;
 }
