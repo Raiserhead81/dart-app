@@ -645,3 +645,5 @@ html, body { background: #0c1712; }
 /* Spiel ohne Seiten-Scroll: unten nur Platz fuer die Leiste; Abstand Karten -> Tastenfeld */
 .view.view-game { padding-bottom: calc(var(--nav-h) + 6px) !important; }
 .view-game .pad { margin-top: 10px !important; }
+/* Spiel-Titel komplett lesbar (501 · D-Out · FT3) */
+.gtop .glabel { letter-spacing: .02em !important; font-size: 12px !important; white-space: nowrap; overflow: visible !important; text-overflow: clip !important; flex: 1 1 auto; min-width: 0; }
