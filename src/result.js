@@ -50,7 +50,12 @@ export function buildX01GameRecord(state, meta = {}) {
     const dubs = { hits: 0, attempts: 0 };
     const co = { hits: 0, attempts: 0 };
     for (const v of visits) {
-      if (v.phase === 'finish') {
+      if (v.atDouble != null) {
+        // KAY 05.12.: echte Doppel-Quote: Darts aufs Doppel vs. Checkouts
+        dubs.attempts += v.atDouble;
+        if (v.hit) dubs.hits++;
+        if (v.atDouble > 0) { co.attempts++; if (v.hit) co.hits++; }
+      } else if (v.phase === 'finish') { // Alt-Daten ohne atDouble
         dubs.attempts += v.darts;
         dubs.hits += v.doubleHits;
         co.attempts++;

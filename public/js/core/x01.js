@@ -80,6 +80,7 @@ function pushVisit(state, p, hit) {
     darts,
     codes: leg.visit.slice(), // Wurf-Codes der Aufnahme (fuer Wuerfe-Anzeige)
     doubleHits: leg.visitThrows.filter(t => isDoubleLike(t)).length,
+    atDouble: leg.visitThrows.filter(t => t.atD).length, // Darts aufs Doppel (Checkout-Chancen)
     phase: (hit || (leg.visitStart <= 50 && state.doubleOut)) ? 'finish' : 'score',
     hit
   });
@@ -124,11 +125,15 @@ export function applyDart(state, thr) {
     leg.started[p] = true;
   }
 
+  // KAY 05.12.: Doppel-Versuch = Rest vor diesem Dart ist mit EINEM Dart checkbar (2-40 gerade, 50)
+  const restVor = leg.remaining[p];
+  const atD = !!state.doubleOut && (restVor === 50 || (restVor >= 2 && restVor <= 40 && restVor % 2 === 0));
+
   if (isBust(state, leg.remaining[p], t)) {
-    state.throws[p].push({ ...t, bust: true, leg: leg.legNo });
+    state.throws[p].push({ ...t, bust: true, leg: leg.legNo, atD });
     leg.dartsInLeg[p]++;
     leg.visit.push(t.c);
-    leg.visitThrows.push(t);
+    leg.visitThrows.push({ ...t, atD });
     leg.remaining[p] = leg.visitStart;
     pushVisit(state, p, false); // Bust-Aufnahme zaehlt 0 Punkte
     endVisit(state);
@@ -136,10 +141,10 @@ export function applyDart(state, thr) {
   }
 
   leg.remaining[p] -= t.v;
-  state.throws[p].push({ ...t, leg: leg.legNo });
+  state.throws[p].push({ ...t, leg: leg.legNo, atD });
   leg.dartsInLeg[p]++;
   leg.visit.push(t.c);
-  leg.visitThrows.push(t);
+  leg.visitThrows.push({ ...t, atD });
 
   if (leg.remaining[p] === 0) {
     const dartsUsed = leg.dartsInLeg[p];

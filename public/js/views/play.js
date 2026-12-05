@@ -518,7 +518,6 @@ function heatCounts(session, i) {
 // KAY 05.12.: Zahlen des laufenden Spiels fuer den Spieler am Zug (neben dem Trefferbild)
 function miniStats(st, i) {
   const vs = st.visits.filter(v => v.p === i);
-  const fin = vs.filter(v => v.phase === 'finish');
   const avg = averages(st, i).match;
   const f = (v) => v != null ? String(v).replace('.', ',') : '–';
   return [
@@ -527,7 +526,7 @@ function miniStats(st, i) {
     ['100+', String(vs.filter(v => v.points >= 100 && v.points < 140).length)],
     ['140+', String(vs.filter(v => v.points >= 140 && v.points < 180).length)],
     ['180', String(vs.filter(v => v.points === 180).length)],
-    ['Checkout', fin.length ? `${fin.filter(v => v.hit).length}/${fin.length}` : '–']
+    ['Doppel', (() => { const a = vs.reduce((n, v) => n + (v.atDouble || 0), 0); const h = vs.filter(v => v.hit).length; return a ? `${h}/${a}` : '–'; })()]
   ];
 }
 function statGrid(st, i) {

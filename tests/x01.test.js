@@ -291,3 +291,22 @@ describe('Visit-Codes (Wuerfe-Anzeige 2+ Spieler, Crash-Fix 05.12.)', () => {
     expect(v.codes).toHaveLength(2);
   });
 });
+
+describe('Doppel-Versuche (atDouble, KAY 05.12.)', () => {
+  it('zaehlt nur Darts mit Einzel-Dart-Finish-Rest als Doppelversuch, Check = Treffer', async () => {
+    const { newX01, applyDart } = await import('../src/x01.js');
+    const { makeThrow } = await import('../src/segments.js');
+    const st = newX01({ players: ['A'], start: 101, doubleOut: true });
+    // 101: T20 (41 rest, kein Versuch), S1 (40, kein Versuch: Rest VOR dem Dart war 41), S20 -> 20
+    applyDart(st, makeThrow('triple', 20));
+    applyDart(st, makeThrow('single', 1));
+    applyDart(st, makeThrow('single', 20)); // Rest vorher 40 -> Versuch 1
+    // Rest 20: D5 daneben -> 10 (Versuch 2), D5 Check (Versuch 3)
+    applyDart(st, makeThrow('single', 10)); // Rest vorher 20 -> Versuch, Rest 10
+    applyDart(st, makeThrow('double', 5));  // Rest vorher 10 -> Versuch, Check
+    const vs = st.visits.filter(v => v.p === 0);
+    expect(vs[0].atDouble).toBe(1);
+    expect(vs[1].atDouble).toBe(2);
+    expect(vs[1].hit).toBe(true);
+  });
+});
