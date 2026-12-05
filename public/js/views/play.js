@@ -417,8 +417,10 @@ function buildPad(view, session) {
   // DOUBLE/TRIPLE gelten fuer genau einen Wurf, danach automatisch wieder Single.
   const pad = view.querySelector('#pad');
   if (!pad) return;
-  session.padMode = session.padMode || 'single';
-  pad.dataset.mode = session.padMode;
+  // Jeder Neuaufbau (neues Spiel, Spielerwechsel, App-Neustart) startet in Single:
+  // ein gespeichertes DOUBLE/TRIPLE darf nie den ersten Wurf verfaelschen.
+  session.padMode = 'single';
+  pad.dataset.mode = 'single';
   const setMode = (m) => {
     session.padMode = m;
     pad.dataset.mode = m;
@@ -573,6 +575,12 @@ function matchPoint(st, p) {
 }
 
 function doThrow(session, t, { rerenderView } = {}) {
+  // Verzoegertes Neuzeichnen (Wechsel-Pause) nur, solange der Spiel-Tab noch offen ist:
+  // sonst malt der Timer das Spiel in Training/Statistik hinein.
+  if (rerenderView) {
+    const rv = rerenderView;
+    rerenderView = () => { const n = location.hash.replace(/^#\/?/, '').split('/')[0]; if (!n || n === 'play') rv(); };
+  }
   const st = session.state;
   pushSnapshot(session.snapshots, st);
   // MURMEL-FIX: laufende Ansage zu Ende spielen, nur WARTENDE verwerfen (früher:
@@ -583,6 +591,7 @@ function doThrow(session, t, { rerenderView } = {}) {
 
   const p = st.current;
   const restBefore = st.leg.remaining[p];
+  const visitBefore = st.leg.visit.slice(); // Wuerfe der laufenden Aufnahme vor diesem Dart
   const legVisitStartBefore = st.leg.visitStart;
   const dartsInVisit = st.leg.visit.length;
   const forMatch = matchPoint(st, p);
@@ -601,22 +610,22 @@ function doThrow(session, t, { rerenderView } = {}) {
   // dieses Live-Paint wuerde die 3. Wurfzahl NIE erscheinen (DOM stammt vom Rerender
   // des Vor-Darts). Zeichne die 3 Pills aus den visitLabels, BEVOR der Hold laeuft.
   if (rerenderView && (ev.type !== 'ok') && (ev.type !== 'noin')) {
+    // KAY 05.12. v3: Die 3 Wuerfe stehen jetzt IN der Spielerzeile (kein Extra-Balken,
+    // der das Tastenfeld verschiebt). Waehrend des Holds die Zellen der aktiven Zeile fuellen.
     try {
-      const vb = document.querySelector('#visitbar');
-      if (vb) {
-        const labels = (session.visitLabels || []).slice(0, 3);
-        vb.innerHTML = '';
-        for (let i = 0; i < 3; i++) vb.append(el('div', { class: 'dartpill' + (labels[i] ? '' : ' empty') }, labels[i] || '·'));
-      }
+      const row = view.querySelectorAll('.pc-row')[p];
+      const cells = row ? row.querySelectorAll('.pc-t') : [];
+      const codes = [...visitBefore, t.c].slice(0, 3);
+      cells.forEach((c, k) => { c.textContent = codes[k] || ''; c.classList.toggle('on', !!codes[k]); });
     } catch (e) { /* egal */ }
-    // KAY 02.12.: Kombis SOFORT nach dem 3. Dart (vor dem Turn-Hold), nicht erst nach dem Wechsel.
+    // Checkout-Hinweis nach dem 3. Dart in die Statuszeile (kein Layout-Sprung)
     const restEnd = (ev.type === 'bust') ? restBefore : restAfter;
-    if (restEnd >= 2 && restEnd <= 170 && st.doubleOut) {
-      paintBanner(view, restEnd, 3, forMatch, st.players[p] ? st.players[p].name : '');
-    } else {
-      const co = view.querySelector('#coline');
-      if (co) co.innerHTML = '';
+    const slco = view.querySelector('#statusline .sl-co');
+    if (slco) slco.textContent = '';
+    if (ev.type === 'bust') {
+      const sl = view.querySelector('#statusline'); if (sl) sl.firstChild.textContent = 'Bust, keine Punkte';
     }
+    void forMatch;
   }
 
   if (ev.type === 'bust') {

@@ -1,5 +1,6 @@
 // DartPro App-Kern: State, Router, Boot.
 
+import { applyTheme, getTheme } from '/js/theme.js';
 import { load, persist } from '/js/core/storage.js';
 import { configureCaller } from '/js/caller-voice.js';
 import { startUpdateWatcher } from '/js/update.js';
@@ -50,6 +51,9 @@ export function rerender() {
   const { name, arg } = currentRoute();
   const view = document.getElementById('view');
   view.innerHTML = '';
+  // Spiel-Klassen/-Inline-Styles nicht in andere Tabs mitschleppen
+  view.className = 'view';
+  view.removeAttribute('style');
   document.querySelectorAll('.rail a[data-nav]').forEach(a => {
     a.classList.toggle('active', a.dataset.nav === name);
   });
@@ -130,6 +134,7 @@ window.addEventListener('orientationchange', fitGameScreen);
 rerender();
 const bootHint = document.getElementById('boot-hint');
 if (bootHint) bootHint.remove();
+applyTheme(getTheme());
 const bootCss = document.getElementById('bootcss');
 if (bootCss) bootCss.remove();
 

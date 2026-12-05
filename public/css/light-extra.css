@@ -1,0 +1,7 @@
+/* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
+:where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
+:where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }
+:where(html.light) .padgrid7 .padkey { box-shadow: 0 1px 0 #d8cbab !important; }
+:where(html.light) .sb-circle::after, html.light .pc-left .sb-circle { filter: none !important; }
+:where(html.light) .rail { background: rgba(255,250,240,.96) !important; }
+:where(html.light) ::placeholder { color: #8a8f80 !important; }

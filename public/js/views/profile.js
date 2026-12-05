@@ -1,5 +1,6 @@
 // Profil & Einstellungen: Profile, Export/Import, Caller-Einstellungen, App-Info.
 
+import { getTheme, setTheme } from '/js/theme.js';
 import { addProfile, setActiveProfile, exportJSON, importJSON, MAX_PROFILES } from '/js/core/storage.js';
 import { el, icon, toast, download } from '/js/util.js';
 import { store, rerender } from '/js/app.js';
@@ -304,6 +305,13 @@ export function renderProfile(view) {
 
   const installiert = standalone || store.state.settings.installed;
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' Einstellungen'));
+  // KAY 05.12.: Darstellung Hell/Dunkel (umschaltbar, wird gemerkt)
+  const themeSeg = el('div', { class: 'theme-seg', role: 'radiogroup', 'aria-label': 'Darstellung' },
+    ...[['dark', 'Dunkel', 'i-moon'], ['light', 'Hell', 'i-sun']].map(([t, label, ic]) =>
+      el('button', { type: 'button', role: 'radio', 'aria-checked': String(getTheme() === t), class: 'theme-opt' + (getTheme() === t ? ' on' : ''),
+        onclick: () => { if (getTheme() === t) return; setTheme(t); themeSeg.querySelectorAll('.theme-opt').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); },
+        'data-t': t }, icon(ic), label)));
+  card.append(blockTitel('Darstellung'), themeSeg);
   // App installieren: PWA (Primär) + APK (Sekundär) in einem Block
   card.append(
     blockTitel(installiert ? 'App' : 'Als App installieren'),

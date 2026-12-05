@@ -723,7 +723,7 @@ html, body { background: #0c1712; }
 .padact .padkey { font-size: 15px !important; font-weight: 900 !important; letter-spacing: .04em; border-radius: 10px !important; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .padact .padkey .ic { width: 18px; height: 18px; }
 .padact .miss { background: #1d3226 !important; border: 1px solid #33503d !important; color: #f3ecdb !important; font-size: 21px !important; }
-.padact .dbl { background: #b07a3a !important; border: 1px solid #b07a3a !important; color: #fff7e8 !important; }
+.padact .dbl { background: #b07a3a !important; border: 1px solid #b07a3a !important; color: #1a160c !important; }
 .padact .trp { background: #a0522d !important; border: 1px solid #a0522d !important; color: #fff7e8 !important; }
 .padact .back { background: #6e2a2a !important; border: 1px solid #6e2a2a !important; color: #fff1ea !important; }
 .padact .dbl.on, .padact .trp.on { box-shadow: 0 0 0 3px #f3ecdb inset !important; filter: brightness(1.15); }
@@ -733,3 +733,8 @@ html, body { background: #0c1712; }
 .pad[data-mode="triple"] .padgrid7 .padkey::before { content: "T"; font-size: .55em; opacity: .8; margin-right: 1px; }
 .pad[data-mode="triple"] .padgrid7 .padkey.bullkey { opacity: .35; }
 .pad[data-mode="double"] .padgrid7 .padkey.bullkey::before { content: "D"; }
+/* KAY 05.12.: Darstellung-Umschalter */
+.theme-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 14px; background: #0c1712; border: 1px solid #26402f; margin: 6px 0 4px; }
+.theme-opt { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 10px; font-weight: 900; font-size: 14px; color: #aab09f; }
+.theme-opt.on { background: #c9ab72; color: #1a160c; }
+.view-game .visitbar, .view-game #coline { display: none !important; }

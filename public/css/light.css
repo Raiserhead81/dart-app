@@ -1,0 +1,179 @@
+/* AUTOMATISCH ERZEUGT von bin/gen-light.js aus app.css. Nicht von Hand aendern. */
+html.light{color-scheme:light}
+html.light{--bg:#f4efe2;--bg-soft:#fbf5e8;--card:#fffaf0;--card-2:#eee5d1;--ink:#15271d;--muted:#5c6858;--line:#ddd1b5;--accent:#85621f}
+html.light{background:#f4efe2}
+:where(html.light) :focus-visible{outline:2px solid #a37d36}
+:where(html.light) .muted{color:#5c6858}
+:where(html.light) .wl{color:#b0303f}
+:where(html.light) .badge,:where(html.light) .progchip{border:1.5px solid #a37d36}
+:where(html.light) .progchip{border-color:#b8a885;color:#2d3c32}
+:where(html.light) .rebadge{border:1px solid #a37d36}
+:where(html.light) .btn.primary{background:#c9ab72;border-color:#a37d36}
+:where(html.light) .btn.secondary{border:1.5px solid #b8a885;color:#2d3c32}
+:where(html.light) .sc-progress .bar{background:#c9ab72}
+:where(html.light) .sb-row.active{border-color:#a37d36;box-shadow:inset 0 0 0 1.5px #a37d36}
+:where(html.light) .sb-pname{color:#15271d}
+:where(html.light) .legbox.won{background:#c9ab72;border-color:#a37d36}
+:where(html.light) .sb-t{background:#fffdf7;color:#15271d}
+:where(html.light) .active .sb-t{background:#c9ab72}
+:where(html.light) .sb-rest{text-shadow:0 0 24px rgba(163,125,54,.35)}
+:where(html.light) .checkout-banner{border-left:4px solid #a37d36}
+:where(html.light) .co-main{color:#15271d}
+:where(html.light) .dartpill{background:#c9ab72}
+:where(html.light) .padkey{background:#fffdf7;color:#15271d}
+:where(html.light) .padkey.hot{border-color:#a37d36}
+:where(html.light) .padkey.miss{color:#b0303f}
+:where(html.light) .padmode{background:#fffdf7;color:#15271d}
+:where(html.light) .padmode.on{background:#c9ab72;border-color:#a37d36}
+:where(html.light) .setup-logo{color:#15271d}
+:where(html.light) .chip{border:1.5px solid #b8a885;color:#2d3c32}
+:where(html.light) .chip.on{background:#c9ab72;border-color:#a37d36}
+:where(html.light) .spinput{background:#eee5d1}
+:where(html.light) .herominis .num{color:#15271d}
+:where(html.light) .kpi .num{color:#15271d}
+:where(html.light) .weekbars .wv,:where(html.light) .weekbar .wv{background:#c9ab72}
+:where(html.light) .bench-lvl.gold{background:#c9ab72}
+:where(html.light) .record{border-color:#a37d36;border-left:4px solid #a37d36}
+:where(html.light) .heatseg.h4{background:#c9ab72}
+:where(html.light) .cmrow .bar .fill,:where(html.light) .cmrow .fill{background:#c9ab72}
+:where(html.light) .bigevent{background:rgba(244,239,226,.94)}
+:where(html.light) .goldburst i{background:#c9ab72}
+:where(html.light) .cta-bar{background: linear-gradient(to top, #f4efe2 60%, rgba(244,239,226,0)) !important}
+:where(html.light) .setup-kicker,:where(html.light) .sect-head{color: #52604f !important}
+:where(html.light) .sb-circle-num{color: #85621f}
+:where(html.light) .sb-meta{border-top: 1px solid #ddd1b5}
+:where(html.light) .sb-kpi{background: #eee5d1;border: 1px solid #ddd1b5;color: #2d3c32}
+:where(html.light) .sb-kpi.last{color: #85621f;border-color: #d6c49c}
+:where(html.light) .sb-t{background: #fffdf7 !important;color: #15271d !important;border: 1px solid #ddd1b5 !important}
+:where(html.light) .sb-row.active .sb-t{border-color: #a37d36 !important}
+:where(html.light) .sb-pname{color: #15271d}
+:where(html.light) .sb-leglabel{color: #5c6858}
+:where(html.light) .legbox.won{border-color: #a37d36}
+:where(html.light) .sb-circle circle{filter: drop-shadow(0 0 6px rgba(163,125,54,.4))}
+:where(html.light) .sb-circle-num{color: #85621f}
+:where(html.light) .sb-t{background: #fffdf7;color: #15271d;border: 1px solid #ddd1b5}
+:where(html.light) .sb-row.active .sb-t{border-color: #a37d36}
+:where(html.light) .sb-row{background: #fffaf0}
+:where(html.light) .sb-row.active{box-shadow: inset 0 0 0 1.5px #a37d36;background: #fbf5e8}
+:where(html.light) .sb-meta{border-top: 1px solid #ddd1b5}
+:where(html.light) .sb-kpi{background: #eee5d1;border: 1px solid #ddd1b5;color: #2d3c32}
+:where(html.light) .sb-kpi.last{color: #85621f;border-color: #d6c49c}
+:where(html.light) .co-mini{color: #85621f}
+:where(html.light) .cta-bar{background: linear-gradient(to top, #f4efe2 60%, rgba(244,239,226,0))}
+:where(html.light) .setup-card .chip{color: #2d3c32;border: 1.5px solid #b8a885}
+:where(html.light) .spinput{background: #eee5d1;border: 1.5px solid #cdbf9f}
+:where(html.light) .spinput input{color: #15271d}
+:where(html.light) .setup-hero .setup-logo{color: #15271d}
+:where(html.light) .previewtile::after{color: #5f6857}
+:where(html.light) .previewtile{background: #fbf5e8;border: 1px solid #ddd1b5}
+:where(html.light) .previewtile .kicker{color: #5c6858}
+:where(html.light) .previewtile .num{color: #85621f}
+:where(html.light) .rail a.active{color: #85621f}
+:where(html.light) .rail a{color: #2d3c32}
+:where(html.light) .rail a .ic{color: #22332a}
+:where(html.light) .rail a.active .ic{color: #85621f}
+:where(html.light) h2,:where(html.light) h3,:where(html.light) .panel h2,:where(html.light) .panel h3,:where(html.light) .sheet-head,:where(html.light) .stathero-name{color: #15271d !important}
+:where(html.light) .panel .sub,:where(html.light) .small,:where(html.light) .muted,:where(html.light) .kicker,:where(html.light) .sub{color: #52604f !important}
+:where(html.light) .btn,:where(html.light) .gbtn{color: #15271d !important;background: #eee5d1 !important;border: 1.5px solid #b8a885 !important}
+:where(html.light) .btn.primary{border-color: #a37d36 !important}
+:where(html.light) .listitem,:where(html.light) .drill,:where(html.light) .benchrow{background: #fbf5e8 !important;border: 1px solid #ddd1b5 !important;color: #2d3c32 !important}
+:where(html.light) .chip{border: 1.5px solid #b8a885 !important;color: #2d3c32 !important}
+:where(html.light) .chip.on{border-color: #a37d36 !important}
+:where(html.light) .panel{background: #fffaf0 !important;border: 1px solid #ddd1b5 !important}
+:where(html.light) .setup-card .sect-head{border-top: 1px solid #ddd1b5}
+:where(html.light) .techcard,:where(html.light) .plancard,:where(html.light) .benchrow{background: #fbf5e8 !important;border: 1px solid #ddd1b5 !important}
+:where(html.light) .techcard h3,:where(html.light) .plancard-title{color: #15271d !important}
+:where(html.light) .planpass{color: #85621f;border: 1px solid #d6c49c}
+:where(html.light) .planworld{color: #23874a;border: 1px solid #d9ecdc}
+:where(html.light) ul,:where(html.light) .plancard ul{color: #2d3c32}
+:where(html.light) ul li{color: #2d3c32}
+:where(html.light) .panel .sub{color: #5f6857 !important}
+:where(html.light) .footline a{color: #85621f !important}
+:where(html.light) .gbtn.cam.on{border-color: #a37d36 !important}
+:where(html.light) .padmode{color: #15271d !important}
+:where(html.light) .sb-throws{border: 1px dashed #cdbf9f}
+:where(html.light) .sb-throws-label{color: #5f6857}
+:where(html.light) .sb-row.active .sb-throws{border-color: #d6c49c}
+:where(html.light) .sb-throws-label{color: #5c6858 !important}
+:where(html.light) .sb-circle{filter: drop-shadow(0 0 10px rgba(163,125,54,.3))}
+:where(html.light) .sb-circle::before{color: #5f6857}
+:where(html.light) .sb-kpi{border-color: #cdbf9f !important}
+:where(html.light) .sb-circle::before{color: #52604f !important}
+:where(html.light) .rail a.active{box-shadow: 0 0 12px rgba(163,125,54,.4)}
+:where(html.light) .sb-kpi.last{color: #2d3c32 !important;border-color: #cdbf9f !important;background: #eee5d1 !important}
+:where(html.light) .padkey.hot{border-color: #b8a885 !important;color: #15271d !important;background: #eee5d1 !important}
+:where(html.light) .sb-circle::before{color: #85621f !important}
+:where(html.light) .sb-circle::before{color: #15271d !important}
+:where(html.light) .padmode.on{background: #eee5d1 !important;color: #85621f !important;border: 1.5px solid #d6c49c !important}
+:where(html.light) .padkey.miss{border-color: #f6dcdc !important;color: #a83232 !important;background: #fffaf0 !important}
+:where(html.light) .sb-row.active .sb-throws{border-color: #cdbf9f !important}
+:where(html.light) .sb-row.active .sb-t{background: #eee5d1 !important;color: #85621f !important;border: 1px solid #d6c49c !important}
+:where(html.light) .view h1,:where(html.light) .view h2,:where(html.light) .view h3{color: #15271d !important}
+:where(html.light) .view .kicker,:where(html.light) .view .sub{color: #5c6858 !important}
+:where(html.light) .panel,:where(html.light) .techcard,:where(html.light) .plancard,:where(html.light) .benchrow,:where(html.light) .sheet{background: #fffaf0 !important;border: 1px solid #ddd1b5 !important}
+:where(html.light) .listitem,:where(html.light) .drill,:where(html.light) .benchrow{background: #fbf5e8 !important;border: 1px solid #ddd1b5 !important;color: #2d3c32 !important}
+:where(html.light) .kpi,:where(html.light) .hero-kpi,:where(html.light) .hero-num,:where(html.light) .heromini{color: #85621f !important}
+:where(html.light) .hero-sub,:where(html.light) .wh-sub,:where(html.light) .wh-note{color: #5c6858 !important}
+:where(html.light) .plancard-title{color: #15271d !important}
+:where(html.light) .planpass{color: #85621f !important;border: 1px solid #d6c49c !important}
+:where(html.light) .planworld{color: #23874a !important;border: 1px solid #d9ecdc !important}
+:where(html.light) .serif{color: #15271d !important}
+:where(html.light) .view .small,:where(html.light) .view .muted{color: #5c6858 !important}
+:where(html.light) .btn,:where(html.light) .btn.secondary{background: #eee5d1 !important;color: #15271d !important;border: 1.5px solid #b8a885 !important}
+:where(html.light) .empty{background: #fffaf0 !important;border: 1px solid #ddd1b5 !important;color: #5c6858 !important}
+:where(html.light) .empty h2{color: #15271d !important}
+:where(html.light) .stathero{background: #fffaf0 !important;border: 1px solid #ddd1b5 !important}
+:where(html.light) .stathero-name{color: #85621f !important}
+:where(html.light) .view .kicker,:where(html.light) .view .sub,:where(html.light) .kicker,:where(html.light) .sub{color: #52604f !important}
+:where(html.light) .view h2 + .kicker{color: #5c6858 !important}
+:where(html.light) .plancard ul{color: #2d3c32}
+:where(html.light) .plancard ul li::marker{color: #85621f}
+:where(html.light) .previewtile::after{color: #2d3c32}
+:where(html.light) .weekrow .badge.neg{color: #a83232;border: 1px solid #f6dcdc}
+:where(html.light) .weekrow .badge.pos{color: #23874a;border: 1px solid #d9ecdc}
+:where(html.light) .spinput input{color: #15271d !important}
+:where(html.light) .spinput input::placeholder{color: #5f6857}
+:where(html.light) .spinput:focus-within{border-color: var(--gold, #a37d36)}
+:where(html.light) .setup-warmline{color: #5c6858}
+:where(html.light) .sb-row.dim .sb-circle-num{color: #85621f !important}
+:where(html.light) .pad[data-mode="double"] .padgrid .padkey{border: 1.5px solid #a37d36 !important;color: #85621f !important}
+:where(html.light) .pad[data-mode="triple"] .padgrid .padkey{border-color: #a37d36 !important}
+:where(html.light) .padspecial .padkey:not(.miss){background: #fbf5e8 !important;border: 1.5px solid #cdbf9f !important;color: #15271d !important}
+:where(html.light) .padspecial .padkey.bull{color: #85621f !important;border-color: #d6c49c !important}
+:where(html.light) .spinput input::placeholder{color: #5f6857 !important}
+html.light,:where(html.light) body{background: #f4efe2}
+:where(html.light) .view .field > span{color: #5c6858}
+:where(html.light) .view input[type="text"],:where(html.light) .view input[type="password"],:where(html.light) .view input[type="number"],:where(html.light) .view input[type="email"],:where(html.light) .view input:not([type]){background: #eee5d1 !important;color: #15271d !important;border: 1.5px solid #cdbf9f !important}
+:where(html.light) .view input::placeholder{color: #5f6857 !important}
+:where(html.light) .view input:focus{border-color: #a37d36 !important;box-shadow: 0 0 0 3px rgba(163,125,54,.15) !important}
+:where(html.light) .linkbtn{color: #85621f}
+:where(html.light) .mailbox .mailhint{color: #85621f}
+:where(html.light) .pw-eye{color: #5c6858}
+:where(html.light) .pc-row{background: #fffaf0;border: 1px solid #ddd1b5;border-left: 5px solid var(--pc, #cdbf9f)}
+:where(html.light) .pc-row.active{background: #fbf5e8;border-color: #a37d36;box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 18px rgba(0,0,0,.35)}
+:where(html.light) .pc-left .sb-circle-num{color: #15271d !important}
+:where(html.light) .pc-row.active .pc-left .sb-circle-num{color: #85621f !important}
+:where(html.light) .pc-name{color: #15271d}
+:where(html.light) .pc-t{background: #f4efe2;border: 1px solid #ddd1b5;color: #15271d}
+:where(html.light) .pc-row.active .pc-t{border-color: #b8a885}
+:where(html.light) .pc-row.active .pc-t.on{border-color: #a37d36}
+:where(html.light) .pc-stat{background: #f4efe2;border: 1px solid #ddd1b5}
+:where(html.light) .pc-stat b{color: #15271d}
+:where(html.light) .pc-stat span{color: #5f6857}
+:where(html.light) .pc-stat.avg b{color: #85621f}
+:where(html.light) .statusline{background: #fbf5e8;border: 1px solid #ddd1b5;color: #2d3c32}
+:where(html.light) .statusline b{color: #15271d}
+:where(html.light) .statusline .sl-co{color: #85621f}
+:where(html.light) .padgrid7 .padkey{background: #fffdf7 !important;border: 1px solid #cdbf9f !important;color: #15271d !important}
+:where(html.light) .padgrid7 .padkey.bullkey{color: #85621f !important}
+:where(html.light) .padact .miss{background: #fffdf7 !important;border: 1px solid #cdbf9f !important;color: #15271d !important}
+:where(html.light) .padact .dbl.on,:where(html.light) .padact .trp.on{box-shadow: 0 0 0 3px #15271d inset !important}
+:where(html.light) .theme-seg{background: #f4efe2;border: 1px solid #ddd1b5}
+:where(html.light) .theme-opt{color: #5c6858}
+/* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
+:where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
+:where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }
+:where(html.light) .padgrid7 .padkey { box-shadow: 0 1px 0 #d8cbab !important; }
+:where(html.light) .sb-circle::after, html.light .pc-left .sb-circle { filter: none !important; }
+:where(html.light) .rail { background: rgba(255,250,240,.96) !important; }
+:where(html.light) ::placeholder { color: #8a8f80 !important; }

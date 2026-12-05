@@ -10,6 +10,7 @@ KEY=${KEY:-$HOME/.ssh/gemivo}
 rs() { rsync -az "$@" -e "ssh -i $KEY -o BatchMode=yes" "$SERVER:"; }
 ssho() { ssh -i "$KEY" -o BatchMode=yes "$SERVER" "$@"; }
 
+node bin/gen-light.js >/dev/null
 node bin/sync-src.js >/dev/null
 node bin/stamp.js "${1:-}" >/dev/null 2>&1 || node bin/stamp.js
 
