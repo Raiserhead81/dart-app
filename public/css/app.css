@@ -1035,3 +1035,7 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 /* v6 KAY-FIX: Rail 6 Einträge passen nicht bei 11.5px (Profil 28px ueber Screen) - kompakt */
 .rail a { font-size: 9.5px !important; letter-spacing: .04em !important; min-width: 0; }
 .rail a span { white-space: nowrap; }
+
+/* v6 KAY-FIX: aktive Rail-Pille sichtbar (Haus-Icon war dunkel auf dunkel) */
+.rail a.active { background: linear-gradient(#e2c78f, #c9ab72) !important; border-radius: 10px !important; box-shadow: 0 0 12px rgba(201,171,114,.35); }
+.rail a.active .ic, .rail a.active span { color: #1a160c !important; }

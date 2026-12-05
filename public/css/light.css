@@ -258,6 +258,7 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .chip.on{border-color: #a37d36 !important}
 :where(html.light) .cta-bar{background: #f4efe2 !important}
 :where(html.light) .linkbtn{color: #85621f !important}
+:where(html.light) .rail a.active{box-shadow: 0 0 12px rgba(163,125,54,.35)}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }
