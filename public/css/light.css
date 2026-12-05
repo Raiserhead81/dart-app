@@ -220,6 +220,24 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .ck-table td.ck-col.act{border-left: 1px solid rgba(163,125,54,.25);border-right: 1px solid rgba(163,125,54,.25)}
 :where(html.light) .ck-head th.ck-col.act{color: #85621f}
 :where(html.light) .ck-mark.none .ckm{color: rgba(21,39,29,.28)}
+:where(html.light) .kpi{background:#fffaf0;border:1px solid #ddd1b5}
+:where(html.light) .kpi b{color:#15271d}
+:where(html.light) .kpi.gold b{color:#85621f}
+:where(html.light) .kpi span{color:#5f6857}
+:where(html.light) .tile{background:#fffaf0;border:1px solid #ddd1b5;color:#15271d}
+:where(html.light) .tile:active{background:#fbf5e8}
+:where(html.light) .tile .ic{color:#85621f}
+:where(html.light) .tile span{color:#2d3c32}
+:where(html.light) .tile.resume{border-color:#a37d36}
+:where(html.light) .tile.resume b{color:#85621f}
+:where(html.light) .home-empty{color:#5c6858}
+:where(html.light) .home-head h1{color: #15271d}
+:where(html.light) .home-head span{color: #5f6857}
+:where(html.light) .tile-grid .tile{border-color: #cdbf9f}
+:where(html.light) .tile.big{border-color: #cdbf9f}
+:where(html.light) .tile.big b{color: #15271d}
+:where(html.light) .tile.big span{color: #5f6857}
+:where(html.light) .kpi{border-color: #cdbf9f}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }

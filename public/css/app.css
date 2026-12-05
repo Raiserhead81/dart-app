@@ -907,3 +907,39 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .view-game:has(.ck-table) .pad { margin-top: auto !important; }
 .ck-mark.none .ckm { color: rgba(243,236,219,.28); }
 .ck-tbl thead tr { line-height: 1.2; }
+
+/* v4: Home */
+.view-home {padding:14px 12px calc(76px + env(safe-area-inset-bottom) + 12px); display:flex; flex-direction:column; gap:10px}
+.kpi-row {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.kpi {background:#12211a; border:1px solid #26402f; border-radius:14px; padding:10px 8px; text-align:center}
+.kpi b {display:block; font-size:22px; font-weight:900; color:#f3ecdb; font-variant-numeric:tabular-nums}
+.kpi.gold b {color:#c9ab72}
+.kpi span {font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#8a917f}
+.tile {display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:#12211a; border:1px solid #26402f; border-radius:18px; color:#f3ecdb; font-weight:800; min-height:84px; padding:14px; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.tile:active {background:#15261d}
+.tile .ic {width:26px; height:26px; color:#c9ab72}
+.tile span {font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#d9d0bb}
+.tile-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.tile.big {min-height:150px; flex-direction:row; gap:14px; font-size:15px}
+.tile.big .dart-svg {width:64px; height:64px; flex:0 0 auto}
+.tile.resume {border-color:#c9ab72; background:linear-gradient(#13241b,#0f1d16); min-height:72px; flex-direction:row; justify-content:space-between; padding:0 16px}
+.tile.resume b {color:#c9ab72}
+.home-empty {color:#aab09f; font-size:13px; text-align:center; padding:12px}
+
+/* v4: Home runde 2 */
+.view-home { justify-content: flex-start; }
+.home-head { display: flex; align-items: baseline; gap: 10px; padding: 2px 2px 0; }
+.home-head h1 { font-size: 24px; font-weight: 900; color: #f3ecdb; letter-spacing: -.01em; margin: 0; }
+.home-head span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: #8a917f; }
+.tile-grid { flex: 1 1 auto; }
+.tile-grid .tile { min-height: 108px; border-color: #33503d; }
+.tile.big { min-height: 172px; border-color: #33503d; }
+.tile.big .dart-svg { width: 84px; height: 84px; }
+.tile.big b { font-size: 17px; font-weight: 900; color: #f3ecdb; }
+.tile.big span { font-size: 10px; color: #8a917f; }
+.kpi { border-color: #33503d; }
+.tile.resume { flex: 0 0 auto; }
+
+/* v4: Home runde 3 */
+.tile-grid { grid-auto-rows: minmax(108px, 1fr); align-content: stretch; }
+.tile.big { align-items: center; }

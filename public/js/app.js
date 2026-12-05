@@ -4,6 +4,7 @@ import { applyTheme, getTheme } from '/js/theme.js';
 import { load, persist } from '/js/core/storage.js';
 import { configureCaller } from '/js/caller-voice.js';
 import { startUpdateWatcher } from '/js/update.js';
+import { renderHome } from '/js/views/home.js';
 import { renderPlay } from '/js/views/play.js';
 import { renderOnlineMatch } from '/js/views/onlinematch.js';
 import { renderTraining } from '/js/views/training.js';
@@ -27,6 +28,7 @@ export function activePlayer() {
 }
 
 const routes = {
+  home: renderHome,
   play: renderPlay,
   training: renderTraining,
   stats: renderStats,
@@ -40,7 +42,7 @@ const routes = {
 function currentRoute() {
   const h = location.hash.replace(/^#\/?/, '');
   const [name, ...rest] = h.split('/');
-  return { name: routes[name] ? name : 'play', arg: rest.join('/') };
+  return { name: routes[name] ? name : 'home', arg: rest.join('/') };
 }
 
 export function navigate(hash) { location.hash = hash; }
