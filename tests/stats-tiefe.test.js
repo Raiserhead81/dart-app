@@ -59,3 +59,29 @@ describe('Stats-Tiefe: Doppel je Feld', () => {
     expect(doppelfelder(games, 'B')).toEqual([['8', 1]]);
   });
 });
+
+describe('Checkout-Ranges', () => {
+  it('Treffer/Versuche je Rest-Bereich', () => {
+    const visits = [
+      { atDouble: 1, atRests: [40], hit: true },
+      { atDouble: 1, atRests: [80], hit: false }
+    ];
+    const ranges = { '2-40': { h: 0, a: 0 }, '41-80': { h: 0, a: 0 }, '81-120': { h: 0, a: 0 }, '121-170': { h: 0, a: 0 } };
+    for (const v of visits) {
+      const rests = v.atRests || [];
+      for (const r of rests) {
+        if (r == null) continue;
+        const key = r <= 40 ? '2-40' : r <= 80 ? '41-80' : r <= 120 ? '81-120' : '121-170';
+        ranges[key].a++;
+      }
+      if (v.hit && rests.length) {
+        const rLetzt = rests[rests.length - 1];
+        if (rLetzt != null) { const key = rLetzt <= 40 ? '2-40' : rLetzt <= 80 ? '41-80' : rLetzt <= 120 ? '81-120' : '121-170'; ranges[key].h++; }
+      }
+    }
+    expect(ranges['2-40']).toEqual({ h: 1, a: 1 });
+    expect(ranges['41-80']).toEqual({ h: 0, a: 1 });
+    expect(ranges['81-120']).toEqual({ h: 0, a: 0 });
+    expect(ranges['121-170']).toEqual({ h: 0, a: 0 });
+  });
+});

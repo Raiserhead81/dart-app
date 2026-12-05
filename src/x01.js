@@ -80,6 +80,7 @@ function pushVisit(state, p, hit) {
     codes: leg.visit.slice(), // Wurf-Codes der Aufnahme (fuer Wuerfe-Anzeige)
     doubleHits: leg.visitThrows.filter(t => isDoubleLike(t)).length,
     atDouble: leg.visitThrows.filter(t => t.atD).length, // Darts aufs Doppel (Checkout-Chancen)
+    atRests: leg.visitThrows.filter(t => t.atD).map(t => t.atRest),
     phase: (hit || (leg.visitStart <= 50 && state.doubleOut)) ? 'finish' : 'score',
     hit
   });
@@ -129,10 +130,10 @@ export function applyDart(state, thr) {
   const atD = !!state.doubleOut && (restVor === 50 || (restVor >= 2 && restVor <= 40 && restVor % 2 === 0));
 
   if (isBust(state, leg.remaining[p], t)) {
-    state.throws[p].push({ ...t, bust: true, leg: leg.legNo, atD });
+    state.throws[p].push({ ...t, bust: true, leg: leg.legNo, atD, atRest: atD ? restVor : undefined });
     leg.dartsInLeg[p]++;
     leg.visit.push(t.c);
-    leg.visitThrows.push({ ...t, atD });
+    leg.visitThrows.push({ ...t, atD, atRest: atD ? restVor : undefined });
     leg.remaining[p] = leg.visitStart;
     pushVisit(state, p, false); // Bust-Aufnahme zaehlt 0 Punkte
     endVisit(state);
@@ -140,10 +141,10 @@ export function applyDart(state, thr) {
   }
 
   leg.remaining[p] -= t.v;
-  state.throws[p].push({ ...t, leg: leg.legNo, atD });
+  state.throws[p].push({ ...t, leg: leg.legNo, atD, atRest: atD ? restVor : undefined });
   leg.dartsInLeg[p]++;
   leg.visit.push(t.c);
-  leg.visitThrows.push({ ...t, atD });
+  leg.visitThrows.push({ ...t, atD, atRest: atD ? restVor : undefined });
 
   if (leg.remaining[p] === 0) {
     const dartsUsed = leg.dartsInLeg[p];

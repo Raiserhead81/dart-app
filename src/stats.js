@@ -20,7 +20,8 @@ export const emptyStats = () => ({
   visits: 0,
   board: {},            // Code -> Treffer (Heatmap)
   t20: { hits: 0, darts: 0, pct: null },
-  training: { atcDarts: null, bob27: null, t20Hits: null, shanghai: null }
+  training: { atcDarts: null, bob27: null, t20Hits: null, shanghai: null },
+  ranges: { '2-40': { h: 0, a: 0 }, '41-80': { h: 0, a: 0 }, '81-120': { h: 0, a: 0 }, '121-170': { h: 0, a: 0 } }
 });
 
 export function mergeStats(target, add) {
@@ -66,6 +67,7 @@ export function statsFromResult(result) {
   if (result.first9) { s._first9Pts = result.first9.points; s._first9Darts = result.first9.darts; }
   s.checkout.hits = result.checkouts?.hits || 0;
   s.checkout.attempts = result.checkouts?.attempts || 0;
+  if (result.ranges) for (const k of Object.keys(result.ranges)) { s.ranges[k].h += result.ranges[k].h; s.ranges[k].a += result.ranges[k].a; }
   s.doubles.hits = result.doubles?.hits || 0;
   s.doubles.attempts = result.doubles?.attempts || 0;
   s.counts.c100 = result.counts?.c100 || 0;

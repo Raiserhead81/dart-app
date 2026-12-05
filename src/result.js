@@ -62,6 +62,19 @@ export function buildX01GameRecord(state, meta = {}) {
         if (v.hit) co.hits++;
       }
     }
+    const ranges = { '2-40': { h: 0, a: 0 }, '41-80': { h: 0, a: 0 }, '81-120': { h: 0, a: 0 }, '121-170': { h: 0, a: 0 } };
+    for (const v of visits) {
+      const rests = v.atRests || [];
+      for (const r of rests) {
+        if (r == null) continue;
+        const key = r <= 40 ? '2-40' : r <= 80 ? '41-80' : r <= 120 ? '81-120' : '121-170';
+        ranges[key].a++;
+      }
+      if (v.hit && rests.length) {
+        const rLetzt = rests[rests.length - 1];
+        if (rLetzt != null) { const key = rLetzt <= 40 ? '2-40' : rLetzt <= 80 ? '41-80' : rLetzt <= 120 ? '81-120' : '121-170'; ranges[key].h++; }
+      }
+    }
 
     return {
       player: pl.name,
@@ -73,7 +86,7 @@ export function buildX01GameRecord(state, meta = {}) {
       avg3: totalDarts > 0 ? Math.round(points / totalDarts * 3 * 10) / 10 : null,
       first9: { points: f9p, darts: f9d },
       doubles: dubs,
-      checkouts: co,
+      checkouts: co, ranges,
       counts: { c100, c140, c180 },
       bestVisit: best,
       visits: visits.length

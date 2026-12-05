@@ -2,7 +2,7 @@
 // Alle reine Logik + Statistik-Rohdaten (throws) fuer die Gesamtauswertung.
 
 import { KIND_BULL, KIND_DOUBLE, KIND_TRIPLE, KIND_MISS } from './segments.js';
-import { checkoutTableFull } from './checkout.js';
+import { checkoutTableFull, suggestCheckout } from './checkout.js';
 
 export const TRAINING_TYPES = {
   atc: 'Around the Clock',
@@ -10,7 +10,8 @@ export const TRAINING_TYPES = {
   shanghai: 'Shanghai',
   bob27: "Bob's 27",
   t20: '25 Darts auf T20',
-  checkout: 'Checkout-Training'
+  checkout: 'Checkout-Training',
+  bogey: 'Bogey-Quiz'
 };
 
 export const CHECKOUT_RESTS = [170, 167, 164, 161, 160, 141, 132, 121, 110, 96, 81, 64, 40, 32];
@@ -39,6 +40,15 @@ export function newTraining(type, opts = {}) {
       return { ...base, dartsLeft: 25, hits: 0, score: 0 };
     case 'checkout':
       return { ...base, rests: [...CHECKOUT_RESTS], pos: 0, idx: 0, route: null, routeHits: 0, misses: 0, done: 0 };
+    case 'bogey': {
+      const BOGEYS = [159, 162, 163, 165, 166, 168, 169];
+      const NORMALE = [61, 64, 81, 96, 110, 121, 132, 141, 160, 161, 164, 167, 170, 100, 107, 120, 128, 136, 146, 155];
+      const fragen = [];
+      for (let i = 0; i < 5; i++) fragen.push(BOGEYS[Math.floor(Math.random() * BOGEYS.length)]);
+      for (let i = 0; i < 7; i++) fragen.push(NORMALE[Math.floor(Math.random() * NORMALE.length)]);
+      fragen.sort(() => Math.random() - 0.5);
+      return { ...base, fragen, idx: 0, score: 0, last: null, finished: false };
+    }
     default:
       throw new Error('Unbekanntes Training: ' + type);
   }
@@ -207,7 +217,23 @@ export function trainingSummary(state) {
       return { headline: `Score ${state.score}`, detail: `Doppel ${state.round <= 20 ? state.round : 'Bull'}`, darts: t.length, progress: state.round / 21 };
     case 'checkout':
       return { headline: `${state.done}/${state.rests.length} Reste`, detail: `${state.routeHits} Treffer, ${state.misses} Fehler`, darts: t.length, progress: state.done / state.rests.length, score: state.routeHits, dartsOnTarget: state.routeHits };
+    case 'bogey':
+      return { headline: state.score + '/' + state.fragen.length + ' richtig', detail: 'Frage ' + Math.min(state.idx + 1, state.fragen.length) + '/' + state.fragen.length, darts: state.fragen.length, progress: state.fragen.length ? state.idx / state.fragen.length : 0, score: state.score, richtig: state.score };
     default:
       return { headline: '-', detail: '', darts: t.length, progress: 0 };
   }
+}
+
+const BOGEY_IMPOSSIBLE = new Set([159, 162, 163, 165, 166, 168, 169]);
+
+export function applyBogeyAnswer(state, finishbar) {
+  const rest = state.fragen[state.idx];
+  const echt = !BOGEY_IMPOSSIBLE.has(rest);
+  const richtig = echt === finishbar;
+  if (richtig) state.score++;
+  state.last = { rest, richtig, route: echt ? (suggestCheckout(rest, 3) || []).join(' ') : 'nicht finishbar' };
+  state.idx++;
+  state.throws.push({ p: state.player, c: 'quiz', k: finishbar ? 'ja' : 'nein', n: rest, v: richtig ? 1 : 0 });
+  if (state.idx >= state.fragen.length) { state.finished = true; return { type: 'done', message: state.score + ' von ' + state.fragen.length + ' richtig' }; }
+  return { type: 'ok' };
 }

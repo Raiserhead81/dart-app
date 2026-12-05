@@ -459,6 +459,27 @@ export function renderStats(view, arg) {
     }
   }
 
+
+  // E1: SEKTION 10 Checkout nach Rest
+  card.append(sect('Checkout nach Rest', 10));
+  const rg = stats.ranges || {};
+  const rgKeys = ['2-40', '41-80', '81-120', '121-170'];
+  const rgDaten = rgKeys.map(k => [k, rg[k] || { h: 0, a: 0 }]).filter(([, d]) => d.a > 0);
+  if (!rgDaten.length) {
+    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, 'Noch keine Checkout-Versuche je Rest-Bereich (neue Spiele liefern die Werte).'));
+  } else {
+    const maxA = Math.max(...rgDaten.map(([, d]) => d.a));
+    for (const [k, d] of rgDaten) {
+      const pctW = Math.round(d.h / d.a * 100);
+      card.append(el('div', { class: 'row', style: 'align-items:center;gap:8px;margin:4px 0' },
+        el('span', { style: 'font-weight:900;min-width:62px;font-variant-numeric:tabular-nums' }, k),
+        el('div', { style: 'height:8px;border-radius:4px;background:linear-gradient(90deg,#e2c78f,#c9ab72);width:' + Math.max(2, Math.round(d.a / maxA * 100)) + '%;flex:0 0 auto;min-width:2px' }),
+        el('span', { style: 'font-weight:800;min-width:56px;font-variant-numeric:tabular-nums' }, pctW + '%'),
+        el('span', { style: 'font-variant-numeric:tabular-nums;' + ZWEIT }, d.h + '/' + d.a)));
+    }
+    card.append(el('div', { style: ZWEIT + ';margin-top:4px' }, 'Treffer je Rest-Bereich beim Doppel-Versuch, Balkenlaenge = Anzahl Versuche.'));
+  }
+
   view.append(kicker, h1, card);
   animateStatsFx(view);
 }

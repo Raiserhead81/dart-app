@@ -20,6 +20,18 @@ export function analysePlayer(stats) {
     else if (p >= 40) out.strengths.push(id('checkout', `Checkout ${p}%`, `${stats.checkout.hits}/${stats.checkout.attempts} Aufnahmen sauber beendet.`, 7));
   }
 
+  // E2: Finish-Rate je Rest-Bereich (Range-Diagnose) - Coach-Layer
+  const rg = stats.ranges || {};
+  const rgDefs = [['2-40', 'kleinen Resten'], ['41-80', 'Mittelresten'], ['81-120', 'hohen Resten'], ['121-170', 'Maximalresten']];
+  for (const [k, name] of rgDefs) {
+    const d = rg[k];
+    if (!d || d.a < 4) continue;
+    const p = Math.round(d.h / d.a * 100);
+    const ziel = k === '2-40' ? 45 : k === '41-80' ? 30 : 15;
+    if (p < ziel * 0.5) out.weaknesses.push(id('checkout', `Finish-Schwäche bei ${name} (${p}%)`, `Nur ${d.h} von ${d.a} Finish-Versuchen bei Resten ${k} verwandelt (Ziel: ${ziel}%). Gezielt Routen für ${name} trainieren.`, k === '2-40' ? 9 : 6));
+    else if (p >= ziel) out.strengths.push(id('checkout', `Stark bei ${name} (${p}%)`, `${d.h}/${d.a} Finish-Versuche bei Resten ${k} verwandelt (Ziel: ${ziel}%).`, 5));
+  }
+
   // 3-Dart-Average
   if (stats.darts >= 60 && stats.avg3 != null) {
     const a = stats.avg3;

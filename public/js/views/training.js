@@ -1,7 +1,7 @@
 // Training: Wochenplan (aus Schwaechen), echte Benchmarks, 6 Drills mit Regelwerk,
 // Technik-Grundlagen (6 Kapitel mit Line-Art), Start der Drills.
 
-import { newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES } from '/js/core/training.js';
+import { applyBogeyAnswer, newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES } from '/js/core/training.js';
 import { checkoutTableFull } from '/js/core/checkout.js';
 import { addGame } from '/js/core/storage.js';
 import { buildBoard } from '/js/board.js';
@@ -21,7 +21,8 @@ const DESCRIPTIONS = {
   shanghai: { rules: 'Runden 1 bis 7, je 3 Darts auf die Runden-Zahl. Single zählt 1, Doppel 2, Triple 3 Punkte. S+D+T derselben Zahl in einer Runde = Shanghai = sofortiger Gesamtsieg. Maximal 63 Punkte.', trains: 'Zielfelder 1-7 gezielt treffen', goal: 'über 35 Punkte' },
   bob27: { rules: "Start bei 27 Punkten. Je Runde 3 Darts auf D1 bis D20, dann Bull. Jeder Treffer bringt das Doppel (2 x Wert), alle 3 daneben kosten den doppelten Wert. Ende bei 0 oder nach 21 Runden.", trains: 'Doubles unter Punktdruck', goal: 'Score 50+ gut, 100+ Weltklasse' },
   t20: { rules: '25 Darts auf Triple 20. Nur T20 zählt als Hit, andere 20er zählen Punkte aber keinen Hit.', trains: 'Scoring-Power auf das wichtigste Feld', goal: '8/25 solide, 12/25 stark, 15/25 Turnier' },
-  checkout: { rules: '14 klassische Reste (32 bis 170). Die Route wird angezeigt, wirf sie Darts für Darts nach. Falsches Segment zählt als Fehler.', trains: 'Checkout-Routen aus dem Kopf, sauber ausspielen', goal: '10/14 Reste, max. 20 Fehler' }
+  checkout: { rules: '14 klassische Reste (32 bis 170). Die Route wird angezeigt, wirf sie Darts für Darts nach. Falsches Segment zählt als Fehler.', trains: 'Checkout-Routen aus dem Kopf, sauber ausspielen', goal: '10/14 Reste, max. 20 Fehler' },
+  bogey: { rules: '12 Reste: In 3 Darts finishbar oder Bogey? Tippe Ja oder Nein, die Auflösung zeigt die Route.', trains: 'Checkout-Wissen, Bogey-Numbers im Kopf', goal: '10/12 richtig' }
 };
 
 const TECHNIK = [
@@ -210,6 +211,12 @@ function renderTrainingGame(view) {
   } else if (s.type === 't20') {
     focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, 'Triple 20'),
       el('div', { class: 'value num' }, `${s.hits}/25`), el('div', { class: 'small muted' }, `${s.score} Punkte · noch ${s.dartsLeft} Darts · 8/25 solide, 12/25 stark`));
+  } else if (s.type === 'bogey') {
+    const rest = s.fragen[s.idx];
+    focus = el('div', { class: 'kpi', style: 'width:100%' },
+      el('div', { class: 'label' }, s.last ? (s.last.richtig ? 'Richtig: ' + s.last.rest : 'Falsch: ' + s.last.rest) : 'Frage ' + (s.idx + 1) + '/' + s.fragen.length),
+      el('div', { class: 'value num', style: 'font-size:34px' }, String(rest)),
+      s.last ? el('div', { class: 'small muted' }, (s.last.richtig ? 'Richtig, ' : 'Leider falsch, ') + (s.last.route || '') + ' · ' + s.score + ' Punkte') : el('div', { class: 'small muted' }, 'Mit 3 Darts finishbar? Tippe unten.'));
   } else if (s.type === 'checkout') {
     const rest = s.rests[s.pos];
     const route = s.route || checkoutTableFull(rest) || [];
@@ -221,6 +228,22 @@ function renderTrainingGame(view) {
   }
   view.append(el('div', { class: 'grid kpi', style: 'grid-template-columns:1fr' }, focus),
     el('div', { class: 'small muted center mt' }, `${s.throws.length} Darts`));
+
+  if (s.type === 'bogey') {
+    view.append(el('div', { class: 'row', style: 'margin-top:12px' },
+      el('button', { class: 'btn primary', style: 'flex:1;min-height:52px;font-size:16px', onclick: () => {
+        const ev = applyBogeyAnswer(s, true);
+        store.save();
+        if (ev.type === 'done') { toast(ev.message, 2200); finishTraining(session); return; }
+        rerender();
+      } }, 'JA, finishbar'),
+      el('button', { class: 'btn', style: 'flex:1;min-height:52px;font-size:16px', onclick: () => {
+        const ev = applyBogeyAnswer(s, false);
+        store.save();
+        if (ev.type === 'done') { toast(ev.message, 2200); finishTraining(session); return; }
+        rerender();
+      } }, 'NEIN, Bogey')));
+  }
 
   const boardwrap = el('div', { class: 'boardwrap' });
   const board = buildBoard({
@@ -237,7 +260,7 @@ function renderTrainingGame(view) {
     }
   });
   boardwrap.append(board);
-  view.append(boardwrap);
+  if (s.type !== 'bogey') view.append(boardwrap);
 
   view.append(el('div', { class: 'row', style: 'justify-content:center' },
     el('button', {
