@@ -273,3 +273,21 @@ describe('averages(): Leg-O und Match-O', () => {
     expect(a.match).toBe(135);
   });
 });
+
+describe('Visit-Codes (Wuerfe-Anzeige 2+ Spieler, Crash-Fix 05.12.)', () => {
+  it('abgeschlossene Aufnahme speichert die 3 Wurf-Codes als Array', () => {
+    const s = newX01({ start: 501, players: ['A', 'B'] });
+    applyDart(s, T20()); applyDart(s, S(5)); applyDart(s, S(1));
+    const v = s.visits.find(x => x.p === 0);
+    expect(v.darts).toBe(3);
+    expect(Array.isArray(v.codes)).toBe(true);
+    expect(v.codes).toHaveLength(3);
+    expect(s.current).toBe(1);
+  });
+  it('Bust-Aufnahme speichert Codes inkl. Bust-Dart', () => {
+    const s = newX01({ start: 101, players: ['A', 'B'] });
+    applyDart(s, T20()); applyDart(s, T20());
+    const v = s.visits.find(x => x.p === 0);
+    expect(v.codes).toHaveLength(2);
+  });
+});

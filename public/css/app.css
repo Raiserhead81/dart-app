@@ -339,7 +339,6 @@ a{color:inherit;text-decoration:none}
   .recgrid{grid-template-columns:repeat(4,1fr)}
   .techgrid{grid-template-columns:repeat(3,1fr)}
 }
-```
 /* === CTA-Kollision-Fix === */
 .cta-bar { position: sticky; bottom: calc(var(--nav-h) + 10px); z-index: 30; margin-bottom: 10px; }
 
@@ -424,7 +423,7 @@ h2, h3, .panel h2, .panel h3, .sheet-head, .stathero-name { color: #eceef2 !impo
 .btn.primary { background: #e2b13c !important; color: #231a05 !important; border-color: #e2b13c !important; }
 .listitem, .drill, .benchrow { background: #1d2027 !important; border: 1px solid #2f333d !important; color: #d5dae1 !important; }
 .padkey { display: flex !important; align-items: center !important; justify-content: center !important; line-height: 1 !important; text-align: center !important; }
-.view-game { min-height: calc(100dvh - var(--nav-h)) !important; display: flex !important; flex-direction: column !important; }
+.view-game { display: flex !important; flex-direction: column !important; }
 .pad { margin-top: auto !important; }
 .legboxes { margin: 2px 0 0 !important; }
 .chip { border: 1.5px solid #4a4f5a !important; color: #c5cad3 !important; }
@@ -570,3 +569,43 @@ ul li { color: #c5cad3; }
 .view h2 { font-size: 20px; margin: 12px 0 6px; }
 .snre { font-variant-numeric: tabular-nums; }
 .num { font-variant-numeric: tabular-nums; }
+/* KAY 05.12.: Spieler-Namensfelder volle Breite, dunkel, nur gewaehlte Anzahl; Setup-Inhalt nicht unter CTA */
+.spinput[hidden] { display: none !important; }
+.spinput { margin-top: 8px; width: 100%; box-sizing: border-box; }
+.spinput input { flex: 1 1 auto; width: 100%; min-width: 0; background: transparent !important; border: none !important; box-shadow: none !important; outline: none; color: #eceef2 !important; font-size: 16px; font-weight: 700; padding: 12px 0; -webkit-appearance: none; appearance: none; }
+.spinput input::placeholder { color: #7d8391; font-weight: 600; }
+.spinput:focus-within { border-color: var(--gold, #e2b13c); }
+.setup-warmline { margin: 10px 0 96px; text-align: center; font-size: 13px; color: #9aa1ad; }
+/* KAY 05.12.: Spielscreen volle Breite — Tastenhoehe dynamisch (--kh aus fitGameScreen), Kompaktstufen statt scale() */
+.view-game .padkey { min-height: var(--kh, 50px) !important; }
+.view-game .padmode { min-height: calc(var(--kh, 50px) * .86) !important; }
+.sb-id { width: auto !important; background: none !important; border-radius: 0 !important; align-self: center !important; }
+.sb-pname { max-width: none !important; }
+.view-game.compact .sb-row { padding: 8px 12px !important; }
+.view-game.compact .sb-circle, .view-game.compact .sb-circle svg { width: 54px !important; height: 54px !important; }
+.view-game.compact .sb-circle-num { font-size: 17px !important; }
+.view-game.compact .sb-throws { flex-direction: row !important; }
+.view-game.compact .sb-throws-label { display: none !important; }
+.view-game.compact .sb-t { min-width: 40px !important; padding: 3px 6px !important; font-size: 13px !important; }
+.view-game.compact .sb-meta { margin-top: 2px !important; padding-top: 4px !important; }
+.view-game.ultra .sb-meta { display: none !important; }
+.view-game.ultra .sb-circle, .view-game.ultra .sb-circle svg { width: 44px !important; height: 44px !important; }
+.view-game.ultra .sb-circle-num { font-size: 15px !important; }
+.view-game.ultra .sb-table { gap: 5px !important; }
+/* KAY 05.12.: Kompakt-Karten (2-4 Spieler): Name volle Breite, Wuerfe kompakt, kein Abschneiden */
+.view-game.compact .sb-row { grid-template-columns: minmax(0, 1fr) auto auto !important; gap: 2px 8px !important; }
+.view-game.compact .sb-pname { font-size: 14px !important; }
+.view-game.compact .sb-throws { border: none !important; padding: 0 !important; gap: 3px !important; }
+.view-game.compact .sb-t { min-width: 30px !important; padding: 3px 4px !important; font-size: 12px !important; border-radius: 7px !important; }
+.view-game.compact .sb-leglabel { display: none !important; }
+.view-game.ultra .sb-row { padding: 6px 10px !important; }
+.view-game.ultra .sb-circle::before { display: none !important; }
+.view-game.ultra .sb-circle, .view-game.ultra .sb-circle svg { width: 42px !important; height: 42px !important; }
+.sb-id { align-items: flex-start !important; }
+.sb-legline { justify-content: flex-start !important; }
+/* KAY 05.12.: Training — Session-Badge als Pille (Text passte nicht in 28px-Quadrat), Technik-Raster ohne Ueberlauf */
+.plancard-nr { width: auto !important; height: 26px !important; padding: 0 10px !important; font-size: 11px !important; letter-spacing: .08em !important; align-self: flex-start !important; display: inline-flex !important; white-space: nowrap !important; }
+.techgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.techgrid > * { min-width: 0 !important; overflow-wrap: anywhere; }
+.techgrid svg { max-width: 100% !important; height: auto; }
+@media (min-width: 700px) { .techgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }

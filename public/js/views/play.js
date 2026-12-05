@@ -15,7 +15,7 @@ import { callVisitEnd, callGameShot, callSetWon, callWhatPerformance, callBigFis
 import { newRecordsBroken } from '/js/core/records.js';
 import { turnHoldMs } from '/js/core/turnhold.js';
 import { padThrow, padSpecial, pushSnapshot, popSnapshot, checkoutLine, HAPTIC } from '/js/core/pad.js';
-import { activePlayer, store, rerender } from '/js/app.js';
+import { activePlayer, store, rerender, fitGameScreen } from '/js/app.js';
 import { cricketMarksTable } from '/js/views/cricket-ui.js';
 import { mountCam, unmountCam, toggleAufnahme, tapEingabeAnbinden, autoKalibriere, leseAnsichtsZoom, starteKorrekturTap, segVonPixel } from '/js/views/camera.js';
 import { saveCal, setCal, camCalRef, gitterTest } from '/js/views/camera.js';
@@ -52,6 +52,10 @@ function renderSetup(view) {
     inp.addEventListener('input', () => { delete inp.dataset.aid; }); // Hand-Edit loescht Konto-Verknuepfung
     return inp;
   });
+  // KAY 05.12.: nur so viele Namensfelder wie Spieler gewaehlt
+  const nameRows = nameInputs.map((inp, i) => el('div', { class: 'spinput', style: '--pc:' + PLAYER_COLORS[i] }, inp));
+  function syncNameRows() { nameRows.forEach((r, i) => { r.hidden = i >= sel.count; }); }
+  syncNameRows();
 
   // KAY 11.11.: GLEICHE Spieler lokal wie im Netzwerk — Freunde direkt antippbar,
   // Statistik laeuft dann lokal + online zusammen (Sync stellt Spiele allen Beteiligten zu).
@@ -64,6 +68,7 @@ function renderSetup(view) {
       countChips.forEach(c => c.classList.remove('on'));
       countChips[sel.count - 1].classList.add('on');
       inp = nameInputs[sel.count - 1];
+      syncNameRows();
     }
     if (!inp) return toast('Alle Felder belegt');
     inp.value = name;
@@ -136,6 +141,7 @@ function renderSetup(view) {
       sel.count = n;
       countChips.forEach(c => c.classList.remove('on'));
       e.currentTarget.classList.add('on');
+      syncNameRows();
     }
   }, String(n)));
 
@@ -166,11 +172,12 @@ function renderSetup(view) {
 
   const startBtn = el('button', {
     class: 'btn primary', onclick: () => {
-      const chosen = [...view.querySelectorAll('input[data-pi]')].map(inp => inp.value.trim()).filter(Boolean).slice(0, sel.count);
+      // KAY 05.12.: leeres Feld = "Spieler N" (frueher verworfen -> 2. Spieler fehlte im Spiel)
+      const chosen = nameInputs.slice(0, sel.count).map((inp, i) => inp.value.trim() || ('Spieler ' + (i + 1)));
       if (!chosen.length) return toast('Mindestens ein Spielername');
       // KAY 11.11.: Account-IDs je Spieler mitnehmen (Freunde + eigener Account) —
       // damit lokale Spiele beim Sync allen Beteiligten zugestellt werden.
-      const aids = [...view.querySelectorAll('input[data-pi]')].map(inp => inp.dataset.aid || null).slice(0, sel.count);
+      const aids = nameInputs.slice(0, sel.count).map(inp => inp.dataset.aid || null);
       if (sel.mode === 'x01') {
         const st = newX01({ start: sel.start, players: chosen, doubleOut: sel.doubleOut, doubleIn: sel.doubleIn, firstTo: sel.firstTo, setsTo: sel.setsTo, id: uid() });
         st.accountIds = chosen.map((nm, i) => aids[i] ? Number(aids[i]) : (getAuth() && getAuth().name === nm ? getAuth().userId : null));
@@ -225,8 +232,7 @@ function renderSetup(view) {
       el('div', { class: 'row' }, ...countChips),
       friendRows,
       profileRows,
-      ...nameInputs.map((inp, i) =>
-        el('div', { class: 'spinput', style: '--pc:' + PLAYER_COLORS[i] }, inp))
+      ...nameRows
     ),
     el('div', { class: 'cta-bar' }, startBtn),
     warmLine
@@ -382,6 +388,7 @@ function renderX01Game(view) {
 
   paintGame(view, session);
   buildPad(view, session);
+  requestAnimationFrame(() => fitGameScreen());
 
   // KAY-NEU: laufendes Spiel fortgesetzt -> erster Tap im Spiel holt Vollbild (Geste noetig)
   if (!window.matchMedia?.('(display-mode: standalone)').matches) {
@@ -519,7 +526,7 @@ function paintGame(view, session) {
     // KAY: Würfe-Zellen — aktiver Spieler: aktuelle Visit, sonst letzte abgeschlossene Visit
     const throwCodes = turn
       ? st.leg.visit.slice()
-      : (lv ? lv.darts.slice(-3) : []);
+      : (lv && Array.isArray(lv.codes) ? lv.codes.slice(-3) : []);
     while (throwCodes.length < 3) throwCodes.push('');
     cards.append(el('div', { class: 'sb-row' + (turn ? ' active' : ' dim'), style: `--pc:${color}` },
       el('div', { class: 'sb-id' },
@@ -544,6 +551,8 @@ function paintGame(view, session) {
     ));
     restTickMemo[i] = rest;
   });
+  // KAY 05.12.: Kartenhoehe aendert sich im Spiel (KPI-Zeile, CO-Zeile) -> Tasten neu einpassen
+  requestAnimationFrame(() => fitGameScreen());
 }
 
 /* ---- Wurf: sofort, Caller + Haptik + Gross-Momente ---- */

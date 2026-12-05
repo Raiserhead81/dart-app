@@ -78,6 +78,7 @@ function pushVisit(state, p, hit) {
     leg: leg.legNo,
     points: hit ? leg.visitStart : (leg.visitStart - leg.remaining[p]),
     darts,
+    codes: leg.visit.slice(), // Wurf-Codes der Aufnahme (fuer Wuerfe-Anzeige)
     doubleHits: leg.visitThrows.filter(t => isDoubleLike(t)).length,
     phase: (hit || (leg.visitStart <= 50 && state.doubleOut)) ? 'finish' : 'score',
     hit

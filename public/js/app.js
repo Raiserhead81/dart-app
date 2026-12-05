@@ -64,27 +64,55 @@ export function rerender() {
   window.scrollTo({ top: 0 });
 }
 
-// KAY: Spielscreen OHNE Scrollen — skaliert den ganzen Spiel-Inhalt so, dass er in den
-// Viewport passt (Bottom-Rail bleibt drausen). Wirkt nur, wenn der Inhalt zu hoch ist.
-function fitGameScreen() {
+// KAY 05.12.: Spielscreen OHNE Scrollen und IMMER volle Breite.
+// Frueher wurde der ganze Screen per scale() verkleinert -> bei 2-4 Spielern schmal mit
+// breiten Raendern. Jetzt: Tastenhoehe (--kh) passt sich an die freie Hoehe an (waechst
+// bei Platz, schrumpft bei Bedarf), danach Kompakt-Karten; scale() nur als letzter Notnagel.
+export function fitGameScreen() {
+  // Inline-Reste IMMER zuruecksetzen (sonst blieb scale() nach dem Spiel an #view haengen
+  // und Setup/Statistik/Profil waren schmal)
+  const v = document.getElementById('view');
+  if (v) {
+    v.style.transform = ''; v.style.transformOrigin = ''; v.style.marginBottom = ''; v.style.minHeight = '';
+    v.style.removeProperty('--kh'); v.classList.remove('compact', 'ultra');
+  }
   const g = document.querySelector('.view-game');
   if (!g) return;
-  g.style.transform = '';
   const rail = document.querySelector('.rail');
-  const railFixed = rail && getComputedStyle(rail).position !== 'sticky';
-  const avail = window.innerHeight - (railFixed ? rail.offsetHeight : 0) - 8;
-  const padBottom = parseFloat(getComputedStyle(g).paddingBottom) || 0;
-  // padBottom ist nur auf Mobile Rail-Freiraum — auf Desktop (Rail links) volle Höhe zaehlen
-  const need = g.scrollHeight - (railFixed ? padBottom : 0);
-  if (need <= 0 || avail <= 0) return;
-  const f = Math.min(1, avail / need, (window.innerWidth - 8) / Math.max(1, g.scrollWidth));
-  if (f < 0.99) {
+  const railFixed = rail && getComputedStyle(rail).position === 'fixed';
+  const pad = g.querySelector('#pad');
+  if (!pad) return;
+  // Unterkante des Pads (natuerliche Hoehe, ohne min-height-Streckung) gegen Rail-Oberkante
+  const limit = () => (railFixed ? rail.getBoundingClientRect().top : window.innerHeight) - 6 + window.scrollY;
+  const over = () => {
+    g.style.setProperty('min-height', '0px', 'important');
+    const pb = pad.getBoundingClientRect().bottom + window.scrollY;
+    g.style.removeProperty('min-height');
+    return pb - limit();
+  };
+  const ROWS = 7.6, BASE = 50, MIN = 34, MAX = 64, TOL = 3;
+  const tryKh = () => {
+    g.style.setProperty('--kh', BASE + 'px');
+    const o = over();
+    let kh = Math.max(MIN, Math.min(MAX, Math.floor(BASE - o / ROWS)));
+    g.style.setProperty('--kh', kh + 'px');
+    // 2. Durchgang: Rest-Abweichung nachregeln (Zeilen schrumpfen nicht ganz linear)
+    const o2 = over();
+    kh = Math.max(MIN, Math.min(MAX, Math.floor(kh - o2 / ROWS)));
+    g.style.setProperty('--kh', kh + 'px');
+    return over();
+  };
+  let o = tryKh();
+  // Ab 2 Spielern immer kompakt (Name + Wuerfe + Rest in einer Zeile)
+  if (o > TOL || g.querySelectorAll('.sb-row').length >= 2) { g.classList.add('compact'); o = tryKh(); }
+  if (o > TOL) { g.classList.add('ultra'); o = tryKh(); }
+  if (o > TOL) {
+    g.style.setProperty('min-height', '0px', 'important');
+    const h = g.scrollHeight;
+    const f = Math.max(0.6, Math.round((h - o) / h * 1000) / 1000);
     g.style.transformOrigin = 'top center';
-    g.style.transform = `scale(${Math.max(0.4, Math.round(f * 1000) / 1000)})`;
-    g.style.minHeight = '0';
-    // KAY-FIX: Hoehe beschneiden clippt die letzte Reihe (BULL) trotz Scale —
-    // negativer Margin verkuerzt das Layout OHNE Clip: alles sichtbar, kein Scroll.
-    g.style.marginBottom = `-${Math.round(need * (1 - f))}px`;
+    g.style.transform = `scale(${f})`;
+    g.style.marginBottom = `-${Math.round(h * (1 - f))}px`;
   }
 }
 window.addEventListener('resize', fitGameScreen);
