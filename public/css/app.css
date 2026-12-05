@@ -647,3 +647,17 @@ html, body { background: #0c1712; }
 .view-game .pad { margin-top: 10px !important; }
 /* Spiel-Titel komplett lesbar (501 · D-Out · FT3) */
 .gtop .glabel { letter-spacing: .02em !important; font-size: 12px !important; white-space: nowrap; overflow: visible !important; text-overflow: clip !important; flex: 1 1 auto; min-width: 0; }
+/* KAY 05.12.: Formulare (Netzwerk/Login/Freundescode/Profil) — Label oben, Feld dunkel + volle Breite statt weisser Standardfelder */
+.view .field { display: flex !important; flex-direction: column !important; gap: 6px !important; margin: 14px 0 0 !important; }
+.view .field > span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #aab09f; }
+.view input[type="text"], .view input[type="password"], .view input[type="number"], .view input[type="email"], .view input:not([type]) {
+  width: 100%; min-height: 48px; box-sizing: border-box; padding: 0 14px;
+  background: #1a2d22 !important; color: #f3ecdb !important; border: 1.5px solid #33503d !important; border-radius: 12px !important;
+  font: inherit; font-size: 16px !important; font-weight: 600; outline: none; -webkit-appearance: none; appearance: none; box-shadow: none !important;
+}
+.view input::placeholder { color: #6f7a69 !important; font-weight: 500; }
+.view input:focus { border-color: #e2b13c !important; box-shadow: 0 0 0 3px rgba(226,177,60,.15) !important; }
+.view .field + .btn.primary, .view .field + button.primary { margin-top: 18px !important; }
+.view .panel { max-width: none !important; }
+.view .spinput input { min-height: 0 !important; padding: 12px 0 !important; border: none !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.view .setup-card { margin-bottom: 112px !important; }
