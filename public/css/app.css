@@ -609,3 +609,7 @@ ul li { color: #c5cad3; }
 .techgrid > * { min-width: 0 !important; overflow-wrap: anywhere; }
 .techgrid svg { max-width: 100% !important; height: auto; }
 @media (min-width: 700px) { .techgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+/* KAY 05.12.: Logo-Reiter "DartPro" in der Leiste ohne Funktion (Duplikat von Spielen) -> ausgeblendet */
+.rail a.brand { display: none !important; }
+/* Leg-Kaestchen linksbuendig unter dem Namen */
+.view-game .sb-id, .view-game .sb-legline, .view-game .legboxes { justify-content: flex-start !important; align-items: flex-start !important; text-align: left !important; }
