@@ -1031,3 +1031,7 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .kpi { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .kpi b, .kpi span { line-height: 1.25; }
 .padgrid7 .padkey.bullkey { font-size: 21px !important; }
+
+/* v6 KAY-FIX: Rail 6 Einträge passen nicht bei 11.5px (Profil 28px ueber Screen) - kompakt */
+.rail a { font-size: 9.5px !important; letter-spacing: .04em !important; min-width: 0; }
+.rail a span { white-space: nowrap; }
