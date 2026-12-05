@@ -467,3 +467,38 @@ ul li { color: #c5cad3; }
 .sb-circle circle { stroke-width: 6; }
 .gtop { align-items: center; gap: 6px; }
 .glabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* === Spiel-Screen: LEGS-Position + Kreis-Kontext === */
+.sb-id { padding-left: 4px !important; overflow: hidden !important; }
+.sb-legline { white-space: nowrap !important; overflow: visible !important; }
+.sb-leglabel { flex-shrink: 0 !important; }
+.legboxes { flex-shrink: 1 !important; }
+.sb-row { padding: 12px 14px !important; }
+.sb-throws-label { color: #9aa0ad !important; }
+.sb-circle { filter: drop-shadow(0 0 10px rgba(226,177,60,.3)); }
+
+/* === Klarheit: Ring = REST + Nav-Kontrast === */
+.sb-circle::before { content: "REST"; position: absolute; top: -8px; right: 2px; font-size: 7px; font-weight: 800; letter-spacing: .1em; color: #6b7280; }
+.rail a.active { color: #231a05 !important; }
+.rail a.active .ic { color: #231a05 !important; }
+.sb-kpi { border-color: #3f434d !important; }
+
+/* === Finale: REST-Label + Nav-Kontrast durchgesetzt === */
+.sb-circle::before { font-size: 8px !important; color: #b0b6c0 !important; top: -10px !important; }
+.rail a.active { background: #e2b13c !important; color: #231a05 !important; border-radius: 10px !important; box-shadow: 0 0 12px rgba(226,177,60,.4); font-weight: 800 !important; }
+.rail a.active .ic { color: #231a05 !important; }
+.rail a { opacity: .6; }
+.rail a.active { opacity: 1; }
+
+/* === Gold-Hierarchie: nur EIN Gold-Fokus === */
+.sb-kpi.last { color: #c5cad3 !important; border-color: #3f434d !important; background: #22262f !important; }
+.padkey.hot { border-color: #4a4f5a !important; color: #eceef2 !important; background: #22262f !important; }
+.sb-circle::before { color: #e2b13c !important; font-size: 9px !important; }
+.rail a { letter-spacing: .04em; font-size: 10px; }
+
+/* === Letzte Runde: Gold nur fuer 3 Kerne (Nav-aktiv, aktive Karte, Rest-Ring) === */
+.sb-circle::before { color: #eceef2 !important; font-size: 9px; font-weight: 900; }
+.padmode.on { background: #22262f !important; color: #e2b13c !important; border: 1.5px solid #6b5a2e !important; }
+.padkey.miss { border-color: #4a2020 !important; color: #e88a8a !important; background: #1a1d24 !important; }
+.sb-row.active .sb-throws { border-color: #3f434d !important; }
+.sb-row.active .sb-t { background: #22262f !important; color: #e2b13c !important; border: 1px solid #6b5a2e !important; }

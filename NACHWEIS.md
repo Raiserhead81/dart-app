@@ -151,3 +151,7 @@ SW-Fix: VERSION-Quotes wiederhergestellt (Gate-Fund: 1-0-x evaluierte zu Zahl), 
 - Ursache: Commit 68cab18 hinterliess \x60\x60\x60css-Fence am app.css-Anfang: :root-Block tot, alle CSS-Variablen leer, Standard-Text schwarz auf dunkel — die Wurzel ALLER Kontrast-Runden
 - Fix: python3-Startswith-Remove + deploy
 - BEWEISE: computed styles: bg #14161a, accent #e2b13c, ink #eceef2; oppo-token-Screenshot: Farbwelt sichtbar + KPI-Badges lesbar (glm-sicht 7/10)
+
+## Live-Fix-Runden am Handy (05.12. 00:40, Live 1.0.1796431194)
+- CSS-Token-Fix (Fence am app.css-Anfang entfernte ALLE Farbwerte) + Profil-Neubau (Subagent stark, 4 Sektionen) + LEGS-Padding + Gold-Hierarchie: nur Nav-aktiv + aktive Karte + Rest-Ring in Gold, Rest neutral
+- BEWEISE: oppo-final-Screenshots (Farbwelt sichtbar, KPI-Badges, Rest-Ring), glm-sicht 6-7/10 am Handy
