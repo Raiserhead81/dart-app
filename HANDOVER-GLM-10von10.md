@@ -132,3 +132,59 @@ OFFEN (fuer Kays Urteil / naechste Runde):
 - design-waechter URTEIL OK in keinem Tab erreicht (Scores 4.6-7.4; Restbefunde sind Leerzustand-Geschmack, Waechter-Navy-Bias dokumentiert). Kays Handy-Urteil entscheidet.
 - Training-Tab Karte 2 laeuft bei 4 Drill-Karten in den Scroll (kein Bug, aber eng).
 - Push-Weg: Mini-HTTPS-Token tot, Gepusht via Air (ssh-fetch + gh). Push-Weg im Handshake-Schutz (reset --hard) wird vom Guard geblockt, alternativer Weg dokumentiert.
+
+## 9. Abnahme Claude (05.12., Stand ff59894, live 1.0.1796474382)
+
+### Ergebnis: A1 bis A7 abgenommen, mit Nacharbeit (Runde 2 unten)
+
+Geprüft und bestanden:
+- `npx vitest run`: 224/224 grün, 3 Läufe stabil (A7 wirkt).
+- `tools/kontrast.py`: 0 Befunde in allen 7 Ansichten, Hell und Dunkel.
+- `tools/spielscreen.py` (1/2/4 Spieler) und `tools/cricketscreen.py` (2/4): kein Scroll, Pad endet an der Rail, keine Fehler.
+- Startseite: KPIs aus echten Daten, "Laufendes Spiel · Fortsetzen" erscheint, Kacheln in beiden Modi sauber.
+- Live-Stand = Repo-Stand, alles gepusht, Lock war frei.
+
+Von Claude direkt korrigiert (Commit ff59894):
+- **Umlaute ersetzt** in neuen UI-Texten (Onboarding: "fuer", "Ueberspringen", "oeffnen"; Profil: "Einfuehrung"). Dazu ältere Altlasten in Tipps, Analyse, Kamera, Training, Online ("Ungueltige", "Naechstes", "Schwaechen" …) und Gedankenstriche in Texten. **Regel: in sichtbaren Texten immer echte Umlaute ä ö ü ß, nie ae/oe/ue.**
+- Onboarding: "Fertig." klein, Beispiel-Freund "Marcel" durch neutralen Namen "Alex" ersetzt (Verkaufs-App, keine echten Namen).
+- Rail: START und SPIELEN hatten dasselbe Zielscheiben-Icon. START hat jetzt `i-home`.
+- Hinweis: `tools/*.py` laufen auf der Air nur mit `p.chromium.launch(channel="chrome")`. Bitte beide Varianten unterstützen (Umgebungsvariable `DARTPRO_BROWSER=chrome|chromium`).
+
+### Runde 2: Restaufgaben (auf Kays Handy gefunden)
+
+**R1 Profil zeigt "KONTO: UNDEFINED"** (Bug, sichtbar für Kunden)
+- `public/js/views/profile.js:39`: `p.accountId ? 'Konto: ' + p.accountName : 'lokal'`. Bei Kay ist accountId gesetzt, accountName fehlt.
+- Fix: Name aus `getAuth()?.user?.name` (bzw. dem Feld, das `/api/auth/me` liefert) nehmen, Fallback "verbunden". Beim Login/Sync accountName am Profil nachtragen. Test dazu.
+
+**R2 Leere Werte wie "0 von 0 Versuchen verwandelt"**
+- Statistik → Kennzahlen: Doppel-Quote und Checkout-Quote zeigen "–" und darunter "0 von 0 …". Bei 0 Versuchen stattdessen eine Zeile "Noch keine Doppel-Versuche" (gedämpft), keine 0/0.
+- Gleiche Regel überall (Letztes Match "CHECKOUT -" ok, aber einheitlich "–").
+
+**R3 Doppelte Wortwahl "± Vorwoche  zur Vorwoche"**
+- `public/js/views/stats.js:87` und `:105`: Ohne Vorwochenwert steht Badge "± Vorwoche" plus Text "zur Vorwoche". Ohne Wert: Badge weglassen, Text "Noch kein Vergleich zur Vorwoche".
+
+**R4 Startseite: Label "3-DART-Ø 7T" ist kryptisch**
+- `public/js/views/home.js:23` → "Ø 7 Tage". Die drei KPI-Kacheln gleich hoch, Zahl und Label gleiche Baseline (180ER sitzt aktuell tiefer, weil Label einzeilig).
+- Kacheln Training/Statistik/Netzwerk/Profil: unter dem Label eine kleine Zeile mit echtem Inhalt (z. B. "Wochenplan · Session 2", "Ø 76,1", "1 Freund online", "Hell/Dunkel"), sonst wirken sie leer.
+
+**R5 Spielscreen: Taste "25" kleiner als die anderen**
+- Auf dem Handy rendert die 25 in kleinerer Schrift als 1 bis 20. Gleiche Größe wie die anderen, nur Gold.
+
+**R6 Training-Tab eng** (von GLM selbst gemeldet)
+- Bei 4 Drill-Karten läuft Karte 2 in den Scroll. Kicker "3 × 20 MIN., ABGELEITET AUS DEINEN SCHWÄCHEN" klebt am Titel (mehr Abstand, max. 1 Zeile oder kürzen). Untertitel beginnt klein ("für Spieler 1"), Satzanfang groß.
+
+**R7 Design-Wächter**
+- Bisher in keinem Tab `URTEIL: OK`. Je Tab Befunde wörtlich lesen: echte Layout- und Kontrastbefunde fixen, Farbwelt-Befunde (Navy/Blau gewünscht) ignorieren und in der Abschlussnotiz begründen. Ziel: OK oder begründete Restliste.
+
+**R8 Globaler Text-Check als Test**
+- Neuer Vitest `tests/ui-texte.test.js`: scannt `public/js/views/*.js` und `src/*.js` (ohne Kommentare) nach Text-Literalen mit `ae|oe|ue` in deutschen Wörtern (Whitelist: neue, aktuell, Quelle, eventuell, manuell, Grauenhaft, zuerst, neueste, aufbauen …) und nach " – " / " — ". Schlägt fehl bei Treffern. So passiert das nie wieder.
+
+### Abnahme Runde 2 (macht wieder Claude)
+1. vitest grün inkl. R1- und R8-Test.
+2. kontrast.py 0 Befunde, Spiel/Cricket ohne Scroll.
+3. Kays Handy: Profil zeigt "Konto: Raiserhead", Statistik ohne 0/0, Startseite mit Untertiteln.
+4. design-waechter Ergebnis je Tab in Abschnitt 10.
+
+## 10. Abschlussnotiz GLM Runde 2
+
+(hier ausfüllen)
