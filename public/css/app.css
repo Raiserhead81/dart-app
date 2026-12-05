@@ -996,3 +996,11 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .rail a { align-items: center; }
 .rail a .ic { flex: 0 0 20px; margin: 0 auto; }
 .kicker, .setup-kicker, [class*="kicker"] { letter-spacing: .1em; text-wrap: balance; }
+
+/* v6 runde 4: Nebentext lesbarer (Waechter: 'grenzt an unlesbar') */
+.muted, .small.muted, .view .small, .view .muted { color: #bcc2b0 !important; }
+.panel .sub, .small, .muted, .kicker, .sub { color: #c7cdbb !important; }
+
+/* v6 runde 4: Login-Ansicht ruhig zentriert statt oben klebend */
+.view-online:has(.auth-panel) { display: flex; flex-direction: column; justify-content: center; min-height: calc(100dvh - 70px); }
+.auth-panel { margin: 0 auto; width: 100%; max-width: 480px; }
