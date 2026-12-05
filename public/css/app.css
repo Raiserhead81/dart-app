@@ -1022,7 +1022,12 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .rail a { color: #dcd6c3 !important; font-weight: 800; }
 .rail a .ic { color: #dcd6c3 !important; }
 .view input::placeholder, .spinput input::placeholder { color: #98a08d !important; opacity: 1 !important; }
-.linkbtn { color: #e2c78f !important; }
+.linkbtn { color: #c9ab72 !important; }
 
 /* v6 runde 6b: Rail-Labels groesser (10.5 -> 11.5px) fuer Handy-Lesbarkeit */
 .rail a { font-size: 11.5px !important; }
+
+/* R2-Runde: KPI gleich hoch, 25-Taste gleiche Groesse */
+.kpi { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.kpi b, .kpi span { line-height: 1.25; }
+.padgrid7 .padkey.bullkey { font-size: 21px !important; }
