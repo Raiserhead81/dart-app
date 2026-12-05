@@ -53,6 +53,7 @@ export function rerender() {
   view.innerHTML = '';
   // Spiel-Klassen/-Inline-Styles nicht in andere Tabs mitschleppen
   view.className = 'view';
+  document.getElementById('heatoverlay')?.remove();
   view.removeAttribute('style');
   document.querySelectorAll('.rail a[data-nav]').forEach(a => {
     a.classList.toggle('active', a.dataset.nav === name);
@@ -87,6 +88,9 @@ export function fitGameScreen() {
   const pad = g.querySelector('#pad');
   if (!pad) return;
   pad.style.marginTop = '';
+  // Mini-Trefferbild nimmt nur den Platz, der uebrig bleibt -> erst ohne messen
+  const mb = g.querySelector('#miniboard');
+  if (mb) { mb.style.display = 'none'; mb.style.height = ''; }
   // Unterkante des Pads (natuerliche Hoehe, ohne min-height-Streckung) gegen Rail-Oberkante
   // Grenze in Dokument-Koordinaten (ohne Scroll): Viewport-Hoehe minus feste Leiste
   const limit = () => window.innerHeight - (railFixed ? rail.offsetHeight : 0) - 6;
@@ -114,8 +118,26 @@ export function fitGameScreen() {
   if (o > TOL) { g.classList.add('ultra'); o = tryKh(); }
   // Platz uebrig (z. B. 1 Spieler): Tastenfeld an den unteren Rand, Luft darueber
   if (o < -TOL) {
-    const mt = parseFloat(getComputedStyle(pad).marginTop) || 0;
-    pad.style.setProperty('margin-top', Math.round(mt - o) + 'px', 'important');
+    let frei = Math.round(-o);
+    // 2 Spieler: Tasten etwas flacher machen, damit ein Mini-Board dazwischen passt
+    if (mb && frei < 130 && g.querySelectorAll('.pc-row').length <= 2) {
+      const kh0 = parseFloat(g.style.getPropertyValue('--kh')) || BASE;
+      const kh1 = Math.max(50, kh0 - Math.ceil((130 - frei) / ROWS));
+      g.style.setProperty('--kh', kh1 + 'px');
+      frei = Math.round(-over());
+      if (frei < 96) { g.style.setProperty('--kh', kh0 + 'px'); frei = Math.round(-over()); }
+    }
+    if (mb && frei >= 96) {
+      // Board in die Luecke (Abstaende oben/unten: 8px)
+      mb.style.display = 'flex';
+      mb.style.height = (frei - 16) + 'px';
+      const rest = over();
+      if (rest < -TOL) { const mt = parseFloat(getComputedStyle(pad).marginTop) || 0; pad.style.setProperty('margin-top', Math.round(mt - rest) + 'px', 'important'); }
+      else if (rest > TOL) mb.style.height = Math.max(0, frei - 16 - rest) + 'px';
+    } else if (frei > TOL) {
+      const mt = parseFloat(getComputedStyle(pad).marginTop) || 0;
+      pad.style.setProperty('margin-top', Math.round(mt + frei) + 'px', 'important');
+    }
   }
   if (o > TOL) {
     g.style.setProperty('min-height', '0px', 'important');

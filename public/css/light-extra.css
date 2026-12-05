@@ -24,3 +24,6 @@
 :where(html.light) .rail a.active { color: #85621f !important; }
 :where(html.light) .statusline > span:first-child::before { box-shadow: none; }
 :where(html.light) .pad[data-mode="double"] .padgrid7 .padkey.bullkey, :where(html.light) .pad[data-mode="triple"] .padgrid7 .padkey.bullkey { color: #15271d !important; }
+:where(html.light) .mb-name { color: #85621f !important; }
+:where(html.light) .heatoverlay { background: rgba(244,239,226,.75); }
+:where(html.light) .heatoverlay .ho-card { background: #fffdf7; border-color: #e6dcc4; box-shadow: 0 24px 60px rgba(80,60,20,.18); }

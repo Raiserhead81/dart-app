@@ -194,6 +194,10 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .rail a.active::before{box-shadow: 0 0 12px rgba(163,125,54,.8)}
 :where(html.light) .pc-row.active .pc-left .sb-circle .ring-prog{filter: drop-shadow(0 0 3px rgba(163,125,54,.45)) !important}
 :where(html.light) .pad[data-mode="double"] .padgrid7 .padkey.bullkey,:where(html.light) .pad[data-mode="triple"] .padgrid7 .padkey.bullkey{color: #15271d !important}
+:where(html.light) .mb-sub{color: #5c6858}
+:where(html.light) .heatoverlay{background: rgba(239,232,216,.72)}
+:where(html.light) .heatoverlay .ho-card{border: 1px solid rgba(163,125,54,.3)}
+:where(html.light) .heatoverlay .ho-hint{color: #5f6857}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }
@@ -220,3 +224,6 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .rail a.active { color: #85621f !important; }
 :where(html.light) .statusline > span:first-child::before { box-shadow: none; }
 :where(html.light) .pad[data-mode="double"] .padgrid7 .padkey.bullkey, :where(html.light) .pad[data-mode="triple"] .padgrid7 .padkey.bullkey { color: #15271d !important; }
+:where(html.light) .mb-name { color: #85621f !important; }
+:where(html.light) .heatoverlay { background: rgba(244,239,226,.75); }
+:where(html.light) .heatoverlay .ho-card { background: #fffdf7; border-color: #e6dcc4; box-shadow: 0 24px 60px rgba(80,60,20,.18); }

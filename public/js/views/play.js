@@ -8,7 +8,7 @@ import { buildX01GameRecord } from '/js/core/result.js';
 import { makeThrow } from '/js/core/segments.js';
 import { checkoutAlternatives, suggestCheckout } from '/js/core/checkout.js';
 import { addGame } from '/js/core/storage.js';
-import { buildBoard } from '/js/board.js';
+import { buildBoard, buildHeatmap } from '/js/board.js';
 import { el, icon, toast, uid } from '/js/util.js';
 import { getAuth } from '/js/api.js';
 import { callVisitEnd, callGameShot, callSetWon, callWhatPerformance, callBigFish, clearQueue, flushPending, callerBusyMs, callerSettings, preloadForRest, unlockAudio, warmAudioPool, warmClipCache, warmClipProgress } from '/js/caller-voice.js';
@@ -287,7 +287,9 @@ function renderX01Game(view) {
         const vg = document.querySelector('.view-game'); if (vg) vg.style.paddingTop = '';
         e.currentTarget.classList.remove('on');
       }
-    }, title: 'Kamera' }, icon('i-camera'))
+    }, title: 'Kamera' }, icon('i-camera')),
+    // KAY 05.12.: Trefferbild gross (fuer 3-4 Spieler, wo das Mini-Board keinen Platz hat)
+    el('button', { class: 'gbtn icon', title: 'Trefferbild', 'aria-label': 'Trefferbild anzeigen', onclick: () => openHeatOverlay(session) }, icon('i-target'))
   );
 
   const cards = el('div', { class: 'sb-table', id: 'scorecards' });
@@ -296,7 +298,8 @@ function renderX01Game(view) {
   const pad = el('div', { class: 'pad', id: 'pad' });
 
   const statusline = el('div', { class: 'statusline', id: 'statusline' });
-  view.append(top, cards, checkout, visitbar, statusline, pad);
+  const miniboard = el('div', { class: 'miniboard', id: 'miniboard' });
+  view.append(top, cards, checkout, visitbar, statusline, miniboard, pad);
 
   // KAY: KAMERA VOLLAUTO (X01) - PiP oben, erkennt Wuerfe, zaehlt SELBST (3s Korrektur)
   if (session.useCamera) {
@@ -505,6 +508,61 @@ function scorecircle(i, rest, scored, st, restTickMemo) {
   return wrap;
 }
 
+// KAY 05.12.: Trefferbild des Spielers, der dran ist: gespeicherte Spiele (wie Statistik)
+// + Wuerfe des laufenden Spiels, live. Historie je Name einmal pro Spiel zwischengespeichert.
+function heatCounts(session, i) {
+  const st = session.state;
+  const name = st.players[i].name;
+  session._heatHist = session._heatHist || {};
+  if (!session._heatHist[name]) {
+    const h = {};
+    // Platzhalter-Namen ("Spieler 2") sind wechselnde Personen: keine Historie mischen
+    if (!/^Spieler \d+$/.test(name)) {
+      for (const g of store.state.games || []) for (const t of g.boardThrows || []) if (t.p === name && t.c) h[t.c] = (h[t.c] || 0) + 1;
+    }
+    session._heatHist[name] = h;
+  }
+  const c = { ...session._heatHist[name] };
+  for (const t of st.throws[i] || []) if (t.c && t.k !== 'sum' && t.k !== 'miss') c[t.c] = (c[t.c] || 0) + 1;
+  return c;
+}
+
+function paintMiniboard(view, session) {
+  const mb = view.querySelector('#miniboard');
+  if (!mb) return;
+  const st = session.state;
+  const i = st.finished ? 0 : st.current;
+  const counts = heatCounts(session, i);
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const board = buildHeatmap(counts, { size: 200 });
+  board.removeAttribute('width');
+  board.classList.add('mb-svg');
+  mb.replaceChildren(
+    board,
+    el('div', { class: 'mb-cap' },
+      el('span', { class: 'mb-name' }, st.players[i].name),
+      el('span', { class: 'mb-sub num' }, total ? `Trefferbild · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Trefferbild entsteht beim Werfen'))
+  );
+}
+
+function openHeatOverlay(session) {
+  const old = document.getElementById('heatoverlay');
+  if (old) { old.remove(); return; }
+  const st = session.state;
+  const i = st.finished ? 0 : st.current;
+  const counts = heatCounts(session, i);
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const board = buildHeatmap(counts, { size: 300 });
+  board.removeAttribute('width');
+  board.classList.add('ho-svg');
+  const ov = el('div', { class: 'heatoverlay', id: 'heatoverlay', role: 'dialog', 'aria-label': 'Trefferbild', onclick: () => ov.remove() },
+    el('div', { class: 'ho-card' },
+      el('div', { class: 'ho-head' }, el('span', { class: 'mb-name' }, st.players[i].name), el('span', { class: 'mb-sub num' }, total ? `Trefferbild · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Noch keine Treffer')),
+      board,
+      el('div', { class: 'ho-hint' }, 'Tippen zum Schließen')));
+  document.body.append(ov);
+}
+
 function paintGame(view, session) {
   const st = session.state;
   const cards = view.querySelector('#scorecards');
@@ -563,6 +621,8 @@ function paintGame(view, session) {
       co ? el('span', { class: 'sl-co num' }, co.join(' ')) : ''
     );
   }
+  paintMiniboard(view, session);
+  const hov = document.getElementById('heatoverlay'); if (hov) { hov.remove(); openHeatOverlay(session); }
   // KAY 05.12.: Kartenhoehe aendert sich im Spiel (KPI-Zeile, CO-Zeile) -> Tasten neu einpassen
   requestAnimationFrame(() => fitGameScreen());
 }
