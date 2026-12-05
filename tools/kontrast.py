@@ -18,7 +18,7 @@ document.querySelectorAll('#view *, .rail *').forEach(e=>{
 return out}"""
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(channel="chrome")
+        b = await p.chromium.launch(headless=True)
         for theme in ['dark','light']:
             ctx = await b.new_context(viewport={"width":360,"height":752}, is_mobile=True, has_touch=True, service_workers="block")
             await ctx.add_init_script(f"localStorage.setItem('dartpro-theme','{theme}')")

@@ -4,7 +4,7 @@ from PIL import Image
 theme = sys.argv[1] if len(sys.argv)>1 else 'light'
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(channel="chrome")
+        b = await p.chromium.launch(headless=True)
         ctx = await b.new_context(viewport={"width":360,"height":752}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers="block")
         await ctx.add_init_script(f"localStorage.setItem('dartpro-theme','{theme}')")
         pg = await ctx.new_page(); errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))

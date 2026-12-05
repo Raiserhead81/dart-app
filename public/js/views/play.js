@@ -998,43 +998,77 @@ function renderCricketGame(view) {
   const st = session.state;
   view.innerHTML = '';
   view.className = 'view view-game';
-  view.append(el('p', { class: 'kicker' }, st.mode === 'cutthroat' ? 'Cricket · Cut-Throat' : 'Cricket · Standard'));
-  view.append(cricketMarksTable(st));
 
-  const pad = el('div', { class: 'pad' });
-  session.padMode = session.padMode || 'single';
-  const modeRow = el('div', { class: 'padmodes' });
-  [['single', 'SINGLE'], ['double', 'DOUBLE'], ['triple', 'TRIPLE']].forEach(([m, label]) => {
-    modeRow.append(el('button', {
-      class: 'padmode' + (session.padMode === m ? ' on' : ''),
-      onclick: (e) => {
-        session.padMode = m;
-        modeRow.querySelectorAll('.padmode').forEach(b => b.classList.remove('on'));
-        e.currentTarget.classList.add('on');
-      }
-    }, label));
-  });
-  const grid = el('div', { class: 'padgrid' });
-  for (let n = 20; n >= 15; n--) {
+  const top = el('div', { class: 'gtop' },
+    el('button', { class: 'gbtn icon', title: 'Beenden', onclick: () => {
+      if (confirm('Cricket beenden?')) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
+    } }, icon('i-x')),
+    el('span', { class: 'glabel' }, st.mode === 'cutthroat' ? 'CRICKET · CUT-THROAT' : 'CRICKET · STANDARD'),
+    el('span', { class: 'spacer' })
+  );
+
+  const visitbar = el('div', { class: 'visitbar', id: 'visitbar' });
+  const vc = session.visitCount || 0;
+  for (let i = 0; i < 3; i++) visitbar.append(el('span', { class: 'pc-t' + (i < vc ? ' on' : '') }, i < vc ? '•' : ''));
+
+  const statusline = el('div', { class: 'statusline', id: 'statusline' });
+  statusline.append(
+    el('span', {}, 'am Zug: ', el('b', {}, st.players[st.current].name)),
+    el('span', { class: 'sl-co num' }, st.points[st.current] + ' Pkt')
+  );
+
+  const pad = el('div', { class: 'pad', id: 'pad' });
+  session.padMode = 'single';
+  pad.dataset.rows = '2';
+  pad.dataset.mode = 'single';
+  const setMode = (m) => {
+    session.padMode = m;
+    pad.dataset.mode = m;
+    dBtn.classList.toggle('on', m === 'double');
+    tBtn.classList.toggle('on', m === 'triple');
+  };
+  const grid = el('div', { class: 'padgrid7' });
+  for (const n of [20, 19, 18, 17, 16, 15]) {
     grid.append(el('button', {
-      class: 'padkey num', onclick: () => fireCricket(session, makeThrow(session.padMode, n), view)
+      class: 'padkey num',
+      onclick: () => {
+        buzz(HAPTIC.tap);
+        const m = session.padMode;
+        if (m !== 'single') setMode('single');
+        fireCricket(session, makeThrow(m, n), view);
+      }
     }, String(n)));
   }
-  const special = el('div', { class: 'padspecial' },
-    el('button', { class: 'padkey bull num', onclick: () => fireCricket(session, makeThrow('bull', 50), view) }, 'BULL'),
-    el('button', { class: 'padkey miss', onclick: () => fireCricket(session, makeThrow('miss', 0), view) }, 'MISS'),
-    el('button', { class: 'padkey undo', onclick: () => { const prev = popSnapshot(session.snapshots); if (!prev) return toast('Nichts zum Rückgängigmachen'); session.state = prev; store.save(); rerender(); } }, icon('i-undo')),
-    el('button', { class: 'padkey miss', onclick: () => { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); } }, icon('i-x'))
-  );
-  pad.append(modeRow, grid, special);
-  view.append(pad);
+  grid.append(el('button', {
+    class: 'padkey bullkey',
+    onclick: () => {
+      const m = session.padMode;
+      if (m === 'triple') { buzz(HAPTIC.tap); toast('Triple Bull gibt es nicht'); return; }
+      buzz(HAPTIC.tap);
+      if (m !== 'single') setMode('single');
+      fireCricket(session, makeThrow('bull', 50), view);
+    }
+  }, 'BULL'));
+  const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { buzz(HAPTIC.tap); setMode('single'); fireCricket(session, makeThrow('miss', 0), view); } }, '0');
+  const dBtn = el('button', { class: 'padkey act dbl', onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'double' ? 'single' : 'double'); } }, 'DOUBLE');
+  const tBtn = el('button', { class: 'padkey act trp', onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
+  const backBtn = el('button', { class: 'padkey act back', onclick: () => {
+    const prev = popSnapshot(session.snapshots);
+    if (!prev) { toast('Nichts zum Rückgängigmachen'); return; }
+    session.state = prev;
+    store.save();
+    rerender();
+  } }, icon('i-undo'), 'ZURÜCK');
+  const actions = el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn);
+  pad.append(grid, actions);
 
+  view.append(top, cricketMarksTable(st), visitbar, statusline, pad);
+  requestAnimationFrame(fitGameScreen);
 }
 
 function fireCricket(session, t, view) {
-  buzz(HAPTIC.tap);
   pushSnapshot(session.snapshots, session.state);
-  flushPending(); // einmal gestartete Clips nie mitten drin stoppen
+  flushPending();
   const st = session.state;
   const ev = applyCricketDart(st, t);
   if (ev.type === 'match') {
