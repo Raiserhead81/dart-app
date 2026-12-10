@@ -491,6 +491,19 @@ function showBoardOverlay(session) {
 
 /* ---- Zeichnen ---- */
 // KAY 02.12.: Banner = noetige Kombinationen (Haupt-Route + Alternativen)
+// KAY 10.12.: Banner aus dem SPIELZUSTAND (Spieler am Zug) — sofort nach jedem Dart,
+// damit die Kombination sichtbar ist, sobald man im Aus ist.
+function paintCheckoutBanner(view, st) {
+  const co = view.querySelector('#coline');
+  if (!co) return;
+  co.innerHTML = '';
+  if (st.finished || !st.doubleOut) return;
+  const i = st.current, rest = st.leg.remaining[i];
+  if (!(rest >= 2 && rest <= 170)) return;
+  const dartsLeft = 3 - st.leg.visit.length;
+  paintBanner(view, rest, dartsLeft, matchPoint(st, i), st.players[i].name);
+}
+
 function paintBanner(view, rest, dartsLeft, forMatch, who = '') {
   const co = view.querySelector('#coline');
   if (!co) return;
@@ -498,12 +511,12 @@ function paintBanner(view, rest, dartsLeft, forMatch, who = '') {
   const routes = checkoutAlternatives(rest, dartsLeft, 3);
   if (routes.length) {
     co.append(
-      el('span', { class: 'co-label' }, 'CHECKOUT ' + (who ? who.toUpperCase() + ' · ' : '') + rest),
-      el('div', { class: 'co-main' }, el('span', { class: 'co-route num' }, routes[0].join(' ') + (forMatch ? '  (for the match)' : '')))
+      el('span', { class: 'co-label' }, (who ? who.toUpperCase() + ' · ' : '') + 'AUS ' + rest),
+      el('div', { class: 'co-body' },
+        el('div', { class: 'co-main' }, el('span', { class: 'co-route num' }, routes[0].join(' ')), forMatch ? el('span', { class: 'co-match' }, 'für das Spiel') : null),
+        routes.length > 1 ? el('div', { class: 'co-alt num' }, 'oder ' + routes.slice(1).map(r => r.join(' ')).join('  ·  ')) : null
+      )
     );
-    if (routes.length > 1) {
-      co.append(el('div', { class: 'co-alt num' }, routes.slice(1).map(r => `ODER ${r.join(' ')}`).join('   ·   ')));
-    }
     preloadForRest(rest);
   }
 }
@@ -535,7 +548,7 @@ function miniStats(st, i) {
   const avg = averages(st, i).match;
   const f = (v) => v != null ? String(v).replace('.', ',') : '–';
   return [
-    ['3-Dart-Ø', f(avg), 'gold'],
+    ['Spiel-Ø', f(avg), 'gold'],
     ['Beste', vs.length ? String(Math.max(...vs.map(v => v.points))) : '–'],
     ['100+', String(vs.filter(v => v.points >= 100 && v.points < 140).length)],
     ['140+', String(vs.filter(v => v.points >= 140 && v.points < 180).length)],
@@ -553,6 +566,8 @@ function paintMiniboard(view, session) {
   if (!mb) return;
   const st = session.state;
   const i = st.finished ? 0 : st.current;
+  const avg = averages(st, i).match;
+  const f = (v) => v != null ? String(v).replace('.', ',') : '–';
   const counts = heatCounts(session, i);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const board = buildHeatmap(counts, { size: 200 });
@@ -562,6 +577,8 @@ function paintMiniboard(view, session) {
     board,
     el('div', { class: 'mb-cap' },
       el('span', { class: 'mb-name' }, st.players[i].name),
+      // KAY 10.12.: Match-Average gross ueber dem Trefferbild (ganze Partie, alle Legs)
+      el('div', { class: 'mb-avg' + (avg == null ? ' empty' : '') }, el('b', { class: 'num' }, f(avg)), el('span', {}, 'Ø pro 3 Darts im ganzen Spiel')),
       el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Trefferbild entsteht beim Werfen'),
       statGrid(st, i))
   );
@@ -626,8 +643,9 @@ function paintGame(view, session) {
       el('div', { class: 'pc-stats' },
         stat('Legs', String(st.legsWon[i])),
         st.setsTo ? stat('Sets', String(st.setsWon[i])) : null,
-        stat('Match-Ø', fmtA(avgs.match), 'avg'),
-        stat(turn ? 'Leg-Ø' : 'Letzte', turn ? fmtA(avgs.leg) : (lv != null ? String(lv.points) : '–'))
+        // KAY 10.12.: IMMER Leg-Ø + geworfene Darts dieses Legs (Match-Ø steht an der Scheibe)
+        stat('Leg-Ø', fmtA(avgs.leg), 'avg'),
+        stat('Darts', String(st.leg.dartsInLeg[i]))
       )
     ));
     restTickMemo[i] = rest;
@@ -641,9 +659,10 @@ function paintGame(view, session) {
     const co = (!st.finished && st.doubleOut && restC >= 2 && restC <= 170) ? suggestCheckout(restC, 3 - st.leg.visit.length) : null;
     sl.replaceChildren(
       st.finished ? el('span', {}, 'Spiel beendet') : el('span', {}, `Runde ${runde} · `, el('b', {}, st.players[cur].name), ' ist dran'),
-      co ? el('span', { class: 'sl-co num' }, co.join(' ')) : ''
+      !co ? el('span', { class: 'sl-co num' }, st.doubleOut && restC > 170 ? 'Noch ' + (restC - 170) + ' bis zum Aus' : '') : ''
     );
   }
+  paintCheckoutBanner(view, st);
   paintMiniboard(view, session);
   const hov = document.getElementById('heatoverlay'); if (hov) { hov.remove(); openHeatOverlay(session); }
   // KAY 05.12.: Kartenhoehe aendert sich im Spiel (KPI-Zeile, CO-Zeile) -> Tasten neu einpassen
@@ -709,6 +728,7 @@ function doThrow(session, t, { rerenderView } = {}) {
     if (ev.type === 'bust') {
       const sl = view.querySelector('#statusline'); if (sl) sl.firstChild.textContent = 'Bust, keine Punkte';
     }
+    paintCheckoutBanner(view, st); // KAY 10.12.: Kombination sofort (auch waehrend der Visit-Haltezeit)
     void forMatch;
   }
 

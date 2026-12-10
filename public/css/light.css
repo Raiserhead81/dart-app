@@ -259,6 +259,9 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .cta-bar{background: #f4efe2 !important}
 :where(html.light) .linkbtn{color: #85621f !important}
 :where(html.light) .rail a.active{box-shadow: 0 0 12px rgba(163,125,54,.35)}
+:where(html.light) .view-game .checkout-banner{border: 1px solid rgba(163,125,54,.55);border-left: 5px solid #a37d36}
+:where(html.light) .view-game .checkout-banner .co-match{color: #15271d}
+:where(html.light) .mb-avg span{color: #5f6857}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }
@@ -291,3 +294,6 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .mb-cell.gold b { color: #85621f !important; }
 :where(html.light) .mb-grid { border-top-color: #ece3cd; }
 :where(html.light) .mb-cell:nth-child(n+4) { border-top-color: #f0e8d6; }
+:where(html.light) .view-game .checkout-banner { background: linear-gradient(90deg, rgba(133,98,31,.14), var(--card) 55%); }
+:where(html.light) .view-game .checkout-banner .co-label, :where(html.light) .view-game .checkout-banner .co-main, :where(html.light) .mb-avg b { color: #85621f !important; }
+:where(html.light) .view-game .checkout-banner .co-alt { color: #44503f !important; }

@@ -30,3 +30,6 @@
 :where(html.light) .mb-cell.gold b { color: #85621f !important; }
 :where(html.light) .mb-grid { border-top-color: #ece3cd; }
 :where(html.light) .mb-cell:nth-child(n+4) { border-top-color: #f0e8d6; }
+:where(html.light) .view-game .checkout-banner { background: linear-gradient(90deg, rgba(133,98,31,.14), var(--card) 55%); }
+:where(html.light) .view-game .checkout-banner .co-label, :where(html.light) .view-game .checkout-banner .co-main, :where(html.light) .mb-avg b { color: #85621f !important; }
+:where(html.light) .view-game .checkout-banner .co-alt { color: #44503f !important; }
