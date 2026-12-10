@@ -236,8 +236,8 @@ describe('Caller-Voice: strikt serielle Play-Engine', () => {
     m.callVisitEnd({ labels: ['s20', 'miss', 'miss'], bust: true, points: 20 });
     await m.callerIdle();
     const plays = m.callerDebugLog().filter(e => e.ev === 'play').map(e => e.url);
-    // ph-180 lief schon, ph-bust ersetzt WARTENDE — kein Doppel-Stapeln:
-    expect(plays).toEqual(['ph-180.mp3?v=20261204e', 'ph-bust.mp3?v=20261204e']);
+    // ph-180 lief schon, No-Score-Clip ersetzt WARTENDE — kein Doppel-Stapeln:
+    expect(plays).toEqual(['ph-180.mp3?v=20261204e', 'ph-ns-5.mp3?v=20261204e']);
   });
 
   it('callerBusyMs: >0 solange etwas wartet/spielt, 0 wenn idle', async () => {

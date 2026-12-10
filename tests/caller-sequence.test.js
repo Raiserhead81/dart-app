@@ -38,7 +38,7 @@ describe('Caller-Sequenz (KAY 02.12.: nur Momente)', () => {
 
   it('noin => ph-din', () => {
     expect(ids(visitSequence({ labels: ['noin', 'noin', 'noin'], rest: 501, points: 0, noin: true })))
-      .toEqual(['ph-din']);
+      .toEqual(['ph-din2']);
   });
 
   it('visit180 (3xT20) => ph-180, auch beim Bust', () => {
@@ -50,7 +50,24 @@ describe('Caller-Sequenz (KAY 02.12.: nur Momente)', () => {
 
   it('Bust ohne Spezialmoment => ph-bust', () => {
     expect(ids(visitSequence({ labels: ['t20'], rest: 501, bust: true, points: 0 })))
-      .toEqual(['ph-bust']);
+      .toEqual(['ph-ns-1']); // KAY 09.12.: kein 'BUST!' mehr — 'No score!' (echte Caller)
+  });
+
+  it('KAY 09.12.: Bust = No-Score-Variante + Rest als Zahl; nie ph-bust', () => {
+    const seen = new Set();
+    for (let rest = 2; rest <= 170; rest++) {
+      const seq = visitSequence({ labels: ['t20'], rest, bust: true, points: 0 });
+      const [a, b] = ids(seq);
+      expect(a).toMatch(/^ph-ns-[1-5]$/);
+      seen.add(a);
+      // Rest 2..180: Zahl dahinter, Groesser: nur die Phrase
+      if (rest <= 180) expect(b).toBe('sc-' + rest); else expect(b).toBeUndefined();
+      expect(ids(seq)).not.toContain('ph-bust');
+    }
+    expect(seen.size).toBe(5); // alle 5 Varianten kommen vor
+    expect(visitSequence({ labels: ['s5'], rest: 1, bust: true, points: 0 })).toEqual([{ clipId: 'ph-ns-1', gapBeforeMs: 0 }]);
+    expect(visitSequence({ labels: ['t20'], rest: 501, bust: true, points: 0 })).toEqual([{ clipId: 'ph-ns-1', gapBeforeMs: 0 }]);
+    expect(visitSequence({ labels: ['s20', 's20'], rest: 40, bust: true, points: 0 })[1].gapBeforeMs).toBe(280);
   });
 
   it('Low Score: points 1..9 => ph-low-1..5 rotierend (points-1)%5+1', () => {

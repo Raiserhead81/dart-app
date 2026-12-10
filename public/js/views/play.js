@@ -731,7 +731,8 @@ function doThrow(session, t, { rerenderView } = {}) {
     const visit180 = visitPoints === 180 && !ev.type.includes('bust');
     // KAY 02.12.: Momente am Visit-Ende (gay/Beleidigung/180/Bust/Din) — Rest/Checkout-Ansage ist weg.
     callVisitEnd({
-      bust: ev.type === 'bust', visit180, labels: session.visitLabels, points: visitPoints, noin: !st.leg.started[p]
+      bust: ev.type === 'bust', visit180, labels: session.visitLabels, points: visitPoints, noin: !st.leg.started[p],
+      rest: ev.type === 'bust' ? restBefore : null // 'No score! You stay on <rest>'
     });
     session.visitLabels = [];
   }

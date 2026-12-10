@@ -112,6 +112,29 @@ describe('x01 basics', () => {
     expect(s.legsWon).toEqual([1, 1]);
   });
 
+  it('KAY 09.12. / PDC-Regel: Starter wechselt JEDES Leg — auch wenn derselbe gewinnt', () => {
+    const s = newX01({ start: 101, players: ['A', 'B'], firstTo: 3 });
+    applyDart(s, T20()); applyDart(s, S(9)); const leg1 = applyDart(s, D(16));
+    expect(leg1.type).toBe('leg'); expect(s.leg.starter).toBe(1); expect(s.current).toBe(1); // B startet Leg 2
+    applyDart(s, S(5));                       // B wirft
+    applyDart(s, S(5)); applyDart(s, S(5));   // A wirft weiter (Rotation), egal
+    s.leg.remaining[0] = 40;                  // A fix auf 40
+    applyDart(s, D(20));                      // A gewinnt auch Leg 2
+    expect(s.legsWon).toEqual([2, 0]);
+    expect(s.leg.starter).toBe(0);            // A startet Leg 3 (Wechsel), NICHT der Verlierer B
+    expect(s.current).toBe(0);
+    // Set-Grenze (Sets-Modus): dort gilt PDC 5.2.1 — Verlierer des Sets wirft zuerst = bei 2 Spielern derselbe Wechsel
+    const t = newX01({ start: 101, players: ['A', 'B'], setsTo: 3, firstTo: 1 });
+    applyDart(t, T20()); applyDart(t, S(9)); applyDart(t, D(16));
+    expect(t.setsWon).toEqual([1, 0]); expect(t.leg.starter).toBe(1);
+    // 3 Spieler: Rotation wandert weiter
+    const d = newX01({ start: 101, players: ['A', 'B', 'C'], firstTo: 5 });
+    applyDart(d, T20()); applyDart(d, S(9)); applyDart(d, D(16));
+    expect(d.leg.starter).toBe(1);
+    d.leg.remaining[1] = 40; applyDart(d, D(20));
+    expect(d.leg.starter).toBe(2);
+  });
+
   it('visits: Bust-Aufnahme zaehlt 0 Punkte, 3 Darts', () => {
     const s = newX01({ start: 50, players: ['A'] });
     applyDart(s, S(20));

@@ -13,7 +13,7 @@
 
 import { remainingCallerWords, checkoutCallWords, throwCallerWords, gameShotCallerWords, numberToCallerWords } from '/js/core/caller.js';
 import { suggestCheckout } from '/js/core/checkout.js';
-import { visitSequence, endSequence } from '/js/core/caller-sequence.js';
+import { visitSequence, endSequence, BUST_PHRASES, BUST_LEAD } from '/js/core/caller-sequence.js';
 
 export const DEVICE_SET = 'device'; // Web-Speech — nur manuell wählbar, nie Auto-Mix
 
@@ -410,7 +410,11 @@ function textForClipId(id) {
   if ((m = id.match(/^sc-(\d+)$/))) return numberToCallerWords(+m[1], settings.lang);
   if ((m = id.match(/^visit-(\d+)$/))) return throwCallerWords({ k: 'sum', v: +m[1] }, settings.lang) + '!!';
   if (id === 'ph-180') return 'One hundred and eighty!';
-  if (id === 'ph-din') return settings.lang === 'de' ? 'BUST! Du brauchst ein Doppel zum Start!' : 'BUST! You need a double to start!';
+  if (id === 'ph-din2') return settings.lang === 'de' ? 'Kein Punkt! Du brauchst ein Doppel zum Start!' : 'No score! You need a double to start!';
+  if ((m = id.match(/^ph-ns-([1-5])$/))) {
+    const i = +m[1] - 1, lang = settings.lang === 'de' ? 'de' : 'en';
+    return `${BUST_PHRASES[lang][i]} ${BUST_LEAD[lang]}.`;
+  }
   if (id === 'ph-gay') return 'GAAAY!!';
   if (id === 'ph-gay-friends') return 'GAAAY WITH FRIENDS!!';
   if ((m = id.match(/^ph-low-([1-5])$/))) {
@@ -420,7 +424,6 @@ function textForClipId(id) {
   }
   if (id === 'ph-set') return 'Set!';
   if (id === 'ph-perf') return 'What a performance!';
-  if (id === 'ph-bust') return 'BUST!';
   if (id === 'ph-match') return 'Game, set and match!';
   if (id === 'ph-bigfish') return 'Big fish!';
   if (id === 'ph-gameshot-high') return gameShotCallerWords(settings.lang);
@@ -432,7 +435,7 @@ function textForClipId(id) {
 // KAY-FUN (gay + Trash-Talk): Clips wurden per Gemini-TTS generiert und liegen in
 // den Sets. FALLBACK-Regel: Fehlt der Clip in einem Set (404/missing), spricht die
 // GERAETSTIMME den Text — bewusste Ausnahme vom Stimm-Mix-Verbot, nie Stille.
-const FUN_TTS = /^(ph-gay(-friends)?|ph-low-[1-5]|ph-din|ph-bust)$/; // ph-bust: bis BUST-Clips generiert sind (Gemini-Limit 24.10.)
+const FUN_TTS = /^(ph-gay(-friends)?|ph-low-[1-5]|ph-din2|ph-ns-[1-5])$/; // ph-din2/ph-ns: neue No-Score-Clips, Geraetestimme wenn Set sie nicht hat
 
 function enqueueSequence(seq, { prio = 1, replace = false } = {}) {
   if (!settings.enabled) return;
@@ -460,9 +463,9 @@ export function flushPending() {
 
 // KAY 02.12.: Visit-Ende = NUR Moment-Clips (gay/Beleidigung/180/Bust/Din).
 // KAY 04.12.: Stille pro Dart — die Visit-SUMME kommt als sc-<points> aus visitSequence.
-export function callVisitEnd({ bust = false, visit180 = false, labels = [], points = null, noin = false } = {}) {
+export function callVisitEnd({ bust = false, visit180 = false, labels = [], points = null, noin = false, rest = null } = {}) {
   if (!settings.enabled) return;
-  const seq = visitSequence({ labels, bust, visit180, points, noin });
+  const seq = visitSequence({ labels, bust, visit180, points, noin, rest });
   if (!seq.length) return;
   trace('visitend', { ids: seq.map(s => s.clipId).join(',') });
   enqueueSequence(seq, { replace: true });
@@ -519,7 +522,7 @@ export function previewSet(setId) {
 }
 
 export function precacheList() {
-  const urls = [clipUrl('phrase', 'gameshot'), clipUrl('phrase', 'bust'), clipUrl('phrase', '180'), '/caller/shared/applause.mp3'];
+  const urls = [clipUrl('phrase', 'gameshot'), clipUrl('phrase', '180'), '/caller/shared/applause.mp3'];
   for (let n = 2; n <= 170; n++) urls.push(clipUrl('rest', n));
   return urls;
 }
@@ -545,7 +548,7 @@ export function fullClipList() {
   for (let n = 0; n <= 180; n++) urls.push('/caller/' + set + '/' + lang + '/sc-' + n + '.mp3');
   urls.push('/caller/' + set + '/' + lang + '/seg-miss.mp3', '/caller/' + set + '/' + lang + '/seg-bull.mp3', '/caller/' + set + '/' + lang + '/seg-25.mp3');
   for (let n = 1; n <= 20; n++) for (const k of ['s', 'd', 't']) urls.push('/caller/' + set + '/' + lang + '/seg-' + k + n + '.mp3');
-  for (const ph of ['gameshot', 'set', 'perf', 'gameshot-1', 'gameshot-2', 'gameshot-3', 'gameshot-high', 'bust', '180', 'mugsaway', 'bigfish', 'match', 'gay', 'low-1', 'low-2', 'low-3', 'low-4', 'low-5']) urls.push('/caller/' + set + '/' + lang + '/ph-' + ph + '.mp3');
+  for (const ph of ['gameshot', 'set', 'perf', 'gameshot-1', 'gameshot-2', 'gameshot-3', 'gameshot-high', '180', 'din2', 'ns-1', 'ns-2', 'ns-3', 'ns-4', 'ns-5', 'mugsaway', 'bigfish', 'match', 'gay', 'low-1', 'low-2', 'low-3', 'low-4', 'low-5']) urls.push('/caller/' + set + '/' + lang + '/ph-' + ph + '.mp3');
   for (let n = 100; n <= 179; n++) urls.push('/caller/' + set + '/' + lang + '/visit-' + n + '.mp3');
   return urls;
 }

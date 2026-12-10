@@ -11,10 +11,19 @@ export const GAP_CHECKOUT = 350;
 export const GAP_APPLAUSE = 200;
 
 // visit: { labels: ['t20','t20','s20'], rest, bust, visit180, noin, points }
+// KAY 09.12.: Beim Bust KEIN 'BUST!' mehr. Echte Caller sagen hier 'No score' — wir
+// drehen 5 Varianten durch und haengen den Rest dran: 'No score! You stay on' + '<rest>'.
+export const BUST_VARIANTS = 5;
+export const BUST_PHRASES = {
+  en: ['No score!', 'Ooh, nothing! No score!', 'All for nothing!', 'Unlucky! No score!', 'Zilch! No score!'],
+  de: ['Kein Punkt!', 'Ooh, nichts! Kein Punkt!', 'Alles umsonst!', 'Pech gehabt! Kein Punkt!', 'Null! Kein Punkt!']
+};
+export const BUST_LEAD = { en: 'You stay on', de: 'Du bleibst auf' };
+
 // KAY 02.12.: NUR Momente. Spezial: 1+5+20 (egal welche Reihenfolge) = "GAAAY!!",
 // Summe 1..9 = Trash-Talk (Beleidigung), 3xT20 = 180.
 export function visitSequence(visit) {
-  const { labels = [], bust = false, visit180 = false, noin = false, points = null } = visit;
+  const { labels = [], bust = false, visit180 = false, noin = false, points = null, rest = null } = visit;
   const seq = [];
   // KAY: Die MOMENTE gewinnen — 1+5+20 = GAAAY und 3xT20 = 180 IMMER, auch beim Bust.
   // Double-In ohne Start-Doppel: KLARE Ansage statt lapidarem 'No score'.
@@ -24,11 +33,16 @@ export function visitSequence(visit) {
     // KAY 11.11.: T20 + 5 + 1 (Reihenfolge egal) = "GAAAY WITH FRIENDS!!"
     seq.push({ clipId: 'ph-gay-friends', gapBeforeMs: 0 });
   } else if (noin) {
-    seq.push({ clipId: 'ph-din', gapBeforeMs: 0 });
+    seq.push({ clipId: 'ph-din2', gapBeforeMs: 0 });
   } else if (visit180) {
     seq.push({ clipId: 'ph-180', gapBeforeMs: 0 });
   } else if (bust) {
-    seq.push({ clipId: 'ph-bust', gapBeforeMs: 0 });
+    const v = (Math.abs(rest | 0) * 7 + labels.length * 3) % BUST_VARIANTS + 1;
+    seq.push({ clipId: 'ph-ns-' + v, gapBeforeMs: 0 });
+    // Rest als Zahl dahinter (2..180 hat einen Summen-Clip, groessere Reste sind im X01 selten)
+    if (Number.isFinite(rest) && rest >= 2 && rest <= 180) {
+      seq.push({ clipId: 'sc-' + rest, gapBeforeMs: 280 });
+    }
   } else if (points != null && points >= 1 && points <= 9) {
     seq.push({ clipId: 'ph-low-' + (((points - 1) % 5) + 1), gapBeforeMs: 0 });
   } else if (points != null && points >= 0) {

@@ -52,6 +52,12 @@ function nextPlayer(state) {
   return (state.current + 1) % state.players.length;
 }
 
+// PDC Playing Rules 5.2/5.3: Der Starter wechselt JEDES Leg (ungeachtet, wer gewinnt).
+// Nur das erste Leg wird per Bull (naechster zum Bull) entschieden.
+function nextLegStarter(state) {
+  return (state.leg.starter + 1) % state.players.length;
+}
+
 function resetLeg(state, starter) {
   const n = state.players.length;
   state.leg = {
@@ -169,11 +175,11 @@ export function applyDart(state, thr) {
           return { ...ev, type: 'match', message: `${state.players[p].name} gewinnt das Spiel ${state.setsWon[0]}-${state.setsWon[1] ?? 0} in Sets!`, darts: dartsUsed, sets: [...state.setsWon] };
         }
         state.legsWon = state.players.map(() => 0); // neues Set: Legs bei 0
-        const starter = nextPlayer(state);
+        const starter = nextLegStarter(state);
         resetLeg(state, starter);
         return { ...ev, type: 'set', message: `SET! ${state.players[p].name} ${state.setsWon[0]}-${state.setsWon[1] ?? 0}`, darts: dartsUsed, sets: [...state.setsWon] };
       }
-      const starter = nextPlayer(state);
+      const starter = nextLegStarter(state);
       resetLeg(state, starter);
       return { ...ev, type: 'leg', message: `Leg an ${state.players[p].name} (${dartsUsed} Darts)`, darts: dartsUsed };
     }
@@ -182,7 +188,7 @@ export function applyDart(state, thr) {
       state.winner = p;
       return { ...ev, type: 'match', message: `${state.players[p].name} gewinnt das Spiel!`, darts: dartsUsed };
     }
-    const starter = nextPlayer(state);
+    const starter = nextLegStarter(state);
     resetLeg(state, starter);
     return { ...ev, type: 'leg', message: `Leg an ${state.players[p].name} (${dartsUsed} Darts)`, darts: dartsUsed };
   }

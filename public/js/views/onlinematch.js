@@ -56,7 +56,7 @@ export function renderOnlineMatch(view, matchId) {
         const vStart = res.state?.leg?.visitStart ?? visitStartRest; // Rest vor dem Visit
         const points = (Number.isFinite(vStart) && Number.isFinite(restAfter)) ? Math.max(0, vStart - restAfter) : null;
         callVisitEnd(Number.isFinite(restAfter) ? restAfter : restBefore, {
-          forMatch, bust: res.event?.type === 'bust', labels: visitLabels, points
+          forMatch, bust: res.event?.type === 'bust', labels: visitLabels, points, rest: visitStartRest
         });
         visitLabels = [];
         visitStartRest = null;

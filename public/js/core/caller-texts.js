@@ -8,6 +8,7 @@
 // Sequenz auf die Weibliche Geraetestimme (speechSynthesis) zurueck = Kays Ton-Bug.
 
 import { suggestCheckout } from './checkout.js';
+import { BUST_VARIANTS, BUST_PHRASES, BUST_LEAD } from './caller-sequence.js';
 import { numberToCallerWords, checkoutCallWords, remainingCallerWords, throwCallerWords } from './caller.js';
 
 export const REST_MIN = 2;
@@ -61,19 +62,25 @@ export function buildCallerSentences() {
   // High-/Euphorische Varianten: gen-euphoric.py (Server) nutzt eigene Schreibweise
   // ("GAME SHOT!!") mit mehr style — die Basis-Phrasen hier bleiben die ruhige Version.
   out['en/ph-gameshot'] = 'Game shot!';
+  for (let v = 1; v <= BUST_VARIANTS; v++) {
+    out['en/ph-ns-' + v] = BUST_PHRASES.en[v - 1] + ' ' + BUST_LEAD.en + '.';
+    out['de/ph-ns-' + v] = BUST_PHRASES.de[v - 1] + ' ' + BUST_LEAD.de + '.';
+  }
   out['en/ph-set'] = 'SET!';
   out['en/ph-perf'] = 'What a performance!!';
   out['en/ph-gameshot-1'] = 'Game shot! One leg to play.';
   out['en/ph-gameshot-2'] = 'Game shot! Two legs to play.';
   out['en/ph-gameshot-3'] = 'Game shot! Three legs to play.';
-  out['en/ph-bust'] = 'BUST!';
   out['en/ph-180'] = 'ONE HUNDRED AND EIGHTY!';
   out['en/ph-mugsaway'] = 'Mugs away!';
   out['en/ph-bigfish'] = 'BIG FISH!! ONE HUNDRED AND SEVENTY!!';
   out['en/ph-gameshot-high'] = 'GAME SHOT!!';
   out['en/ph-match'] = 'Game, set and match!!';
   out['en/ph-gameshot'] = 'Game shot!';
-  out['en/ph-bust'] = 'BUST!';
+  for (let v = 1; v <= BUST_VARIANTS; v++) {
+    out['en/ph-ns-' + v] = BUST_PHRASES.en[v - 1] + ' ' + BUST_LEAD.en + '.';
+    out['de/ph-ns-' + v] = BUST_PHRASES.de[v - 1] + ' ' + BUST_LEAD.de + '.';
+  }
 
   // KAY-FUN (final, 24.10.): 1+5+20 = "GAAAY!!" + Trash-Talk bei Visit < 10
   // (Claudio... nein: Gemini-Stimme Charon, strikte Prompts, von Kay abgehört+abgesegnet)
@@ -93,9 +100,9 @@ export function buildCallerSentences() {
   out['de/ph-low-4'] = 'Peinlich. Wirklich peinlich!';
   out['de/ph-low-5'] = 'Meine Oma wirft besser als du!';
   out['de/ph-gameshot'] = 'Game Shot!';
-  out['en/ph-din'] = 'BUST! You need a double to start!';
-  out['de/ph-din'] = 'BUST! Du brauchst ein Doppel zum Start!';
-  out['de/ph-bust'] = 'BUST!';
+  // KAY 09.12.: kein 'BUST!' mehr im Caller — 'No score' wie bei echten Callern.
+  out['en/ph-din2'] = 'No score! You need a double to start!';
+  out['de/ph-din2'] = 'Kein Punkt! Du brauchst ein Doppel zum Start!';
 
   return out;
 }
