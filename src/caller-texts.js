@@ -7,7 +7,7 @@
 // Sequenz auf die Weibliche Geraetestimme (speechSynthesis) zurueck = Kays Ton-Bug.
 
 import { suggestCheckout } from './checkout.js';
-import { BUST_VARIANTS, BUST_PHRASES, BUST_LEAD } from './caller-sequence.js';
+import { BUST_VARIANTS, BUST_PHRASES, BUST_LEAD, MOCK_PHRASES } from './caller-sequence.js';
 import { numberToCallerWords, checkoutCallWords, remainingCallerWords, throwCallerWords } from './caller.js';
 
 export const REST_MIN = 2;
@@ -100,6 +100,7 @@ export function buildCallerSentences() {
   out['de/ph-low-5'] = 'Meine Oma wirft besser als du!';
   out['de/ph-gameshot'] = 'Game Shot!';
   // KAY 09.12.: kein 'BUST!' mehr im Caller — 'No score' wie bei echten Callern.
+  for (let v = 1; v <= 5; v++) { out['en/ph-mock-' + v] = MOCK_PHRASES.en[v - 1]; out['de/ph-mock-' + v] = MOCK_PHRASES.de[v - 1]; }
   out['en/ph-din2'] = 'No score! You need a double to start!';
   out['de/ph-din2'] = 'Kein Punkt! Du brauchst ein Doppel zum Start!';
 

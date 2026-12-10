@@ -1,6 +1,6 @@
 // DartPro Service Worker: NETWORK-FIRST fuer App-Code/Navigation (nie cache-first!),
 // Caller-Clips + Icons: cache-first, Offline-Fallback: App-Shell.
-const VERSION = 'Waechter-Runde Spiel-Screen';
+const VERSION = 'Caller: Phrasen immer englisch (wie bisher)';
 const SHELL = `dartpro-shell-${VERSION}`;
 const ASSETS = `dartpro-assets-${VERSION}`;
 

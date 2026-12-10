@@ -11,3 +11,12 @@ dist/
 .DS_Store
 __pycache__/
 *.pyc
+build/
+store-android/config.json
+store-android/*.jks
+store-android/*.pass
+store-android/local.properties
+store-android/.gradle/
+store-android/app/build/
+store-android/build/
+dist-playstore/

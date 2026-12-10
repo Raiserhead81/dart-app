@@ -1,4 +1,5 @@
 import { el, icon, fmt } from '/js/util.js';
+import { isStore } from '/js/store.js';
 import { computePlayerStats, knownPlayers } from '/js/core/stats.js';
 import { store, navigate } from '/js/app.js';
 
@@ -56,8 +57,8 @@ export function renderHome(view) {
   view.append(el('div', { class: 'tile-grid' },
     mkTile('i-bolt', 'Training', 'Wochenplan mit Drills', '#/training'),
     mkTile('i-chart', 'Statistik', stAll && stAll.avg3 != null ? 'Ø ' + fmt(stAll.avg3, 1) : 'Noch keine Spiele', '#/stats'),
-    mkTile('i-users', 'Netzwerk', friends.length === 0 ? 'Noch keine Freunde' : friends.length === 1 ? '1 Freund' : friends.length + ' Freunde', '#/online'),
-    mkTile('i-gear', 'Profil', 'Design, Caller, Kamera', '#/profile')));
+    ...(isStore() ? [] : [mkTile('i-users', 'Netzwerk', friends.length === 0 ? 'Noch keine Freunde' : friends.length === 1 ? '1 Freund' : friends.length + ' Freunde', '#/online')]),
+    mkTile('i-gear', 'Profil', isStore() ? 'Design, Caller, Rechtliches' : 'Design, Caller, Kamera', '#/profile')));
 
   if (!localStorage.getItem('dartpro-onboarded')) {
     import('./onboarding.js').then(m => m.showOnboarding());

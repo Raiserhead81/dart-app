@@ -8,7 +8,10 @@ export default defineConfig({
   resolve: {
     // public/js/caller-voice.js importiert mit Browser-Absolutpfaden '/js/core/...'
     // -> in Tests auf die pure-Module in src/ mappen.
-    alias: [{ find: /^\/js\/core\//, replacement: fileURLToPath(new URL('./src/', import.meta.url)) }]
+    alias: [
+      { find: /^\/js\/core\//, replacement: fileURLToPath(new URL('./src/', import.meta.url)) },
+      { find: /^\/js\/store\.js$/, replacement: fileURLToPath(new URL('./public/js/store.js', import.meta.url)) } // FLAVOR: window fehlt in Node = friends
+    ]
   },
   test: {
     environment: 'node',

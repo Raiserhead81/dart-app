@@ -13,6 +13,8 @@ import { addProfile, setActiveProfile, exportJSON, importJSON, MAX_PROFILES } fr
 import { el, icon, toast, download } from '/js/util.js';
 import { store, rerender } from '/js/app.js';
 import { configureCaller, callerSettings, unlockAudio } from '/js/caller-voice.js';
+import { isStore, licenseState, TRIAL_DAYS } from '/js/store.js';
+const GEMIVO_WORLD = 'https://gemivo.de/store/welt.html';
 import { startManualUpdateCheck } from '/js/update-manual.js';
 import { autoKalibriere, setCal, saveCal, camCalRef, setzeTorch, setzeAnsichtsZoom, leseAnsichtsZoom } from '/js/views/camera.js';
 
@@ -166,7 +168,7 @@ export function renderProfile(view) {
       el('p', { class: 'small muted', style: 'margin:10px 0 0' }, 'Handy vor die Scheibe, Kalibrieren drücken. Bei Dunkelheit: Bull und untere Doppelkante antippen.'));
     return host;
   }
-  card.append(
+  if (!isStore()) card.append(
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '2'), ' Kamera-Kalibrierung'),
     kameraSektion(),
     el('a', { href: '#/camera', style: 'display:inline-block;margin-top:10px;font-size:13px' }, 'Kamera-Assistent')
@@ -209,7 +211,7 @@ export function renderProfile(view) {
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Caller'),
     desc('Echte Stimm-Clips vom Server, fehlt ein Clip, bleibt es still.'),
     el('div', { class: 'list' },
-      tgl('enabled', 'Caller aktiv', 'Restscore nach jedem Wurfsatz (Kays Kernanforderung)'),
+      tgl('enabled', 'Caller aktiv', 'Punkte und Momente nach jeder Aufnahme, wie im TV'),
       tgl('checkout', 'Checkout-Ansage', '„Double twenty for the match“ / Route ab Rest 170'),
       tgl('dartCalls', 'Wurfpunkte je Dart', '„Treble twenty“, 180 mit Schmackes'),
       tgl('applause', 'Applaus bei Game Shot', 'Publikums-Beifall wie im TV (Mixkit CC0)')
@@ -312,7 +314,7 @@ export function renderProfile(view) {
   const apkLink = el('a', { href: '/download/dart-app.apk', style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#c9ab72;font-weight:800;font-size:14px' }, icon('i-download'), 'Android-App laden (APK)');
 
   // In der DartPro-Android-App (WebView) ist nichts mehr zu installieren
-  const inApp = /; wv\)/.test(navigator.userAgent) || !!window.DartProNative;
+  const inApp = isStore() || /; wv\)/.test(navigator.userAgent) || !!window.DartProNative;
   const installiert = standalone || inApp || store.state.settings.installed;
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' Einstellungen'));
   // KAY 05.12.: Darstellung Hell/Dunkel (umschaltbar, wird gemerkt)
@@ -369,6 +371,27 @@ export function renderProfile(view) {
     el('p', { class: 'kicker', style: 'padding-top:10px' }, 'Profil & Einstellungen'),
     el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px;color:#f3ecdb' }, 'Einstellungen'),
     card,
-    el('p', { class: 'footline', style: 'margin-top:24px' }, el('a', { href: '#/legal' }, 'Impressum & Datenschutz'))
+    el('p', { class: 'footline', style: 'margin-top:24px' },
+      el('a', { href: '#/legal' }, 'Impressum & Datenschutz'),
+      el('span', { style: 'margin:0 8px' }, '·'),
+      el('a', { href: '#/legal/terms' }, 'Nutzungsbedingungen'))
   );
+  if (isStore()) {
+    // gemivo-Welt (KAY 10.12.): Ausweis, woher die App kommt. Oeffnet im Browser, nicht in der App.
+    view.append(
+      el('p', { class: 'footline', style: 'margin-top:8px' },
+        el('span', { style: 'opacity:.8' }, 'Eine App aus der'),
+        el('a', { href: GEMIVO_WORLD, target: '_blank', rel: 'noopener' }, 'gemivo-Welt'),
+        el('span', { style: 'opacity:.8' }, ' · apps aus Lübeck'))
+    );
+    // Lizenz-Panel: Testwoche-Laenge oder "freigeschaltet" (Bridge liefert den Stand asynchron)
+    const panel = el('div', { class: 'panel', style: 'margin-top:12px' });
+    view.append(panel);
+    licenseState().then(st => {
+      panel.append(
+        el('div', { style: 'font-weight:800;font-size:15px' }, st.premium ? 'DartPro ist freigeschaltet ✓' : `Testwoche: noch ${st.daysLeft} Tag${st.daysLeft === 1 ? '' : 'e'} von ${TRIAL_DAYS}`),
+        el('div', { class: 'small muted', style: 'margin-top:4px' }, st.premium ? 'Einmaliger Kauf, kein Abo.' : 'Danach einmalig freischalten, kein Abo.'),
+        ...(st.premium ? [] : [el('button', { class: 'btn wide mt', onclick: () => { location.hash = '#/paywall'; } }, 'Schon jetzt freischalten')]));
+    });
+  }
 }

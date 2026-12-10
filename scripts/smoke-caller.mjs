@@ -13,6 +13,7 @@ const SET = process.env.SET || 'elevenlabs-brian';
 const browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] });
 const ctx = await browser.newContext();
 await ctx.addInitScript(() => {
+await ctx.addInitScript(() => { window.__DARTPRO_STUMM = true; try { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel(); } catch (e) {} }); // STUMM: nie die Mac-Stimme
   window.__ttsCalls = 0;
   window.__ttsTexts = [];
   if (window.speechSynthesis) {

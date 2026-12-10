@@ -265,6 +265,12 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .pc-t:empty::before{background: rgba(21,39,29,.22)}
 :where(html.light) .padact .back{border: 1.5px solid rgba(21,39,29,.32) !important}
 :where(html.light) .padact .miss{background: linear-gradient(180deg, #21382b, #eee5d1) !important}
+:where(html.light) .pw-icon{box-shadow: 0 10px 30px rgba(163,125,54,.28)}
+:where(html.light) .paywall h1.pw-h{color: #15271d}
+:where(html.light) .pw-btn{box-shadow: 0 6px 18px rgba(163,125,54,.25)}
+:where(html.light) .pw-fact b{color: #15271d}
+:where(html.light) .pw-fact span{color: #5c6858}
+:where(html.light) .pw-legal{color: #5f6857}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }

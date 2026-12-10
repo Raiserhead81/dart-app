@@ -20,16 +20,25 @@ export const BUST_PHRASES = {
 };
 export const BUST_LEAD = { en: 'You stay on', de: 'Du bleibst auf' };
 
+// STORE (KAY 10.12.): Neidische Sprueche bei niedriger Aufnahme — "beleidigen ohne zu
+// beleidigen": kein Mensch, keine Gruppe, nur der Wurf. 'ph-mock-N'.
+export const MOCK_PHRASES = {
+  en: ['Three darts, barely a scratch!', 'The board remains unimpressed!', 'Was that a warm-up throw?', 'More air than points!', 'Well... that happened!'],
+  de: ['Drei Pfeile, kaum ein Kratzer!', 'Die Scheibe bleibt unbeeindruckt!', 'War das ein Warmwurf?', 'Mehr Luft als Punkte!', 'Ja... das ist passiert!']
+};
+
 // KAY 02.12.: NUR Momente. Spezial: 1+5+20 (egal welche Reihenfolge) = "GAAAY!!",
 // Summe 1..9 = Trash-Talk (Beleidigung), 3xT20 = 180.
-export function visitSequence(visit) {
+// opts.fun === false (Store): kein GAY, Trash-Talk = Mock-Phrasen.
+export function visitSequence(visit, opts = {}) {
+  const fun = opts.fun !== false;
   const { labels = [], bust = false, visit180 = false, noin = false, points = null, rest = null } = visit;
   const seq = [];
   // KAY: Die MOMENTE gewinnen — 1+5+20 = GAAAY und 3xT20 = 180 IMMER, auch beim Bust.
   // Double-In ohne Start-Doppel: KLARE Ansage statt lapidarem 'No score'.
-  if (isGayVisit(labels)) {
+  if (fun && isGayVisit(labels)) {
     seq.push({ clipId: 'ph-gay', gapBeforeMs: 0 });
-  } else if (isGayFriendsVisit(labels)) {
+  } else if (fun && isGayFriendsVisit(labels)) {
     // KAY 11.11.: T20 + 5 + 1 (Reihenfolge egal) = "GAAAY WITH FRIENDS!!"
     seq.push({ clipId: 'ph-gay-friends', gapBeforeMs: 0 });
   } else if (noin) {
@@ -44,7 +53,7 @@ export function visitSequence(visit) {
       seq.push({ clipId: 'sc-' + rest, gapBeforeMs: 280 });
     }
   } else if (points != null && points >= 1 && points <= 9) {
-    seq.push({ clipId: 'ph-low-' + (((points - 1) % 5) + 1), gapBeforeMs: 0 });
+    seq.push({ clipId: (fun ? 'ph-low-' : 'ph-mock-') + (((points - 1) % 5) + 1), gapBeforeMs: 0 });
   } else if (points != null && points >= 0) {
     // KAY 04.12.: Summen-Ansage am Visit-Ende statt pro Dart.
     seq.push({ clipId: 'sc-' + points, gapBeforeMs: 0 });

@@ -1,0 +1,37 @@
+{
+  "slug": "dartpro",
+  "icon": "🎯",
+  "color": "#c9ab72",
+  "sso": "https://dart-store.gemivo.de/",
+  "shot": "/store/screenshots/dartpro.jpg?v=20261210",
+  "name": "DartPro für Android",
+  "name_en": "DartPro for Android",
+  "tagline": "Der Dart-Scorer mit TV-Caller als Android-App: 7 Tage testen, dann einmal 4,99 €.",
+  "tagline_en": "The dart scorer with a TV caller as an Android app: try 7 days, then 4.99 € once.",
+  "description": "DartPro für Android ist die Kauf-Version des Dart-Scoreboards: X01 (101 bis 1001, Double Out/In), Cricket, Cut-Throat, Halve-It und Killer für 1 bis 4 Spieler, mit echtem Caller, der jeden Wurf, 180, Game Shot und No Score ansagt. Leg-Durchschnitt, Darts pro Leg, Checkout-Weg an der Scheibe, Trefferbild, 12-Wochen-Verlauf und Trainings-Drills. Keine Werbung, kein Abo, kein Konto: Alle Spiele bleiben auf dem Handy. 7 Tage kostenlos, danach einmalig 4,99 € über Google Play.",
+  "description_en": "DartPro for Android is the paid edition of the dart scoreboard: X01 (101 to 1001, double out/in), cricket, cut-throat, halve-it and killer for 1 to 4 players, with a real caller announcing every throw, 180, game shot and no score. Leg average, darts per leg, checkout route on the board, hit map, 12-week trend and training drills. No ads, no subscription, no account: every game stays on your phone. 7 days free, then 4.99 € once via Google Play.",
+  "features": [
+    "X01, Cricket, Cut-Throat, Halve-It, Killer für 1 bis 4 Spieler",
+    "Caller in Studio-Stimme: Rest, Checkout, 180, Game Shot, No Score",
+    "Statistik mit Trefferbild und Trainings-Drills zum Direktstart",
+    "Kein Abo: 7 Tage testen, dann einmalig 4,99 €",
+    "Keine Werbung, kein Konto, keine Tracker"
+  ],
+  "features_en": [
+    "X01, cricket, cut-throat, halve-it and killer for 1 to 4 players",
+    "Studio-voice caller: remaining, checkout, 180, game shot, no score",
+    "Stats with hit map and one-tap training drills",
+    "No subscription: try 7 days, then 4.99 € once",
+    "No ads, no account, no trackers"
+  ],
+  "category": "Spiele",
+  "status": "beta",
+  "access": "public",
+  "url": "https://dart-store.gemivo.de",
+  "appurl": "https://dart-store.gemivo.de",
+  "pwa": false,
+  "apk": "https://dart-store.gemivo.de/download/dartpro-1.0.0.apk",
+  "version": "1.0.0",
+  "value": "Zahl einmal, spiel für immer: der volle Scorer mit Caller, ohne Werbung und ohne Abo.",
+  "value_en": "Pay once, play forever: the full scorer with caller voice, no ads and no subscription."
+}

@@ -8,6 +8,7 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--mute-audio'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 await ctx.addInitScript(() => { Element.prototype.requestFullscreen = function () { return Promise.resolve(); }; });
+await ctx.addInitScript(() => { window.__DARTPRO_STUMM = true; try { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel(); } catch (e) {} }); // STUMM: nie die Mac-Stimme
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(String(e)));

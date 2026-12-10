@@ -1,6 +1,8 @@
 // DartPro App-Kern: State, Router, Boot.
 
 import { applyTheme, getTheme } from '/js/theme.js';
+import { isStore, licenseState } from '/js/store.js';
+import { renderPaywall } from '/js/store.js';
 import { load, persist } from '/js/core/storage.js';
 import { configureCaller } from '/js/caller-voice.js';
 import { startUpdateWatcher } from '/js/update.js';
@@ -38,19 +40,22 @@ const routes = {
   profile: renderProfile,
   match: renderOnlineMatch,
   legal: renderLegal,
-  camera: renderCamera
+  camera: renderCamera,
+  paywall: renderPaywall
 };
 
 function currentRoute() {
   const h = location.hash.replace(/^#\/?/, '');
   const [name, ...rest] = h.split('/');
-  return { name: routes[name] ? name : 'home', arg: rest.join('/') };
+  // STORE: Netzwerk + Kamera gibt es dort nicht -> Start
+  const name2 = (isStore() && ['online', 'match', 'camera'].includes(name)) ? 'home' : name;
+  return { name: routes[name2] ? name2 : 'home', arg: rest.join('/') };
 }
 
 export function navigate(hash) { location.hash = hash; }
 
 let renderSeq = 0;
-export function rerender() {
+export async function rerender() {
   const seq = ++renderSeq;
   const { name, arg } = currentRoute();
   const view = document.getElementById('view');
@@ -62,7 +67,10 @@ export function rerender() {
   document.querySelectorAll('.rail a[data-nav]').forEach(a => {
     a.classList.toggle('active', a.dataset.nav === name);
   });
-  const render = routes[name];
+  // STORE: nach der Testwoche nur noch die Paywall (kein Durchklicken auf andere Seiten)
+  const locked = isStore() && (await licenseState()).locked;
+  if (locked) for (const a of document.querySelectorAll('.rail a')) a.classList.remove('active');
+  const render = locked ? renderPaywall : routes[name];
   Promise.resolve(render(view, arg)).catch(err => {
     view.innerHTML = '';
     view.append(Object.assign(document.createElement('div'), {
@@ -173,6 +181,16 @@ if (bootCss) bootCss.remove();
 
 window.addEventListener('hashchange', rerender);
 
+// STORE-APK: Zurueck-Taste. Nicht auf dem Start -> zurueck zum Start; sonst App beenden.
+if (isStore()) {
+  window.__dartproBack = () => {
+    const h = location.hash || '#/home';
+    if (h === '#/home' || h === '#') return false;
+    location.hash = '#/home';
+    return true;
+  };
+}
+
 // Speichern bei Verlassen warnen, solange ein Spiel laeuft (verhindert versehentliches Swipe-Close)
 const IST_WEBVIEW_APP = /; wv\)/.test(navigator.userAgent);
 if (!IST_WEBVIEW_APP) {
@@ -209,6 +227,11 @@ document.addEventListener('pointerdown', function fsOnce() {
     document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
 }, { once: true, capture: true });
+if (isStore()) {
+  // Store: Kamera-/Netzwerk-Eintraege aus der Leiste, Lizenz nach jedem Weckruf neu holen
+  document.querySelectorAll('.rail a[data-nav]').forEach(a => { if (['online'].includes(a.dataset.nav)) a.remove(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { licenseState().then(st => { if (st.locked || window.__pwWas) rerender(); }); } });
+}
 startUpdateWatcher(60000);
-if (getAuth() && getAuth().token) autoSync('start');
+if (!isStore() && getAuth() && getAuth().token) autoSync('start');
 rerender();

@@ -3,6 +3,7 @@
 // 3 Darts. Board nur optional als Overlay ("Scheibe zeigen", Standard aus).
 
 import { newX01, applyDart, averages, setupFromSettings } from '/js/core/x01.js';
+import { isStore } from '/js/store.js';
 import { newCricket, applyCricketDart, cricketNextTurn } from '/js/core/cricket.js';
 import { newHalveIt, applyHalveDart, HALVE_TARGETS } from '/js/core/halveit.js';
 import { newKiller, killerChooseField, applyKillerDart, KILLER_FIELDS } from '/js/core/killer.js';
@@ -178,7 +179,7 @@ function renderSetup(view) {
     el('div', { class: 'row' }, ...ftChips),
     setsLabel,
     el('div', { class: 'row' }, ...setChips),
-    el('div', { class: 'row' }, boardBtn, camBtn)
+    el('div', { class: 'row' }, boardBtn, ...(isStore() ? [] : [camBtn]))
   );
 
   const startBtn = el('button', {
@@ -279,7 +280,7 @@ function renderX01Game(view) {
     el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'D-Out' : 'S-Out'}${st.doubleIn ? ' · D-In' : ''}${st.firstTo > 1 ? ' · FT' + st.firstTo : ''}`),
     el('span', { class: 'spacer' }),
     session.useBoard ? el('button', { class: 'gbtn icon', onclick: () => showBoardOverlay(session), title: 'Scheibe' }, icon('i-target')) : '',
-    el('button', { class: 'gbtn icon cam' + (session.useCamera ? ' on' : ''), id: 'camtoggle', onclick: (e) => {
+    ...(isStore() ? [] : [el('button', { class: 'gbtn icon cam' + (session.useCamera ? ' on' : ''), id: 'camtoggle', onclick: (e) => {
       session.useCamera = !session.useCamera;
       store.save();
       if (session.useCamera) {
@@ -301,7 +302,7 @@ function renderX01Game(view) {
         const vg = document.querySelector('.view-game'); if (vg) vg.style.paddingTop = '';
         e.currentTarget.classList.remove('on');
       }
-    }, title: 'Kamera' }, icon('i-camera')),
+    }, title: 'Kamera' }, icon('i-camera'))]),
     // KAY 05.12.: Trefferbild gross (fuer 3-4 Spieler, wo das Mini-Board keinen Platz hat)
     el('button', { class: 'gbtn icon', title: 'Trefferbild', 'aria-label': 'Trefferbild anzeigen', onclick: () => openHeatOverlay(session) }, icon('i-target'))
   );
@@ -316,7 +317,7 @@ function renderX01Game(view) {
   view.append(top, cards, checkout, visitbar, statusline, miniboard, pad);
 
   // KAY: KAMERA VOLLAUTO (X01) - PiP oben, erkennt Wuerfe, zaehlt SELBST (3s Korrektur)
-  if (session.useCamera) {
+  if (session.useCamera && !isStore()) {
     // Mit Kamera brauchst du das Zahlenpad nicht: einklappen, MISS + Pad-Toggle bleiben
     pad.style.display = 'none';
     const padToggleTxt = el('span', {}, 'Zahlenpad');

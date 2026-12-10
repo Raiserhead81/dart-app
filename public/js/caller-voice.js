@@ -13,7 +13,8 @@
 
 import { remainingCallerWords, checkoutCallWords, throwCallerWords, gameShotCallerWords, numberToCallerWords } from '/js/core/caller.js';
 import { suggestCheckout } from '/js/core/checkout.js';
-import { visitSequence, endSequence, BUST_PHRASES, BUST_LEAD } from '/js/core/caller-sequence.js';
+import { visitSequence, endSequence, BUST_PHRASES, BUST_LEAD, MOCK_PHRASES } from '/js/core/caller-sequence.js';
+import { isStore } from '/js/store.js';
 
 export const DEVICE_SET = 'device'; // Web-Speech — nur manuell wählbar, nie Auto-Mix
 
@@ -60,10 +61,10 @@ export function isVoiceSetComplete(id) {
   return !e || e.complete !== false;
 }
 
-const CLIPV = '20261204e'; // Cache-Bust: euphorische Clips
-function clipUrlFor(set, kind, a, b) {
+const CLIPV = '20261210a'; // Cache-Bust: euphorische Clips
+function clipUrlFor(set, kind, a, b, forceLang) {
   if (!set || set === DEVICE_SET) return null;
-  const lang = settings.lang === 'de' ? 'de' : 'en';
+  const lang = forceLang || (settings.lang === 'de' ? 'de' : 'en');
   switch (kind) {
     case 'rest': return `/caller/${set}/${lang}/rest-${a}.mp3?v=${CLIPV}`;
     case 'checkout': return `/caller/${set}/${lang}/co-${a}.mp3?v=${CLIPV}`;
@@ -86,14 +87,9 @@ function clipCandidatesForId(clipId) {
   if ((m = clipId.match(/^dx-(.+?)(-(match|game))?$/))) return clipCandidates('double', m[1], m[3] || null);
   if ((m = clipId.match(/^seg-(.+)$/))) return clipCandidates('seg', m[1]);
   if ((m = clipId.match(/^ph-(.+)$/))) {
-    const c = clipCandidates('phrase', m[1]);
-    // KAY: Phrasen-Clips existieren meist nur als EN — bei deutscher App zuerst DE
-    // versuchen, dann EN-Clip (statt Geraetestimme). playItem probiert Kandidaten der Reihe nach.
-    if (settings.lang === 'de') {
-      const en = `/caller/${settings.voiceSet || 'elevenlabs-brian'}/en/ph-${m[1]}.mp3`;
-      if (!c.includes(en)) c.push(en);
-    }
-    return c;
+    // KAY 10.12.: Der Caller spricht ENGLISCH, immer. Phrasen deshalb nie aus de/ nehmen
+    // (deutsche Brian-Clips klangen im Englisch-Set wie ein Sprecherwechsel).
+    return [clipUrlFor(settings.voiceSet || 'elevenlabs-brian', 'phrase', m[1], null, 'en')].filter(Boolean);
   }
   return [];
 }
@@ -415,9 +411,10 @@ function textForClipId(id) {
     const i = +m[1] - 1, lang = settings.lang === 'de' ? 'de' : 'en';
     return `${BUST_PHRASES[lang][i]} ${BUST_LEAD[lang]}.`;
   }
+  if ((m = id.match(/^ph-mock-([1-5])$/))) return (settings.lang === 'de' ? MOCK_PHRASES.de : MOCK_PHRASES.en)[+m[1] - 1];
   if (id === 'ph-gay') return 'GAAAY!!';
   if (id === 'ph-gay-friends') return 'GAAAY WITH FRIENDS!!';
-  if ((m = id.match(/^ph-low-([1-5])$/))) {
+  if ((m = id.match(/^ph-low-([1-5])$/)) && !isStore()) {
     const LOW_EN = ['You call that darts?! Appalling!', 'Absolutely dreadful!', 'Shocking! Simply shocking!', 'Embarrassing. Truly embarrassing!', 'My grandmother throws better than you!'];
     const LOW_DE = ['Das soll Darts sein?! Grauenhaft!', 'Absolut grausig!', 'Schockierend! Einfach schockierend!', 'Peinlich. Wirklich peinlich!', 'Meine Oma wirft besser als du!'];
     return (settings.lang === 'de' ? LOW_DE : LOW_EN)[+m[1] - 1];
@@ -435,7 +432,7 @@ function textForClipId(id) {
 // KAY-FUN (gay + Trash-Talk): Clips wurden per Gemini-TTS generiert und liegen in
 // den Sets. FALLBACK-Regel: Fehlt der Clip in einem Set (404/missing), spricht die
 // GERAETSTIMME den Text — bewusste Ausnahme vom Stimm-Mix-Verbot, nie Stille.
-const FUN_TTS = /^(ph-gay(-friends)?|ph-low-[1-5]|ph-din2|ph-ns-[1-5])$/; // ph-din2/ph-ns: neue No-Score-Clips, Geraetestimme wenn Set sie nicht hat
+const FUN_TTS = /^(ph-gay(-friends)?|ph-low-[1-5]|ph-mock-[1-5]|ph-din2|ph-ns-[1-5])$/; // ph-din2/ph-ns: neue No-Score-Clips, Geraetestimme wenn Set sie nicht hat
 
 function enqueueSequence(seq, { prio = 1, replace = false } = {}) {
   if (!settings.enabled) return;
@@ -465,7 +462,7 @@ export function flushPending() {
 // KAY 04.12.: Stille pro Dart — die Visit-SUMME kommt als sc-<points> aus visitSequence.
 export function callVisitEnd({ bust = false, visit180 = false, labels = [], points = null, noin = false, rest = null } = {}) {
   if (!settings.enabled) return;
-  const seq = visitSequence({ labels, bust, visit180, points, noin, rest });
+  const seq = visitSequence({ labels, bust, visit180, points, noin, rest }, { fun: !isStore() });
   if (!seq.length) return;
   trace('visitend', { ids: seq.map(s => s.clipId).join(',') });
   enqueueSequence(seq, { replace: true });
@@ -548,9 +545,10 @@ export function fullClipList() {
   for (let n = 0; n <= 180; n++) urls.push('/caller/' + set + '/' + lang + '/sc-' + n + '.mp3');
   urls.push('/caller/' + set + '/' + lang + '/seg-miss.mp3', '/caller/' + set + '/' + lang + '/seg-bull.mp3', '/caller/' + set + '/' + lang + '/seg-25.mp3');
   for (let n = 1; n <= 20; n++) for (const k of ['s', 'd', 't']) urls.push('/caller/' + set + '/' + lang + '/seg-' + k + n + '.mp3');
-  for (const ph of ['gameshot', 'set', 'perf', 'gameshot-1', 'gameshot-2', 'gameshot-3', 'gameshot-high', '180', 'din2', 'ns-1', 'ns-2', 'ns-3', 'ns-4', 'ns-5', 'mugsaway', 'bigfish', 'match', 'gay', 'low-1', 'low-2', 'low-3', 'low-4', 'low-5']) urls.push('/caller/' + set + '/' + lang + '/ph-' + ph + '.mp3');
+  for (const ph of ['gameshot', 'set', 'perf', 'gameshot-1', 'gameshot-2', 'gameshot-3', 'gameshot-high', '180', 'din2', 'ns-1', 'ns-2', 'ns-3', 'ns-4', 'ns-5', 'mock-1', 'mock-2', 'mock-3', 'mock-4', 'mock-5', 'mugsaway', 'bigfish', 'match', 'gay', 'gay-friends', 'low-1', 'low-2', 'low-3', 'low-4', 'low-5']) urls.push('/caller/' + set + '/' + lang + '/ph-' + ph + '.mp3');
   for (let n = 100; n <= 179; n++) urls.push('/caller/' + set + '/' + lang + '/visit-' + n + '.mp3');
-  return urls;
+  // STORE: Gay-/Beleidigungs-Clips nie laden (die gibt es dort nicht)
+  return isStore() ? urls.filter(u => !/\/ph-(gay|low-)/.test(u)) : urls;
 }
 
 async function cacheHitAny(url) {

@@ -1,4 +1,5 @@
 import { el, icon } from '/js/util.js';
+import { isStore } from '/js/store.js';
 
 const SLIDES = [
   {
@@ -45,7 +46,7 @@ export function showOnboarding() {
     dots.innerHTML = '';
     for (let i = 0; i < 3; i++) dots.append(el('span', { class: 'ob-dot' + (i === idx ? ' on' : '') }));
     label.textContent = 'SCHRITT ' + (idx + 1) + '/3';
-    const s = SLIDES[idx];
+    const s = SLIDES.filter(sl => !isStore() || sl.titel !== 'Freunde und Online')[idx];
     titel.textContent = s.titel;
     text.textContent = s.text;
     mockWrap.innerHTML = '';
