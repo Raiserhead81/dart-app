@@ -140,11 +140,15 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         // Die Seite regelt "Zurueck" selbst (Routing/Navi); siehe shouldBack().
-        if (web.canGoBack()) {
-            web.evaluateJavascript("(function(){try{return window.__dartproBack?window.__dartproBack():false}catch(e){return false}})()") { r ->
-                if (r != "true") web.goBack()
+        // Die Seite antwortet mit "true" (JSON-Boolean), wenn sie sich selbst zurueck geblättert hat
+        // (StartLeiste bleibt sichtbar, Spiel -> Start). Auf dem Start: App beenden. Den Webview-Verlauf
+        // bewusst NICHT nutzen, sonst springt Zurueck auf dem Start in alte Tabs zurueck.
+        web.evaluateJavascript("(function(){try{return !!window.__dartproBack?!!window.__dartproBack():false}catch(e){return false}})()") { r ->
+            when {
+                r == "true" -> Unit
+                else -> super.onBackPressed()
             }
-        } else super.onBackPressed()
+        }
     }
 
     // ---------------------------------------------------------------- Lizenz
@@ -248,7 +252,12 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
             val p = product ?: run { act.toast("Google Play ist gerade nicht erreichbar. Bitte spaeter noch einmal."); return }
             if (pending) return
             pending = true
-            client?.launchBillingFlow(act, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(p).build())).build())
+            val res = client?.launchBillingFlow(act, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(p).build())).build())
+            if (res == null || res.responseCode != BillingClient.BillingResponseCode.OK) {
+                // kein Rueckruf vom Play-Dialog -> Sperre wieder loesen, sonst bleibt der Knopf tot
+                pending = false
+                act.toast("Kauf nicht moeglich (Google Play). Bitte spaeter noch einmal.")
+            }
         }
 
         fun restore() {

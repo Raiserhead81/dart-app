@@ -66,7 +66,8 @@ self.addEventListener('fetch', (e) => {
       const clipHit = await caches.open('dartpro-clips-v1').then(cc => cc.match(e.request)).catch(() => null);
       const hit = clipHit || await c.match(e.request);
       const net = fetch(e.request).then(res => {
-        if (res.ok) c.put(e.request, res.clone());
+        // Range-Anfragen (Audio, 206) darf der Cache nicht speichern -> Fehlermeldung unterdruecken
+        if (res.ok) c.put(e.request, res.clone()).catch(() => {});
         return res;
       }).catch(() => hit);
       return hit || net;

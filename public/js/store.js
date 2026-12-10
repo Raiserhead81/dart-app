@@ -70,23 +70,26 @@ export async function renderPaywall(view) {
   const st = await licenseState();
   view.className = 'view';
   const price = st.price || '4,99 €';
+  // Freiwillig waehrend der Testwoche geoeffnet: kein Sperr-Spruch, und zurueck geht auch.
+  const early = !!(st.trial && !st.locked && !st.premium);
   view.append(
     el('div', { class: 'panel paywall', role: 'dialog', 'aria-label': 'DartPro freischalten' },
       el('div', { class: 'pw-icon' }, el('span', { class: 'pw-target' })),
       el('p', { class: 'kicker' }, 'DartPro'),
-      el('h1', { class: 'pw-h' }, 'Die Testwoche ist um'),
+      el('h1', { class: 'pw-h' }, early ? 'DartPro freischalten' : 'Die Testwoche ist um'),
       el('p', { class: 'pw-lead' }, 'Schalte DartPro einmal frei: kein Abo, keine Werbung, keine weiteren Kosten.'),
 
       el('div', { class: 'pw-btn', role: 'button', tabindex: '0', onclick: buyPremium, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buyPremium(); } } },
         el('span', { class: 'num' }, price), el('span', {}, 'einmalig freischalten')),
       el('button', { class: 'btn ghost wide', onclick: restorePurchase }, 'Kauf wiederherstellen'),
+      ...(early ? [el('button', { class: 'btn ghost wide', onclick: () => { location.hash = '#/home'; } }, 'Weiter testen')] : []),
 
       el('div', { class: 'pw-facts' },
         ...[
           ['X01, Cricket, Cut-Throat, Halve-It, Killer', 'Alle Spielformen, 1 bis 4 Spieler'],
           ['TV-Caller', '180, Game Shot und No Score wie im Fernsehen'],
           ['Statistik & Training', 'Dreierschnitt, Trefferbild, Wochenplan'],
-          ['Kein Abo', 'Einmal zahlen, für immer nutzen. Spiele bleiben auf dem Geraet']
+          ['Kein Abo', 'Einmal zahlen, für immer nutzen. Spiele bleiben auf dem Gerät']
         ].map(([a, b]) => el('div', { class: 'pw-fact' }, el('b', {}, a), el('span', {}, b)))),
 
       el('div', { class: 'pw-legal' },

@@ -12,7 +12,7 @@ const IMPRESSUM = [
   ['Streitschlichtung', 'Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.'],
 ];
 
-// STORE: kein Konto, keine Online-Spiele, nichts verlaesst das Geraet. Der Kauf laeuft ueber Google.
+// STORE: kein Konto, keine Online-Spiele, nichts verlässt das Gerät. Der Kauf laeuft ueber Google.
 const DATENSCHUTZ = [
   ['1. Verantwortlicher', LEGAL.name + ', ' + LEGAL.address.replace(/\n/g, ', ') + ', E-Mail: ' + LEGAL.email],
   ['2. Daten auf deinem Gerät', 'Alle Spieldaten (Sessions, Statistiken, Einstellungen) werden ausschließlich lokal auf deinem Gerät gespeichert. ' + (isStore() ? 'Es gibt kein Konto und keine Online-Funktion: Spieldaten verlassen dein Gerät nicht.' : 'Ohne Registrierung verlässt kein Datum dein Gerät.')],
