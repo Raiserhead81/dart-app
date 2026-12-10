@@ -262,6 +262,9 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .view-game .checkout-banner{border: 1px solid rgba(163,125,54,.55);border-left: 5px solid #a37d36}
 :where(html.light) .view-game .checkout-banner .co-match{color: #15271d}
 :where(html.light) .mb-avg span{color: #5f6857}
+:where(html.light) .pc-t:empty::before{background: rgba(21,39,29,.22)}
+:where(html.light) .padact .back{border: 1.5px solid rgba(21,39,29,.32) !important}
+:where(html.light) .padact .miss{background: linear-gradient(180deg, #21382b, #eee5d1) !important}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }

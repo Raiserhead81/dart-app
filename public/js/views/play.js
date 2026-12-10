@@ -570,7 +570,7 @@ function paintMiniboard(view, session) {
   const f = (v) => v != null ? String(v).replace('.', ',') : '–';
   const counts = heatCounts(session, i);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const board = buildHeatmap(counts, { size: 200 });
+  const board = buildHeatmap(counts, { size: 200, labelSize: 26 }); // KAY 10.12.: Scheiben-Zahlen lesbar
   board.removeAttribute('width');
   board.classList.add('mb-svg');
   mb.replaceChildren(

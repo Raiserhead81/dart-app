@@ -114,7 +114,7 @@ export function heatRamp(t) {
 }
 
 // Heatmap-Variante: counts = { 'T20': n, ... }
-export function buildHeatmap(counts = {}, { size = 340 } = {}) {
+export function buildHeatmap(counts = {}, { size = 340, labelSize = 17 } = {}) {
   let max = 1;
   for (const v of Object.values(counts)) max = Math.max(max, v);
   let total = 0;
@@ -159,7 +159,7 @@ export function buildHeatmap(counts = {}, { size = 340 } = {}) {
   SECTOR_ORDER.forEach((number, i) => {
     const a = sectorAngle(i);
     const [x, y] = pt(1.10 * C, a);
-    const t = mk('text', { x: x.toFixed(1), y: (y + 7).toFixed(1), 'text-anchor': 'middle', fill: COL.cream, 'font-size': 17, 'font-weight': 700 });
+    const t = mk('text', { x: x.toFixed(1), y: (y + 7).toFixed(1), 'text-anchor': 'middle', fill: COL.cream, 'font-size': labelSize, 'font-weight': 800 });
     t.textContent = number;
   });
   return heat;

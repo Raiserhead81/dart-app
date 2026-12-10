@@ -1053,3 +1053,9 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .mb-avg b { font-size: 26px; font-weight: 900; color: #e2c78f; line-height: 1; letter-spacing: -.02em; }
 .mb-avg span { font-size: 8.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8a917f; }
 .miniboard.tight .mb-avg b { font-size: 20px; }
+
+/* ===== KAY 10.12.: Waechter-Runde — leere Wurf-Felder, Tasten-Kontrast, keine Fremdfarbe ===== */
+.pc-t:empty::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: rgba(243,236,219,.22); }
+.pc-row.active .pc-t:empty::before { background: rgba(226,199,143,.55); }
+.padact .back { background: transparent !important; border: 1.5px solid rgba(243,236,219,.32) !important; color: #cfd5c6 !important; }
+.padact .miss { background: linear-gradient(180deg, #21382b, #1a2d22) !important; border: 1px solid #3a5a46 !important; }
