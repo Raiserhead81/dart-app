@@ -70,7 +70,8 @@ export function isGayFriendsVisit(labels = []) {
   return [...labels].slice(0, 3).sort().join(',') === 's1,s5,t20';
 }
 
-// End-Moment: Game Shot (+ Legstand), Match: + "Game, set and match" + laengerer Applaus.
+// End-Moment: Game Shot + Applaus, Match: + "Game, set and match" + laengerer Applaus.
+// KAY 11.12.: Legstand-Ansage (ph-leg-a-b) WEG — nach dem Leg nur "Game Shot!" + Applaus.
 export function endSequence({ matchOver = false, legsWonMe = 1, legsWonOpp = 0, applause = true } = {}) {
   const seq = [{ clipId: 'ph-gameshot-high', gapBeforeMs: 0 }];
   if (matchOver) {
@@ -79,9 +80,7 @@ export function endSequence({ matchOver = false, legsWonMe = 1, legsWonOpp = 0, 
       seq.push({ clipId: 'applause', gapBeforeMs: GAP_APPLAUSE, volume: 0.4, playMs: 5000 });
     }
   } else {
-    const a = Math.min(3, Math.max(1, legsWonMe));
-    const b = Math.min(3, Math.max(0, legsWonOpp));
-    seq.push({ clipId: `ph-leg-${a}-${b}`, gapBeforeMs: 120 });
+    void legsWonMe; void legsWonOpp; // Legstand wird nicht mehr angesagt
     if (applause) seq.push({ clipId: 'applause', gapBeforeMs: GAP_APPLAUSE, volume: 0.4, playMs: 4000 });
   }
   return seq;

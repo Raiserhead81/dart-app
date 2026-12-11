@@ -103,12 +103,12 @@ describe('Caller-Sequenz (KAY 02.12.: nur Momente)', () => {
     }
   });
 
-  it('Game-Shot-Sequenz: gameshot-high, ph-leg-a-b, applause (ohne matchOver)', () => {
-    const seq = endSequence({ matchOver: false, legsWonMe: 1, legsWonOpp: 0, applause: true });
-    expect(ids(seq)).toEqual(['ph-gameshot-high', 'ph-leg-1-0', 'applause']);
-    expect(seq[2].gapBeforeMs).toBe(GAP_APPLAUSE);
-    expect(seq[2].volume).toBeCloseTo(0.4);
-    expect(seq[2].playMs).toBe(4000);
+  it('KAY 11.12.: Leg-Gewinn = nur gameshot-high + applause (kein Legstand, kein Piep)', () => {
+    const seq = endSequence({ matchOver: false, legsWonMe: 2, legsWonOpp: 1, applause: true });
+    expect(ids(seq)).toEqual(['ph-gameshot-high', 'applause']);
+    expect(seq[1].gapBeforeMs).toBe(GAP_APPLAUSE);
+    expect(seq[1].volume).toBeCloseTo(0.4);
+    expect(seq[1].playMs).toBe(4000);
   });
 
   it('Match-Ende: gameshot-high, ph-match, laengerer Applaus; Applaus aus => kein applause', () => {
