@@ -1,135 +1,152 @@
 // GENERATED aus src/ — nicht hier editieren. Quelle: ../src/ (npm run sync)
 // Echte Darts-Benchmarks und Wochenplan: jede Zahl messbar, jede Einordnung ehrlich.
+import { L } from './i18n.js';
 
-// 3-Dart-Avg-Level (uebliche Club-/Liga-Einordnung)
-const AVG_LEVELS = [
-  { min: 80, label: 'Profi-Niveau', note: 'PDC-Tour-Bereich', next: null },
-  { min: 60, label: 'Sehr gut', note: 'Verbandsliga-Niveau', next: 80 },
-  { min: 40, label: 'Hobby', note: 'solides Club-Niveau', next: 60 },
-  { min: 0, label: 'Anfänger', note: 'Basis steht', next: 40 }
-];
+function avgLevels() {
+  return [
+    { min: 80, label: L('Profi-Niveau', 'Pro Level'), note: L('Turnier-Standard (80+)', 'Tournament standard (80+)'), next: null },
+    { min: 60, label: L('Sehr gut', 'Very Good'), note: L('Club-Spitze (60–79)', 'Top club player (60–79)'), next: 80 },
+    { min: 40, label: L('Hobby', 'Club / Hobby'), note: L('solider Freizeitspieler (40–59)', 'Solid casual player (40–59)'), next: 60 },
+    { min: 0, label: L('Anfänger', 'Beginner'), note: L('Basis steht', 'Building the basics'), next: 40 }
+  ];
+}
 
 export function avgToLevel(avg) {
-  if (avg == null) return { label: '—', note: 'noch keine Daten', next: 40 };
-  for (const l of AVG_LEVELS) {
-    if (avg >= l.min) return { label: l.label, note: l.note, next: l.next, value: avg };
-  }
-  return { label: 'Anfänger', note: 'Basis steht', next: 40, value: avg };
+  if (avg == null) return { label: '—', note: L('noch keine Daten', 'No data yet'), next: 40 };
+  for (const l of avgLevels()) if (avg >= l.min) return { ...l, value: avg };
+  return { label: L('Anfänger', 'Beginner'), note: L('Basis steht', 'Building the basics'), next: 40, value: avg };
 }
 
 // Checkout-%-Ziele pro Level
 export function checkoutToLevel(pct) {
-  if (pct == null) return { label: '—', next: 30 };
-  if (pct >= 50) return { label: 'Sehr gut', note: '50%+ heißt: Legs laufen dir zu', next: 60, value: pct };
-  if (pct >= 35) return { label: 'Gut', note: 'Liga-Niveau', next: 50, value: pct };
-  if (pct >= 25) return { label: 'OK', note: 'Ausbaufähig', next: 35, value: pct };
-  return { label: 'Schwach', note: 'hier liegen die meisten verlorenen Legs', next: 25, value: pct };
+  if (pct == null) return { label: '—', next: 25 };
+  if (pct >= 50) return { label: L('Sehr gut', 'Very Good'), note: L('50%+ heißt: Legs laufen dir zu', '50%+ means legs fall your way'), next: 60, value: pct };
+  if (pct >= 35) return { label: L('Gut', 'Good'), note: L('solide im Finish', 'Solid on the finish'), next: 50, value: pct };
+  if (pct >= 25) return { label: 'OK', note: L('Ausbaufähig', 'Room to grow'), next: 35, value: pct };
+  return { label: L('Schwach', 'Weak'), note: L('hier liegen die meisten verlorenen Legs', 'Most lost legs happen here'), next: 25, value: pct };
 }
 
 // Doppel-%-Ziele
 export function doublesToLevel(pct) {
-  if (pct == null) return { label: '—', next: 30 };
-  if (pct >= 45) return { label: 'Sehr gut', next: 55, value: pct };
-  if (pct >= 30) return { label: 'Gut', next: 45, value: pct };
+  if (pct == null) return { label: '—', next: 20 };
+  if (pct >= 40) return { label: L('Sehr gut', 'Very Good'), next: 50, value: pct };
+  if (pct >= 30) return { label: L('Gut', 'Good'), next: 40, value: pct };
   if (pct >= 20) return { label: 'OK', next: 30, value: pct };
-  return { label: 'Schwach', next: 20, value: pct };
+  return { label: L('Schwach', 'Weak'), next: 20, value: pct };
 }
 
-// T20-Quote (Anteil Triple bei Darts auf die 20)
+// T20-%-Ziele
 export function t20ToLevel(pct) {
   if (pct == null) return { label: '—', next: 8 };
-  if (pct >= 15) return { label: 'Sehr gut', note: 'Turnier-Niveau', next: 18, value: pct };
-  if (pct >= 12) return { label: 'Gut', note: 'über Club-Durchschnitt', next: 15, value: pct };
-  if (pct >= 8) return { label: 'OK', note: 'solide Basis', next: 12, value: pct };
-  return { label: 'Schwach', note: 'Scoring kostet Legs', next: 8, value: pct };
+  if (pct >= 15) return { label: L('Sehr gut', 'Very Good'), note: L('konstantes Triple-Hitting', 'Consistent treble hitting'), next: 20, value: pct };
+  if (pct >= 12) return { label: L('Gut', 'Good'), note: L('über Club-Durchschnitt', 'Above club average'), next: 15, value: pct };
+  if (pct >= 8) return { label: 'OK', note: L('Basis da', 'Good foundation'), next: 12, value: pct };
+  return { label: L('Schwach', 'Weak'), note: L('Scoring kostet Legs', 'Scoring is costing legs'), next: 8, value: pct };
 }
 
 // First-9-Ziel: 2 Punkte unter dem Schnitt ist ein guter Einstieg
 export function first9Verdict(avg, first9) {
   if (avg == null || first9 == null) return { label: '—' };
-  const diff = avg - first9;
-  if (diff > 5) return { label: 'Langsamer Starter', note: `Einstieg ${Math.round(diff * 10) / 10} unter Schnitt, 5 Min. Warmup vor jedem Spiel`, target: Math.round(avg) };
-  if (diff < -3) return { label: 'Starker Einstieg', note: 'du startest besser als dein Schnitt', target: Math.round(avg) };
-  return { label: 'Konstant', note: 'Einstieg passt zum Schnitt', target: Math.round(avg) };
+  const diff = Math.round((avg - first9) * 10) / 10;
+  if (diff > 5) return { label: L('Langsamer Starter', 'Slow Starter'), note: L(`${diff} Pkt unter Schnitt`, `${diff} pts below avg`), target: Math.round(avg) };
+  if (diff < -3) return { label: L('Starker Einstieg', 'Fast Starter'), note: L('du startest besser als dein Schnitt', 'You open stronger than your avg'), target: Math.round(avg) };
+  return { label: L('Konstant', 'Consistent'), note: L('stabiler Start', 'Steady opening'), target: Math.round(avg) };
 }
 
 // ---------- Wochenplan: 3 Sessions aus den Schwaechen ----------
-// analysis: { weaknesses: [{key,...}] } — Reihenfolge ist schon nach Schwere sortiert.
-// Jede Session: ~20 Minuten, konkrete Darts-Anzahl + Pass-Marken.
-const SESSION_LIBRARY = {
-  doubles: {
-    title: 'Doubles-Drill: D20/D19/D16',
-    plan: [
-      '10 Aufwärm-Darts auf D20',
-      '30 Darts auf D20/D19 im Wechsel: 12 Treffer = geschafft',
-      '3 Runden Around-the-Clock auf Doubles (D1 bis D10)'
-    ],
-    pass: '12/30 Treffer auf D20/D19',
-    world: '20/30'
-  },
-  checkout: {
-    title: 'Checkout-Drill: Reste abwerfen',
-    plan: [
-      '3x Checkout 40 (D20), alle innerhalb von 3 Darts',
-      '5 Reste aus [32, 36, 41, 64, 81]: jeweils max. 3 Darts',
-      'Bob\'s 27 komplett spielen (21 Runden)'
-    ],
-    pass: '3 der 5 Reste geschafft',
-    world: '5/5 Reste, Bob\'s 27 über 60'
-  },
-  scoring: {
-    title: 'Scoring-Drill: T20-Block',
-    plan: [
-      '25 Darts auf T20: 8 Treffer = solide, 12 = stark',
-      '25 Darts auf T19 (Block-Wechsel, wenn 20 zubleibt)',
-      '3 Visits aufs Ziel "100+": 2 von 3 Visits über 100'
-    ],
-    pass: '8/25 T20 im ersten Block',
-    world: '14/25 T20'
-  },
-  t20: {
-    title: 'Triple-20-Intensivblock',
-    plan: [
-      '3x 25 Darts auf T20, nach jedem Block 10 Darts auf Single-20 beruhigen',
-      'Ziel pro Block: 8 Treffer, Steigerung +2 gegen letzten Lauf'
-    ],
-    pass: '8/25 T20 im ersten Block',
-    world: '12/25 im dritten Block'
-  },
-  first9: {
-    title: 'Einstiegs-Drill',
-    plan: [
-      '9 bewusste Darts auf T20/T19 als Warmup, 3 Durchgänge',
-      '1 kurzes Leg gegen die Uhr: unter 21 Darts',
-      'Around the Clock einmal komplett vor jedem Spiel'
-    ],
-    pass: 'First 9 im Testleg >= Average',
-    world: 'First 9 über Average'
-  }
-};
-
-export function buildWeeklyPlan(analysis) {
-  const weak = (analysis.weaknesses || []).map(w => w.key);
-  const order = ['doubles', 'checkout', 'scoring', 't20', 'first9'];
-  const chosen = [];
-  for (const key of order) {
-    if (weak.includes(key) && !chosen.includes(key)) chosen.push(key);
-  }
-  // Immer 3 Sessions: fehlende Schwaechen mit Grundlagen-Drills auffuellen
-  const fallback = ['doubles', 'scoring', 'checkout'];
-  for (const key of fallback) {
-    if (chosen.length >= 3) break;
-    if (!chosen.includes(key)) chosen.push(key);
-  }
-  return chosen.slice(0, 3).map((key, i) => {
-    const s = SESSION_LIBRARY[key] || SESSION_LIBRARY.scoring;
-    return { nr: i + 1, key, title: s.title, plan: s.plan, pass: s.pass, world: s.world, minutes: 20 };
-  });
+function getDrills() {
+  return {
+    doubles: {
+      title: L('Doppel-Session (20 Min)', 'Doubles Session (20 min)'),
+      minutes: 20,
+      training: 'doublesAtc',
+      plan: [
+        L('10 Aufwärm-Darts auf D20', '10 warm-up darts at D20'),
+        L('30 Darts auf D20/D19 im Wechsel: 12 Treffer = geschafft', '30 darts alternating D20/D19: 12 hits = pass'),
+        L('3 Runden Around-the-Clock auf Doubles (D1 bis D10)', '3 rounds Around the Clock on Doubles (D1 to D10)')
+      ],
+      pass: L('12/30 Treffer auf D20/D19', '12/30 hits on D20/D19'),
+      world: L('15+/30 (50%+) auf D20/D19', '15+/30 (50%+) on D20/D19')
+    },
+    checkout: {
+      title: L('Checkout-Session (20 Min)', 'Checkout Session (20 min)'),
+      minutes: 20,
+      training: 'checkout',
+      plan: [
+        L('5 Standard-Reste je 3 Visits: 40, 32, 36, 50, 64', '5 key checkouts, 3 visits each: 40, 32, 36, 50, 64'),
+        L('Checkout-Training 61–100 komplett durchgehen', 'Run through Checkout Training 61–100'),
+        L("Bob's 27 komplett spielen (21 Runden)", "Play a full Bob's 27 (21 rounds)")
+      ],
+      pass: L('3/5 Reste ausgemacht, Bob\'s 27 über 0', "3/5 finishes checked out, Bob's 27 above 0"),
+      world: L('5/5 Reste, Bob\'s 27 über 60', "5/5 finishes, Bob's 27 above 60")
+    },
+    scoring: {
+      title: L('Scoring-Session (20 Min)', 'Scoring Session (20 min)'),
+      minutes: 20,
+      training: 't20',
+      plan: [
+        L('25 Darts auf T20: 8 Treffer = solide, 12 = stark', '25 darts at T20: 8 hits = solid, 12 = strong'),
+        L('25 Darts auf T19: sauberer Wechsel bei Block', '25 darts at T19: clean switch when blocked'),
+        L('3 Visits aufs Ziel "100+": 2 von 3 Visits über 100', '3 visits aiming for 100+: 2 of 3 visits over 100')
+      ],
+      pass: L('8/25 auf T20', '8/25 on T20'),
+      world: L('12+/25 auf T20', '12+/25 on T20')
+    },
+    t20: {
+      title: L('T20-Fokus (20 Min)', 'T20 Focus (20 min)'),
+      minutes: 20,
+      training: 't20',
+      plan: [
+        L('3 Blöcke à 25 Darts strikt auf T20 (Pausen 60s)', '3 blocks of 25 darts strictly at T20 (60s rest)'),
+        L('Ziel pro Block: 8 Treffer, Steigerung +2 gegen letzten Lauf', 'Target per block: 8 hits, +2 over your previous run')
+      ],
+      pass: L('mind. 1 Block mit 10+/25 T20', 'At least 1 block with 10+/25 T20'),
+      world: L('Durchschnitt 12+/25 über 3 Blöcke', 'Average 12+/25 across 3 blocks')
+    },
+    first9: {
+      title: L('Warmup-Routine (20 Min)', 'Warm-Up Routine (20 min)'),
+      minutes: 20,
+      training: 'atc',
+      plan: [
+        L('1x Around the Clock Singles vor jedem Match (Pflicht)', '1x Around the Clock Singles before every match'),
+        L('5x 9-Dart-Einstiege spielen: Schnitt ≥ Gesamt-Avg', '5x 9-dart starts: keep average ≥ overall avg')
+      ],
+      pass: L('Around the Clock unter 35 Darts', 'Around the Clock under 35 darts'),
+      world: L('Around the Clock unter 25 Darts', 'Around the Clock under 25 darts')
+    }
+  };
 }
 
-// 2-Wochen-Vergleich als Satz ("Doppel-% letzte 2 Wochen: +6")
+// Baut aus der Analyse einen Wochenplan (3 Sessions: 2x Hauptschwaeche/Nr.2 + 1x Grundlagen)
+export function buildWeeklyPlan(analysis) {
+  const DRILLS = getDrills();
+  const keys = (analysis.weaknesses || []).map(w => w.key).filter(k => DRILLS[k]);
+  const picked = [];
+  for (const k of keys) {
+    if (!picked.includes(k)) picked.push(k);
+    if (picked.length === 2) break;
+  }
+  const defaults = ['doubles', 'scoring', 'checkout'];
+  for (const d of defaults) {
+    if (picked.length >= 3) break;
+    if (!picked.includes(d)) picked.push(d);
+  }
+  return picked.slice(0, 3).map((k, idx) => ({
+    day: idx + 1,
+    key: k,
+    ...DRILLS[k]
+  }));
+}
+
+// 2-Wochen-Vergleich: "Doppel-% letzte 2 Wochen: +6% (24% -> 30%)"
 export function fortniteLine(prevPct, curPct, label) {
-  if (prevPct == null || curPct == null) return `${label}: noch keine Vergleichswerte`;
-  const d = Math.round((curPct - prevPct) * 10) / 10;
-  return `${label} letzte 2 Wochen: ${d >= 0 ? '+' : ''}${String(d).replace('.', ',')}% (${prevPct}% → ${curPct}%)`;
+  if (prevPct == null || curPct == null) {
+    return L(`${label}: noch keine Vergleichswerte aus den letzten 2 Wochen`, `${label}: no comparison data from the last 2 weeks yet`);
+  }
+  const d = curPct - prevPct;
+  const sign = d > 0 ? '+' : '';
+  return L(
+    `${label} letzte 2 Wochen: ${sign}${d}% (${prevPct}% → ${curPct}%)`,
+    `${label} last 2 weeks: ${sign}${d}% (${prevPct}% → ${curPct}%)`
+  );
 }

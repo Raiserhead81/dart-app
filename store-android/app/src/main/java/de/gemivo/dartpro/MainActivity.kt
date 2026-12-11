@@ -165,12 +165,20 @@ class MainActivity : AppCompatActivity() {
         ctl.isAppearanceLightNavigationBars = light
     }
 
+    private fun isDe(): Boolean = java.util.Locale.getDefault().language.equals("de", ignoreCase = true)
+
+    private fun t(de: String, en: String): String = if (isDe()) de else en
+
     /** Kein Netz: eigener Hinweis, keine Browser-Fehlerseite. Ein Tipp startet neu. */
     private fun showOffline() {
-        val html = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+        val lang = if (isDe()) "de" else "en"
+        val title = t("Keine Verbindung", "No Connection")
+        val body = t("DartPro braucht beim Start eine Internetverbindung.", "DartPro needs an internet connection on startup.")
+        val retry = t("Erneut versuchen", "Try again")
+        val html = """<!doctype html><html lang="$lang"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0;min-height:100vh;background:#0c1712;color:#f3ecd9;font:17px/1.5 -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}
 div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0 24px}button{min-height:48px;padding:0 28px;border:0;border-radius:12px;background:#c9ab72;color:#1c1a12;font:600 17px system-ui}</style></head>
-<body><div><h1>Keine Verbindung</h1><p>DartPro braucht beim Start eine Internetverbindung.</p><button onclick="location.replace()">Erneut versuchen</button></div></body></html>"""
+<body><div><h1>$title</h1><p>$body</p><button onclick="location.replace('$startUrl')">$retry</button></div></body></html>"""
         web.loadDataWithBaseURL("https://$host/offline", html, "text/html", "utf-8", null)
     }
 
@@ -324,12 +332,12 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
             val c = client
             if (c == null || !c.isReady) {
                 connect()
-                act.toast("Google Play wird verbunden. Bitte gleich noch einmal tippen.")
+                act.toast(act.t("Google Play wird verbunden. Bitte gleich noch einmal tippen.", "Connecting to Google Play. Please tap again in a moment."))
                 return
             }
             val p = product ?: run {
                 queryProduct()
-                act.toast("Google Play ist gerade nicht erreichbar. Bitte spaeter noch einmal.")
+                act.toast(act.t("Google Play ist gerade nicht erreichbar. Bitte später noch einmal.", "Google Play is currently unavailable. Please try again later."))
                 return
             }
             if (pending) return
@@ -343,13 +351,13 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
             )
             if (res.responseCode != BillingClient.BillingResponseCode.OK) {
                 pending = false
-                act.toast("Kauf nicht moeglich (Google Play). Bitte spaeter noch einmal.")
+                act.toast(act.t("Kauf nicht möglich (Google Play). Bitte später noch einmal.", "Purchase unavailable (Google Play). Please try again later."))
             }
         }
 
         fun restore() {
             refresh()
-            act.toast("Kauf wird wiederhergestellt ...")
+            act.toast(act.t("Kauf wird wiederhergestellt ...", "Restoring purchase ..."))
         }
 
         override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
@@ -357,9 +365,9 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
             if (r.responseCode == BillingClient.BillingResponseCode.OK && !purchases.isNullOrEmpty()) {
                 refresh()
             } else if (r.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
-                act.toast("Kein Kauf abgeschlossen.")
+                act.toast(act.t("Kein Kauf abgeschlossen.", "Purchase canceled."))
             } else if (r.responseCode != BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED && r.responseCode != BillingClient.BillingResponseCode.SERVICE_DISCONNECTED && r.responseCode != BillingClient.BillingResponseCode.NETWORK_ERROR) {
-                act.toast("Kauf nicht moeglich (Google Play). Bitte spaeter noch einmal.")
+                act.toast(act.t("Kauf nicht möglich (Google Play). Bitte später noch einmal.", "Purchase unavailable (Google Play). Please try again later."))
             }
         }
 

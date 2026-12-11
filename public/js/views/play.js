@@ -19,6 +19,7 @@ import { newRecordsBroken } from '/js/core/records.js';
 import { turnHoldMs } from '/js/core/turnhold.js';
 import { padThrow, padSpecial, pushSnapshot, popSnapshot, checkoutLine, HAPTIC } from '/js/core/pad.js';
 import { activePlayer, store, rerender, fitGameScreen } from '/js/app.js';
+import { L, fmtDec } from '/js/core/i18n.js';
 import { autoSync } from '/js/sync.js';
 import { cricketMarksTable } from '/js/views/cricket-ui.js';
 import { mountCam, unmountCam, toggleAufnahme, tapEingabeAnbinden, autoKalibriere, leseAnsichtsZoom, starteKorrekturTap, segVonPixel } from '/js/views/camera.js';
@@ -46,15 +47,16 @@ export function renderPlay(view, arg) {
 function renderSetup(view) {
   try { unmountCam(); } catch (e) {} // Spiel vorbei => Kamera aus
   view.className = 'view view-setup';
+  const playerFallback = (i) => L('Spieler ', 'Player ') + (i + 1);
   const profiles = store.state.profiles.map(p => p.name);
-  const names = [...new Set([activePlayer(), ...profiles, 'Spieler 2', 'Spieler 3', 'Spieler 4'])].slice(0, 4);
+  const names = [...new Set([activePlayer(), ...profiles, playerFallback(1), playerFallback(2), playerFallback(3)])].slice(0, 4);
   // KAY-NEU: gemerkte Voreinstellung — zuletzt genutzte Kombi ist vorausgewaehlt
   const sel = { ...setupFromSettings(store.state.settings), doubleOut: true, doubleIn: false, count: 1, useBoard: false };
 
   const nameInputs = names.map((n, i) => {
     const inp = el('input', {
-      type: 'text', value: i === 0 ? n : n.startsWith('Spieler') ? '' : n,
-      'data-pi': i, placeholder: 'Name Spieler ' + (i + 1), maxlength: 24
+      type: 'text', value: i === 0 ? n : (/^(Spieler|Player)\b/.test(n) ? '' : n),
+      'data-pi': i, placeholder: L('Name Spieler ', 'Player ') + (i + 1), maxlength: 24
     });
     inp.addEventListener('input', () => { delete inp.dataset.aid; }); // Hand-Edit loescht Konto-Verknuepfung
     return inp;
@@ -71,7 +73,7 @@ function renderSetup(view) {
     // KAY 05.12.: nur SICHTBARE Felder (0..count-1) belegen — sonst landete der Freund in einem
     // ausgeblendeten Feld und war weder zu sehen noch im Spiel
     const visible = nameInputs.slice(0, sel.count);
-    if (visible.some(i2 => i2.value.trim().toLowerCase() === String(name).trim().toLowerCase())) return toast(name + ' ist schon dabei');
+    if (visible.some(i2 => i2.value.trim().toLowerCase() === String(name).trim().toLowerCase())) return toast(name + L(' ist schon dabei', ' is already added'));
     let inp = visible.find(i2 => !i2.value.trim() && i2.dataset.pi !== '0') || visible.find(i2 => !i2.value.trim());
     if (!inp && sel.count < 4) {
       // KAY 04.12.: Freund-Chip erhoehlt automatisch die Spieler-Anzahl
@@ -82,7 +84,7 @@ function renderSetup(view) {
       inp.value = ''; // evtl. vorbelegter Profilname im bisher versteckten Feld
       syncNameRows();
     }
-    if (!inp) return toast('Alle Felder belegt');
+    if (!inp) return toast(L('Alle Felder belegt', 'All slots filled'));
     inp.value = name;
     inp.dispatchEvent(new Event('input', { bubbles: true }));
     inp.dataset.aid = String(userId); // NACH dispatch setzen (Listener loescht aid)
@@ -92,7 +94,7 @@ function renderSetup(view) {
     friendRows.innerHTML = '';
     const friends = store.state.friends || [];
     if (!friends.length) return;
-    friendRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, 'Netzwerk:'));
+    friendRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, L('Netzwerk:', 'Network:')));
     for (const f of friends) {
       friendRows.append(el('button', { class: 'chip', onclick: () => fillFriend(f.name, f.userId) }, icon('i-users'), ' ', f.name));
     }
@@ -103,7 +105,7 @@ function renderSetup(view) {
     profileRows.innerHTML = '';
     const profiles = store.state.profiles || [];
     if (!profiles.length) return;
-    profileRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, 'Profile:'));
+    profileRows.append(el('span', { class: 'small muted', style: 'align-self:center' }, L('Profile:', 'Profiles:')));
     for (const p of profiles) {
       profileRows.append(el('button', { class: 'chip', onclick: () => fillFriend(p.name, p.accountId) }, p.name));
     }
@@ -126,7 +128,7 @@ function renderSetup(view) {
   }, String(s)));
 
   const ftLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' },
-    sel.setsTo > 0 ? 'Legs pro Satz (Set)' : 'Legs fürs ganze Match (First to)');
+    sel.setsTo > 0 ? L('Legs pro Satz (Set)', 'Legs per Set') : L('Legs fürs ganze Match (First to)', 'Legs to win match (First to)'));
   const ftChips = [1, 2, 3, 5].map(n => el('button', {
     class: 'chip long' + (n === sel.firstTo ? ' on' : ''), onclick: (e) => {
       sel.firstTo = n;
@@ -137,16 +139,16 @@ function renderSetup(view) {
 
   // KAY-NEU: Sätze konfigurierbar — Best of N oder nur Legs (Default)
   sel.setsTo = store.state.settings.lastSetsTo || 0;
-  const setsLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' }, 'Sätze');
+  const setsLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' }, L('Sätze', 'Sets'));
   const setChips = [0, 3, 5, 7].map(n => el('button', {
     class: 'chip long' + (sel.setsTo === n ? ' on' : ''), onclick: (e) => {
       sel.setsTo = n;
       store.state.settings.lastSetsTo = n;
-      ftLabel.textContent = sel.setsTo > 0 ? 'Legs pro Satz (Set)' : 'Legs fürs ganze Match (First to)';
+      ftLabel.textContent = sel.setsTo > 0 ? L('Legs pro Satz (Set)', 'Legs per Set') : L('Legs fürs ganze Match (First to)', 'Legs to win match (First to)');
       setChips.forEach(c => c.classList.remove('on'));
       e.currentTarget.classList.add('on');
     }
-  }, n === 0 ? 'Keine Sets' : `Best of ${n} Sets`));
+  }, n === 0 ? L('Keine Sets', 'No Sets') : `Best of ${n} Sets`));
 
   const countChips = [1, 2, 3, 4].map(n => el('button', {
     class: 'chip num' + (n === 1 ? ' on' : ''), onclick: (e) => {
@@ -168,10 +170,10 @@ function renderSetup(view) {
 
   const outBtn = toggleChip('Double Out', true, v => sel.doubleOut = v);
   const inBtn = toggleChip('Double In', false, v => sel.doubleIn = v);
-  const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), 'Dartboard-Eingabe');
-  const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), 'Kamera zählt selbst');
+  const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), L('Dartboard-Eingabe', 'Dartboard Input'));
+  const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), L('Kamera zählt selbst', 'Camera Auto-Score'));
   const x01opts = el('div', { style: 'display:' + (sel.mode === 'x01' ? '' : 'none') },
-    el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '2'), ' Startpunktzahl'),
+    el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '2'), ' ' + L('Startpunktzahl', 'Starting Score')),
     el('div', { class: 'row' }, ...startChips),
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Match'),
     el('div', { class: 'row' }, outBtn, inBtn),
@@ -185,8 +187,8 @@ function renderSetup(view) {
   const startBtn = el('button', {
     class: 'btn primary', onclick: () => {
       // KAY 05.12.: leeres Feld = "Spieler N" (frueher verworfen -> 2. Spieler fehlte im Spiel)
-      const chosen = nameInputs.slice(0, sel.count).map((inp, i) => inp.value.trim() || ('Spieler ' + (i + 1)));
-      if (!chosen.length) return toast('Mindestens ein Spielername');
+      const chosen = nameInputs.slice(0, sel.count).map((inp, i) => inp.value.trim() || playerFallback(i));
+      if (!chosen.length) return toast(L('Mindestens ein Spielername', 'Enter at least one player name'));
       // KAY 11.11.: Account-IDs je Spieler mitnehmen (Freunde + eigener Account) —
       // damit lokale Spiele beim Sync allen Beteiligten zugestellt werden.
       const aids = nameInputs.slice(0, sel.count).map(inp => inp.dataset.aid || null);
@@ -229,7 +231,7 @@ function renderSetup(view) {
       if (sel.mode === 'x01') preloadForRest(sel.start);
       rerender();
     }
-  }, icon('i-plus'), 'Spiel starten');
+  }, icon('i-plus'), L('Spiel starten', 'Start Match'));
 
   const warmLine = el('p', { class: 'setup-warmline', id: 'clipwarm' }, '');
   (function tickWarm() {
@@ -239,7 +241,7 @@ function renderSetup(view) {
     const pct = Math.round(w.done / Math.max(1, w.total) * 100);
     warmLine.textContent = '';
     let fill = startBtn.querySelector('.warmfill');
-    if (w.running) { if (!fill) { fill = el('span', { class: 'warmfill' }); startBtn.append(fill); } fill.style.width = pct + '%'; startBtn.title = 'Caller wird geladen ' + pct + ' %'; }
+    if (w.running) { if (!fill) { fill = el('span', { class: 'warmfill' }); startBtn.append(fill); } fill.style.width = pct + '%'; startBtn.title = L('Caller wird geladen ', 'Loading caller ') + pct + ' %'; }
     else if (fill) fill.remove();
     if (w.running) setTimeout(tickWarm, 500);
   })();
@@ -247,13 +249,13 @@ function renderSetup(view) {
   view.append(
     el('div', { class: 'setup-hero' },
       el('div', { class: 'setup-logo' }, 'DARTPRO'),
-      el('div', { class: 'setup-kicker' }, 'DEIN SCOREBOARD')
+      el('div', { class: 'setup-kicker' }, L('DEIN SCOREBOARD', 'YOUR SCOREBOARD'))
     ),
     el('div', { class: 'setup-card' },
-      el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' Spielmodus'),
+      el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' ' + L('Spielmodus', 'Game Mode')),
       el('div', { class: 'row' }, ...modeChips),
       x01opts,
-      el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' Spieler'),
+      el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' ' + L('Spieler', 'Players')),
       el('div', { class: 'row' }, ...countChips),
       friendRows,
       profileRows,
@@ -276,10 +278,10 @@ function renderX01Game(view) {
   view.className = 'view view-game';
 
   const top = el('div', { class: 'gtop' },
-    el('button', { class: 'gbtn icon', onclick: endEarly, title: 'Beenden' }, icon('i-x')),
+    el('button', { class: 'gbtn icon', onclick: endEarly, title: L('Beenden', 'End match') }, icon('i-x')),
     el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'D-Out' : 'S-Out'}${st.doubleIn ? ' · D-In' : ''}${st.firstTo > 1 ? ' · FT' + st.firstTo : ''}`),
     el('span', { class: 'spacer' }),
-    session.useBoard ? el('button', { class: 'gbtn icon', onclick: () => showBoardOverlay(session), title: 'Scheibe' }, icon('i-target')) : '',
+    session.useBoard ? el('button', { class: 'gbtn icon', onclick: () => showBoardOverlay(session), title: L('Scheibe', 'Board') }, icon('i-target')) : '',
     ...(isStore() ? [] : [el('button', { class: 'gbtn icon cam' + (session.useCamera ? ' on' : ''), id: 'camtoggle', onclick: (e) => {
       session.useCamera = !session.useCamera;
       store.save();
@@ -302,9 +304,9 @@ function renderX01Game(view) {
         const vg = document.querySelector('.view-game'); if (vg) vg.style.paddingTop = '';
         e.currentTarget.classList.remove('on');
       }
-    }, title: 'Kamera' }, icon('i-camera'))]),
+    }, title: L('Kamera', 'Camera') }, icon('i-camera'))]),
     // KAY 05.12.: Trefferbild gross (fuer 3-4 Spieler, wo das Mini-Board keinen Platz hat)
-    el('button', { class: 'gbtn icon', title: 'Trefferbild', 'aria-label': 'Trefferbild anzeigen', onclick: () => openHeatOverlay(session) }, icon('i-target'))
+    el('button', { class: 'gbtn icon', title: L('Trefferbild', 'Hit Map'), 'aria-label': L('Trefferbild anzeigen', 'Show hit map'), onclick: () => openHeatOverlay(session) }, icon('i-target'))
   );
 
   const cards = el('div', { class: 'sb-table', id: 'scorecards' });
@@ -452,7 +454,7 @@ function buildPad(view, session) {
       class: 'padkey num' + (n === 25 ? ' bullkey' : ''),
       onclick: () => {
         const m = session.padMode;
-        if (n === 25 && m === 'triple') { toast('Triple 25 gibt es nicht'); return; }
+        if (n === 25 && m === 'triple') { toast(L('Triple 25 gibt es nicht', 'There is no Triple 25')); return; }
         // Modus VOR dem Wurf zuruecksetzen: der Wurf rendert das Pad evtl. neu (Spielerwechsel)
         if (m !== 'single') setMode('single');
         firePad(session, view, () => n === 25 ? padSpecial(m === 'double' ? 'bull' : '25') : padThrow(m, n));
@@ -462,7 +464,7 @@ function buildPad(view, session) {
   const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { setMode('single'); firePad(session, view, () => padSpecial('miss')); } }, '0');
   const dBtn = el('button', { class: 'padkey act dbl' + (session.padMode === 'double' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'double' ? 'single' : 'double'); } }, 'DOUBLE');
   const tBtn = el('button', { class: 'padkey act trp' + (session.padMode === 'triple' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
-  const backBtn = el('button', { class: 'padkey act back', onclick: () => undo(session) }, icon('i-undo'), 'ZURÜCK');
+  const backBtn = el('button', { class: 'padkey act back', onclick: () => undo(session) }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
   const actions = el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn);
   pad.dataset.rows = '4';
   pad.append(grid, actions);
@@ -478,7 +480,7 @@ function showBoardOverlay(session) {
   host.innerHTML = '';
   const sheet = el('div', { class: 'sheet' },
     el('div', { class: 'sheet-head' },
-      el('span', { class: 'kicker', style: 'margin:0' }, 'Dartboard, Tap zählt sofort'),
+      el('span', { class: 'kicker', style: 'margin:0' }, L('Dartboard, Tap zählt sofort', 'Dartboard, tap scores immediately')),
       el('button', { class: 'gbtn', onclick: () => { host.innerHTML = ''; } }, icon('i-x'))),
     buildBoard({
       onThrow: (seg) => {
@@ -512,10 +514,10 @@ function paintBanner(view, rest, dartsLeft, forMatch, who = '') {
   const routes = checkoutAlternatives(rest, dartsLeft, 3);
   if (routes.length) {
     co.append(
-      el('span', { class: 'co-label' }, (who ? who.toUpperCase() + ' · ' : '') + 'AUS ' + rest),
+      el('span', { class: 'co-label' }, (who ? who.toUpperCase() + ' · ' : '') + L('AUS ', 'OUT ') + rest),
       el('div', { class: 'co-body' },
-        el('div', { class: 'co-main' }, el('span', { class: 'co-route num' }, routes[0].join(' ')), forMatch ? el('span', { class: 'co-match' }, 'für das Spiel') : null),
-        routes.length > 1 ? el('div', { class: 'co-alt num' }, 'oder ' + routes.slice(1).map(r => r.join(' ')).join('  ·  ')) : null
+        el('div', { class: 'co-main' }, el('span', { class: 'co-route num' }, routes[0].join(' ')), forMatch ? el('span', { class: 'co-match' }, L('für das Spiel', 'for the match')) : null),
+        routes.length > 1 ? el('div', { class: 'co-alt num' }, L('oder ', 'or ') + routes.slice(1).map(r => r.join(' ')).join('  ·  ')) : null
       )
     );
     preloadForRest(rest);
@@ -547,14 +549,14 @@ function heatCounts(session, i) {
 function miniStats(st, i) {
   const vs = st.visits.filter(v => v.p === i);
   const avg = averages(st, i).match;
-  const f = (v) => v != null ? String(v).replace('.', ',') : '–';
+  const f = (v) => v != null ? fmtDec(v) : '–';
   return [
-    ['Spiel-Ø', f(avg), 'gold'],
-    ['Beste', vs.length ? String(Math.max(...vs.map(v => v.points))) : '–'],
+    [L('Spiel-Ø', 'Match Avg'), f(avg), 'gold'],
+    [L('Beste', 'Best'), vs.length ? String(Math.max(...vs.map(v => v.points))) : '–'],
     ['100+', String(vs.filter(v => v.points >= 100 && v.points < 140).length)],
     ['140+', String(vs.filter(v => v.points >= 140 && v.points < 180).length)],
     ['180', String(vs.filter(v => v.points === 180).length)],
-    ['Doppel', (() => { const a = vs.reduce((n, v) => n + (v.atDouble || 0), 0); const h = vs.filter(v => v.hit).length; return a ? `${h}/${a}` : '–'; })()]
+    [L('Doppel', 'Doubles'), (() => { const a = vs.reduce((n, v) => n + (v.atDouble || 0), 0); const h = vs.filter(v => v.hit).length; return a ? `${h}/${a}` : '–'; })()]
   ];
 }
 function statGrid(st, i) {
@@ -568,7 +570,7 @@ function paintMiniboard(view, session) {
   const st = session.state;
   const i = st.finished ? 0 : st.current;
   const avg = averages(st, i).match;
-  const f = (v) => v != null ? String(v).replace('.', ',') : '–';
+  const f = (v) => v != null ? fmtDec(v) : '–';
   const counts = heatCounts(session, i);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const board = buildHeatmap(counts, { size: 200, labelSize: 26 }); // KAY 10.12.: Scheiben-Zahlen lesbar
@@ -579,8 +581,8 @@ function paintMiniboard(view, session) {
     el('div', { class: 'mb-cap' },
       el('span', { class: 'mb-name' }, st.players[i].name),
       // KAY 10.12.: Match-Average gross ueber dem Trefferbild (ganze Partie, alle Legs)
-      el('div', { class: 'mb-avg' + (avg == null ? ' empty' : '') }, el('b', { class: 'num' }, f(avg)), el('span', {}, 'Ø pro 3 Darts im ganzen Spiel')),
-      el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Trefferbild entsteht beim Werfen'),
+      el('div', { class: 'mb-avg' + (avg == null ? ' empty' : '') }, el('b', { class: 'num' }, f(avg)), el('span', {}, L('Ø pro 3 Darts im ganzen Spiel', 'Match 3-dart avg'))),
+      el('span', { class: 'mb-sub num' }, total ? L(`Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}`, `This match · ${total} ${total === 1 ? 'dart' : 'darts'}`) : L('Trefferbild entsteht beim Werfen', 'Hit map builds as you throw')),
       statGrid(st, i))
   );
 }
@@ -595,12 +597,12 @@ function openHeatOverlay(session) {
   const board = buildHeatmap(counts, { size: 300 });
   board.removeAttribute('width');
   board.classList.add('ho-svg');
-  const ov = el('div', { class: 'heatoverlay', id: 'heatoverlay', role: 'dialog', 'aria-label': 'Trefferbild', onclick: () => ov.remove() },
+  const ov = el('div', { class: 'heatoverlay', id: 'heatoverlay', role: 'dialog', 'aria-label': L('Trefferbild', 'Hit Map'), onclick: () => ov.remove() },
     el('div', { class: 'ho-card' },
-      el('div', { class: 'ho-head' }, el('span', { class: 'mb-name' }, st.players[i].name), el('span', { class: 'mb-sub num' }, total ? `Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}` : 'Noch keine Treffer in diesem Spiel')),
+      el('div', { class: 'ho-head' }, el('span', { class: 'mb-name' }, st.players[i].name), el('span', { class: 'mb-sub num' }, total ? L(`Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}`, `This match · ${total} ${total === 1 ? 'dart' : 'darts'}`) : L('Noch keine Treffer in diesem Spiel', 'No hits in this match yet'))),
       board,
       statGrid(st, i),
-      el('div', { class: 'ho-hint' }, 'Tippen zum Schließen')));
+      el('div', { class: 'ho-hint' }, L('Tippen zum Schließen', 'Tap to close'))));
   document.body.append(ov);
 }
 
@@ -615,7 +617,7 @@ function paintGame(view, session) {
     const turn = st.current === i && !st.finished;
     const darts = st.throws[i].length;
     const avgs = averages(st, i); // KAY: 2 Averages — Leg + Match (11.11.)
-    const fmtA = (v) => v != null ? String(v).replace('.', ',') : '–';
+    const fmtA = (v) => v != null ? fmtDec(v) : '–';
     const color = PLAYER_COLORS[i % PLAYER_COLORS.length];
     const legBoxes = [];
     for (let l = 0; l < st.firstTo; l++) legBoxes.push(el('span', { class: 'legbox' + (l < st.legsWon[i] ? ' won' : '') }));
@@ -645,7 +647,7 @@ function paintGame(view, session) {
         stat('Legs', String(st.legsWon[i])),
         st.setsTo ? stat('Sets', String(st.setsWon[i])) : null,
         // KAY 10.12.: IMMER Leg-Ø + geworfene Darts dieses Legs (Match-Ø steht an der Scheibe)
-        stat('Leg-Ø', fmtA(avgs.leg), 'avg'),
+        stat(L('Leg-Ø', 'Leg Avg'), fmtA(avgs.leg), 'avg'),
         stat('Darts', String(st.leg.dartsInLeg[i]))
       )
     ));
@@ -659,8 +661,8 @@ function paintGame(view, session) {
     const restC = st.leg.remaining[cur];
     const co = (!st.finished && st.doubleOut && restC >= 2 && restC <= 170) ? suggestCheckout(restC, 3 - st.leg.visit.length) : null;
     sl.replaceChildren(
-      st.finished ? el('span', {}, 'Spiel beendet') : el('span', {}, `Runde ${runde} · `, el('b', {}, st.players[cur].name), ' ist dran'),
-      !co ? el('span', { class: 'sl-co num' }, st.doubleOut && restC > 170 ? 'Noch ' + (restC - 170) + ' bis zum Aus' : '') : ''
+      st.finished ? el('span', {}, L('Spiel beendet', 'Match finished')) : el('span', {}, L(`Runde ${runde} · `, `Round ${runde} · `), el('b', {}, st.players[cur].name), L(' ist dran', ' to throw')),
+      !co ? el('span', { class: 'sl-co num' }, st.doubleOut && restC > 170 ? L('Noch ' + (restC - 170) + ' bis zum Aus', (restC - 170) + ' to finish range') : '') : ''
     );
   }
   paintCheckoutBanner(view, st);
@@ -727,7 +729,7 @@ function doThrow(session, t, { rerenderView } = {}) {
     const slco = view.querySelector('#statusline .sl-co');
     if (slco) slco.textContent = '';
     if (ev.type === 'bust') {
-      const sl = view.querySelector('#statusline'); if (sl) sl.firstChild.textContent = 'Bust, keine Punkte';
+      const sl = view.querySelector('#statusline'); if (sl) sl.firstChild.textContent = L('Bust, keine Punkte', 'Bust, no score');
     }
     paintCheckoutBanner(view, st); // KAY 10.12.: Kombination sofort (auch waehrend der Visit-Haltezeit)
     void forMatch;
@@ -768,7 +770,9 @@ function doThrow(session, t, { rerenderView } = {}) {
     const oppLegs = st.players.length > 1 ? Math.max(...st.legsWon.filter((_, i) => i !== p)) : 0;
     buzz(HAPTIC.gameShot);
     callGameShot(st.legsWon[p], oppLegs, ev.type === 'match');
-    flashBig('GAME SHOT', 'gameshot', ev.type === 'match' ? st.players[p].name + ' gewinnt das Spiel' + (st.setsTo ? ` ${st.setsWon[0]}-${st.setsWon[1] ?? 0} in Sets` : '') : st.players[p].name + ' holt das Leg in ' + (ev.darts || '?') + ' Darts');
+    flashBig('GAME SHOT', 'gameshot', ev.type === 'match'
+      ? st.players[p].name + L(' gewinnt das Spiel', ' wins the match') + (st.setsTo ? ` ${st.setsWon[0]}-${st.setsWon[1] ?? 0} ` + L('in Sets', 'in sets') : '')
+      : st.players[p].name + L(' holt das Leg in ' + (ev.darts || '?') + ' Darts', ' wins the leg in ' + (ev.darts || '?') + ' darts'));
   }
   if (ev.type === 'match') {
     // KAY-NEU: Rekorde pruefen (Avg/Checkout/180er gegen bisherigen Bestand)
@@ -782,7 +786,7 @@ function doThrow(session, t, { rerenderView } = {}) {
     } catch (e) { /* Rekord-Check darf das Spiel nie brechen */ }
     if (broken.length) {
       buzz(HAPTIC.oneEighty);
-      flashBig('NEUER REKORD!', 'record', broken.map(b => b.label).join('  ·  '));
+      flashBig(L('NEUER REKORD!', 'NEW RECORD!'), 'record', broken.map(b => b.label).join('  ·  '));
       goldBurst();
       callWhatPerformance();
     } else {
@@ -843,7 +847,7 @@ function goldBurst() {
 
 function undo(session) {
   const prev = popSnapshot(session.snapshots);
-  if (!prev) return toast('Nichts zum Rückgängigmachen');
+  if (!prev) return toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo'));
   session.state = prev;
   store.save();
   clearQueue();
@@ -1025,17 +1029,17 @@ function showResultDialog(record, aborted) {
   view.className = 'view';
   const winner = record.results?.find(r => r.won);
   view.append(
-    el('p', { class: 'kicker' }, aborted ? 'Spiel abgebrochen & gewertet' : 'Game Shot!'),
+    el('p', { class: 'kicker' }, aborted ? L('Spiel abgebrochen & gewertet', 'Match ended & saved') : 'Game Shot!'),
     el('div', { class: 'panel' },
-      el('h2', {}, winner ? `${winner.player} gewinnt` : 'Ergebnis'),
+      el('h2', {}, winner ? `${winner.player} ` + L('gewinnt', 'wins') : L('Ergebnis', 'Result')),
       el('div', { class: 'list' },
         ...record.results.map(r => el('div', { class: 'listitem' },
           el('div', { class: 'grow' },
             el('div', { class: 'title' }, r.player),
             el('div', { class: 'sub num' },
               record.kind === 'x01'
-                ? `Avg ${r.avg3 != null ? String(r.avg3).replace('.', ',') : '-'} · ${r.darts} Darts · Legs ${r.legsWon}/${r.legsPlayed}`
-                : `Punkte ${r.points ?? 0}`
+                ? `Avg ${r.avg3 != null ? fmtDec(r.avg3) : '-'} · ${r.darts} Darts · Legs ${r.legsWon}/${r.legsPlayed}`
+                : L('Punkte ', 'Points ') + (r.points ?? 0)
             )
           ),
           r.won ? icon('i-trophy') : ''
@@ -1044,14 +1048,14 @@ function showResultDialog(record, aborted) {
       record.kind === 'x01' ? el('div', { class: 'grid kpi mt' },
         ...record.results.map(r => el('div', { class: 'kpi' },
           el('div', { class: 'label' }, r.player),
-          el('div', { class: 'value num' }, r.avg3 != null ? String(r.avg3).replace('.', ',') : '-'),
+          el('div', { class: 'value num' }, r.avg3 != null ? fmtDec(r.avg3) : '-'),
           el('div', { class: 'small muted' }, `100+ ${r.counts.c100} · 140+ ${r.counts.c140} · 180 ${r.counts.c180} · Checkout ${r.checkouts.attempts ? Math.round(r.checkouts.hits / r.checkouts.attempts * 100) + '%' : '-'}`)
         ))
       ) : ''
     ),
     el('div', { class: 'row' },
-      el('button', { class: 'btn primary wide', onclick: () => { location.hash = '#/stats'; rerender(); } }, icon('i-chart'), 'Statistik ansehen'),
-      el('button', { class: 'btn', onclick: () => { location.hash = '#/play'; rerender(); } }, 'Neues Spiel')
+      el('button', { class: 'btn primary wide', onclick: () => { location.hash = '#/stats'; rerender(); } }, icon('i-chart'), L('Statistik ansehen', 'View Stats')),
+      el('button', { class: 'btn', onclick: () => { location.hash = '#/play'; rerender(); } }, L('Neues Spiel', 'New Match'))
     )
   );
 }
@@ -1065,21 +1069,21 @@ function renderKillerGame(view) {
   const feldLabel = f => f === 25 ? 'BULL' : String(f);
 
   const top = el('div', { class: 'gtop' },
-    el('button', { class: 'gbtn icon', title: 'Beenden', onclick: () => {
-      if (confirm('Killer beenden?')) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
+    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => {
+      if (confirm(L('Killer beenden?', 'End Killer match?'))) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
     } }, icon('i-x')),
-    el('span', { class: 'glabel' }, 'KILLER · ' + (st.phase === 'wahl' ? 'FELD-WAHL' : 'RUNDE')),
+    el('span', { class: 'glabel' }, 'KILLER · ' + (st.phase === 'wahl' ? L('FELD-WAHL', 'PICK TARGET') : L('RUNDE', 'ROUND'))),
     el('span', { class: 'spacer' })
   );
   view.append(top);
 
   if (st.phase === 'wahl') {
     const zeilen = st.players.map((pl, i) => el('tr', { class: 'ck-row' },
-      el('td', { class: 'ck-num' + (i === st.wahlIdx ? ' on' : '') }, pl.name + (i === st.wahlIdx ? ' waehlt' : '')),
+      el('td', { class: 'ck-num' + (i === st.wahlIdx ? ' on' : '') }, pl.name + (i === st.wahlIdx ? L(' wählt', ' picks') : '')),
       el('td', { class: 'ck-pts num' }, st.felder[i] != null ? feldLabel(st.felder[i]) : '-')));
     view.append(el('div', { class: 'ck-table' },
       el('table', { class: 'ck-tbl' },
-        el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, 'Spieler'), el('th', { class: 'ck-name' }, 'Feld'))),
+        el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, L('Spieler', 'Player')), el('th', { class: 'ck-name' }, L('Feld', 'Target')))),
         el('tbody', {}, ...zeilen))));
     const wahl = el('div', { class: 'padgrid7', style: 'margin-top:12px' });
     for (const f of KILLER_FIELDS) {
@@ -1090,7 +1094,7 @@ function renderKillerGame(view) {
         disabled: vergeben ? '' : null,
         onclick: () => {
           const ev = killerChooseField(st, f);
-          if (ev.type === 'taken') { toast('Feld vergeben'); return; }
+          if (ev.type === 'taken') { toast(L('Feld vergeben', 'Target already taken')); return; }
           buzz(HAPTIC.tap);
           store.save();
           renderKillerGame(document.getElementById('view'));
@@ -1098,18 +1102,18 @@ function renderKillerGame(view) {
       }, feldLabel(f)));
     }
     view.append(wahl);
-    view.append(el('div', { class: 'statusline' }, el('b', {}, st.players[st.wahlIdx].name), ' waehlt sein Feld. Freie Felder sind aktiv.'));
+    view.append(el('div', { class: 'statusline' }, el('b', {}, st.players[st.wahlIdx].name), L(' wählt sein Feld. Freie Felder sind aktiv.', ' picks a target. Open numbers are active.')));
     return;
   }
 
   const zeilen = st.players.map((pl, i) => el('tr', { class: 'ck-row' + (st.lives[i] <= 0 ? ' dead' : '') },
     el('td', { class: 'ck-num' + (i === st.current && !st.finished ? ' on' : '') }, pl.name),
     el('td', { class: 'ck-pts num' }, feldLabel(st.felder[i])),
-    el('td', { class: 'ck-pts num' }, st.lives[i] + ' Leben'),
+    el('td', { class: 'ck-pts num' }, st.lives[i] + L(' Leben', ' lives')),
     el('td', { class: 'ck-pts num' }, st.marks[i] >= 3 ? 'KILLER' : st.marks[i] > 0 ? '/'.repeat(st.marks[i]) : '')));
   view.append(el('div', { class: 'ck-table' + (st.players.length >= 4 ? ' crowd' : '') },
     el('table', { class: 'ck-tbl' },
-      el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, 'Spieler'), el('th', { class: 'ck-name' }, 'Feld'), el('th', { class: 'ck-name' }, 'Leben'), el('th', { class: 'ck-name' }, 'Status'))),
+      el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, L('Spieler', 'Player')), el('th', { class: 'ck-name' }, L('Feld', 'Target')), el('th', { class: 'ck-name' }, L('Leben', 'Lives')), el('th', { class: 'ck-name' }, 'Status'))),
       el('tbody', {}, ...zeilen))));
 
   const visitbar = el('div', { class: 'visitbar', id: 'visitbar' });
@@ -1118,8 +1122,8 @@ function renderKillerGame(view) {
 
   const killer = st.marks[st.current] >= 3;
   view.append(el('div', { class: 'statusline', id: 'statusline' },
-    el('span', {}, st.finished ? 'Sieger: ' : 'am Zug: ', el('b', {}, st.players[st.finished ? st.winner : st.current].name)),
-    el('span', { class: 'sl-co' }, st.finished ? 'GAME SHOT' : (killer ? 'KILLER' : 'Werde Killer: 3x eigenes Feld'))));
+    el('span', {}, st.finished ? L('Sieger: ', 'Winner: ') : L('am Zug: ', 'Up: '), el('b', {}, st.players[st.finished ? st.winner : st.current].name)),
+    el('span', { class: 'sl-co' }, st.finished ? 'GAME SHOT' : (killer ? 'KILLER' : L('Werde Killer: 3x eigenes Feld', 'Become Killer: 3x own target')))));
 
   const pad = el('div', { class: 'pad', id: 'pad' });
   pad.dataset.rows = '2';
@@ -1134,11 +1138,11 @@ function renderKillerGame(view) {
   const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { buzz(HAPTIC.tap); fireKiller(session, makeThrow('miss', 0)); } }, '0');
   const backBtn = el('button', { class: 'padkey act back', onclick: () => {
     const prev = popSnapshot(session.snapshots);
-    if (!prev) { toast('Nichts zum Rückgängigmachen'); return; }
+    if (!prev) { toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo')); return; }
     session.state = prev;
     store.save();
     rerender();
-  } }, icon('i-undo'), 'ZURÜCK');
+  } }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
   pad.append(grid, el('div', { class: 'padact' }, missBtn, backBtn));
   view.append(pad);
   requestAnimationFrame(fitGameScreen);
@@ -1171,17 +1175,17 @@ function renderHalveGame(view) {
   const zielLabel = ziel === 25 ? 'BULL' : String(ziel);
 
   const top = el('div', { class: 'gtop' },
-    el('button', { class: 'gbtn icon', title: 'Beenden', onclick: () => {
-      if (confirm('Halve-It beenden?')) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
+    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => {
+      if (confirm(L('Halve-It beenden?', 'End Halve-It match?'))) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
     } }, icon('i-x')),
-    el('span', { class: 'glabel' }, 'HALVE-IT · RUNDE ' + Math.min(st.round + 1, 7) + '/7 · ZIEL ' + zielLabel),
+    el('span', { class: 'glabel' }, 'HALVE-IT · ' + L('RUNDE ', 'ROUND ') + Math.min(st.round + 1, 7) + '/7 · ' + L('ZIEL ', 'TARGET ') + zielLabel),
     el('span', { class: 'spacer' })
   );
 
   const kopf = el('tr', { class: 'ck-head' },
-    el('th', { class: 'ck-name' }, 'Spieler'),
-    el('th', { class: 'ck-name' }, 'Punkte'),
-    el('th', { class: 'ck-name' }, 'Treffer'));
+    el('th', { class: 'ck-name' }, L('Spieler', 'Player')),
+    el('th', { class: 'ck-name' }, L('Punkte', 'Points')),
+    el('th', { class: 'ck-name' }, L('Treffer', 'Hits')));
   const zeilen = st.players.map((pl, i) => el('tr', { class: 'ck-row' },
     el('td', { class: 'ck-num' + (i === st.current && !st.finished ? ' on' : '') }, pl.name),
     el('td', { class: 'ck-pts num' + (i === st.current && !st.finished ? ' on' : '') }, String(st.points[i])),
@@ -1195,8 +1199,8 @@ function renderHalveGame(view) {
   for (let i = 0; i < 3; i++) visitbar.append(el('span', { class: 'pc-t' + (i < st.dartsInTurn ? ' on' : '') }, i < st.dartsInTurn ? '•' : ''));
 
   const statusline = el('div', { class: 'statusline', id: 'statusline' },
-    el('span', {}, st.finished ? 'Sieger: ' : 'am Zug: ', el('b', {}, st.players[st.finished ? st.winner : st.current].name)),
-    el('span', { class: 'sl-co num' }, st.finished ? 'GAME SHOT' : 'Ziel ' + zielLabel));
+    el('span', {}, st.finished ? L('Sieger: ', 'Winner: ') : L('am Zug: ', 'Up: '), el('b', {}, st.players[st.finished ? st.winner : st.current].name)),
+    el('span', { class: 'sl-co num' }, st.finished ? 'GAME SHOT' : L('Ziel ', 'Target ') + zielLabel));
 
   const pad = el('div', { class: 'pad', id: 'pad' });
   session.padMode = session.padMode || 'single';
@@ -1227,11 +1231,11 @@ function renderHalveGame(view) {
   const tBtn = el('button', { class: 'padkey act trp' + (session.padMode === 'triple' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
   const backBtn = el('button', { class: 'padkey act back', onclick: () => {
     const prev = popSnapshot(session.snapshots);
-    if (!prev) { toast('Nichts zum Rückgängigmachen'); return; }
+    if (!prev) { toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo')); return; }
     session.state = prev;
     store.save();
     rerender();
-  } }, icon('i-undo'), 'ZURÜCK');
+  } }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
   pad.append(grid, el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn));
 
   view.append(top, tabelle, visitbar, statusline, pad);
@@ -1243,7 +1247,7 @@ function fireHalve(session, t) {
   flushPending();
   const st = session.state;
   const ev = applyHalveDart(st, t);
-  if (ev.halved) { buzz(HAPTIC.bust || HAPTIC.tap); flashBig('HALBIERT', 'bust'); }
+  if (ev.halved) { buzz(HAPTIC.bust || HAPTIC.tap); flashBig(L('HALBIERT', 'HALVED'), 'bust'); }
   if (ev.type === 'match') {
     buzz(HAPTIC.gameShot);
     callGameShot(0);
@@ -1262,8 +1266,8 @@ function renderCricketGame(view) {
   view.className = 'view view-game';
 
   const top = el('div', { class: 'gtop' },
-    el('button', { class: 'gbtn icon', title: 'Beenden', onclick: () => {
-      if (confirm('Cricket beenden?')) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
+    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => {
+      if (confirm(L('Cricket beenden?', 'End Cricket match?'))) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
     } }, icon('i-x')),
     el('span', { class: 'glabel' }, st.mode === 'cutthroat' ? 'CRICKET · CUT-THROAT' : 'CRICKET · STANDARD'),
     el('span', { class: 'spacer' })
@@ -1275,8 +1279,8 @@ function renderCricketGame(view) {
 
   const statusline = el('div', { class: 'statusline', id: 'statusline' });
   statusline.append(
-    el('span', {}, 'am Zug: ', el('b', {}, st.players[st.current].name)),
-    el('span', { class: 'sl-co num' }, st.points[st.current] + ' Pkt')
+    el('span', {}, L('am Zug: ', 'Up: '), el('b', {}, st.players[st.current].name)),
+    el('span', { class: 'sl-co num' }, st.points[st.current] + L(' Pkt', ' pts'))
   );
 
   const pad = el('div', { class: 'pad', id: 'pad' });
@@ -1305,7 +1309,7 @@ function renderCricketGame(view) {
     class: 'padkey bullkey',
     onclick: () => {
       const m = session.padMode;
-      if (m === 'triple') { buzz(HAPTIC.tap); toast('Triple Bull gibt es nicht'); return; }
+      if (m === 'triple') { buzz(HAPTIC.tap); toast(L('Triple Bull gibt es nicht', 'There is no Triple Bull')); return; }
       buzz(HAPTIC.tap);
       if (m !== 'single') setMode('single');
       fireCricket(session, makeThrow('bull', 50), view);
@@ -1316,11 +1320,11 @@ function renderCricketGame(view) {
   const tBtn = el('button', { class: 'padkey act trp', onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
   const backBtn = el('button', { class: 'padkey act back', onclick: () => {
     const prev = popSnapshot(session.snapshots);
-    if (!prev) { toast('Nichts zum Rückgängigmachen'); return; }
+    if (!prev) { toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo')); return; }
     session.state = prev;
     store.save();
     rerender();
-  } }, icon('i-undo'), 'ZURÜCK');
+  } }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
   const actions = el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn);
   pad.append(grid, actions);
 

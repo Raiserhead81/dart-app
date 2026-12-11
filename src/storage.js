@@ -1,5 +1,6 @@
 // Persistenz: localStorage, Schema versioniert, Export/Import, Profile (max 4).
 // storage ist injizierbar (Tests ohne Browser).
+import { L } from './i18n.js';
 
 const SCHEMA = 1;
 export const MAX_PROFILES = 4;
@@ -47,9 +48,9 @@ export function migrate(data) {
 
 export function addProfile(state, name) {
   name = String(name || '').trim().slice(0, 24);
-  if (!name) return { ok: false, error: 'Name fehlt' };
-  if (state.profiles.some(p => p.name === name)) return { ok: false, error: 'Profil existiert schon' };
-  if (state.profiles.length >= MAX_PROFILES) return { ok: false, error: `Maximal ${MAX_PROFILES} Profile` };
+  if (!name) return { ok: false, error: L('Name fehlt', 'Name required') };
+  if (state.profiles.some(p => p.name === name)) return { ok: false, error: L('Profil existiert schon', 'Profile already exists') };
+  if (state.profiles.length >= MAX_PROFILES) return { ok: false, error: L(`Maximal ${MAX_PROFILES} Profile`, `Maximum ${MAX_PROFILES} profiles`) };
   state.profiles.push({ name, createdAt: new Date().toISOString() });
   if (!state.activeProfile) state.activeProfile = name;
   return { ok: true };
@@ -76,10 +77,10 @@ export function importJSON(text, current) {
   try {
     obj = JSON.parse(text);
   } catch (e) {
-    return { ok: false, error: 'Kein gültiges JSON' };
+    return { ok: false, error: L('Kein gültiges JSON', 'Invalid JSON') };
   }
   const data = obj && obj.data ? obj.data : obj;
-  if (!data || !Array.isArray(data.games)) return { ok: false, error: 'Kein DartPro-Export (games fehlt)' };
+  if (!data || !Array.isArray(data.games)) return { ok: false, error: L('Kein DartPro-Export (games fehlt)', 'Not a DartPro backup (games missing)') };
   const migrated = migrate(data);
   // Merge: Games per ID zusammenfuehren, keine Duplikate
   const byId = new Map(current.games.map(g => [g.id, g]));

@@ -1,13 +1,30 @@
 import { el, icon, fmt } from '/js/util.js';
 import { isStore } from '/js/store.js';
 import { computePlayerStats, knownPlayers } from '/js/core/stats.js';
-import { store, navigate } from '/js/app.js';
+import { store, navigate, rerender } from '/js/app.js';
+import { L, getLang, setLang } from '/js/core/i18n.js';
 
 export function renderHome(view) {
   view.className = 'view view-home';
   view.innerHTML = '';
 
-  view.append(el('div', { class: 'home-head' }, el('h1', {}, 'DartPro'), el('span', {}, 'Dein Spieltag')));
+  const curLang = getLang();
+  const langBtn = (code, label) => el('button', {
+    class: 'lang-pill-btn' + (curLang === code ? ' on' : ''),
+    type: 'button',
+    'aria-pressed': curLang === code ? 'true' : 'false',
+    onclick: () => { if (getLang() !== code) { setLang(code); rerender(); } }
+  }, label);
+  const langSwitch = el('div', { class: 'lang-pill', role: 'group', 'aria-label': L('Sprache', 'Language') },
+    langBtn('de', 'DE'),
+    langBtn('en', 'EN')
+  );
+
+  view.append(el('div', { class: 'home-head' },
+    el('h1', {}, 'DartPro'),
+    el('span', {}, L('Dein Spieltag', 'Your Matchday')),
+    langSwitch
+  ));
 
   const games = store.state.games.filter(g => !g.online || g.synced !== false);
   const players = knownPlayers(games);
@@ -21,30 +38,30 @@ export function renderHome(view) {
     const kpiRow = el('div', { class: 'kpi-row' },
       el('button', { class: 'tile kpi gold', onclick: () => navigate('#/stats') },
         el('b', {}, fmt(statsRecent.avg3, 1)),
-        el('span', {}, 'Ø 7 Tage')),
+        el('span', {}, L('Ø 7 Tage', '7-Day Avg'))),
       el('button', { class: 'tile kpi', onclick: () => navigate('#/stats') },
         el('b', {}, statsAll.bestVisit != null ? statsAll.bestVisit : '-'),
-        el('span', {}, 'Beste Aufnahme')),
+        el('span', {}, L('Beste Aufnahme', 'Best Visit'))),
       el('button', { class: 'tile kpi', onclick: () => navigate('#/stats') },
         el('b', {}, statsAll.counts ? (statsAll.counts.c180 || 0) : 0),
-        el('span', {}, '180er'))
+        el('span', {}, L('180er', '180s')))
     );
     view.append(kpiRow);
   }
 
   if (!games.length) {
-    view.append(el('div', { class: 'home-empty' }, 'Noch keine Spiele. Starte dein erstes.'));
+    view.append(el('div', { class: 'home-empty' }, L('Noch keine Spiele. Starte dein erstes.', 'No matches yet. Start your first game.')));
   }
 
   if (store.state.session) {
     view.append(el('button', { class: 'tile resume', onclick: () => navigate('#/play') },
-      el('span', {}, 'Laufendes Spiel'),
-      el('b', {}, 'Fortsetzen')));
+      el('span', {}, L('Laufendes Spiel', 'Active Match')),
+      el('b', {}, L('Fortsetzen', 'Resume'))));
   }
 
   view.append(el('button', { class: 'tile big', onclick: () => navigate('#/play') },
     dartSvg(),
-    el('b', {}, 'Neues Spiel')));
+    el('b', {}, L('Neues Spiel', 'New Match'))));
 
   const mkTile = (ic, label, sub, hash) =>
     el('button', { class: 'tile', onclick: () => navigate(hash) },
@@ -56,10 +73,10 @@ export function renderHome(view) {
   const friends = store.state.friends || [];
   const stAll = (games.length && cur) ? computePlayerStats(games, cur) : null;
   view.append(el('div', { class: 'tile-grid' },
-    mkTile('i-bolt', 'Training', 'Wochenplan mit Drills', '#/training'),
-    mkTile('i-chart', 'Statistik', stAll && stAll.avg3 != null ? 'Ø ' + fmt(stAll.avg3, 1) : 'Noch keine Spiele', '#/stats'),
-    ...(isStore() ? [] : [mkTile('i-users', 'Netzwerk', friends.length === 0 ? 'Noch keine Freunde' : friends.length === 1 ? '1 Freund' : friends.length + ' Freunde', '#/online')]),
-    mkTile('i-gear', 'Profil', isStore() ? 'Design, Caller, Rechtliches' : 'Design, Caller, Kamera', '#/profile')));
+    mkTile('i-bolt', L('Training', 'Training'), L('Wochenplan mit Drills', 'Weekly plan & drills'), '#/training'),
+    mkTile('i-chart', L('Statistik', 'Stats'), stAll && stAll.avg3 != null ? L('Ø ', 'Avg ') + fmt(stAll.avg3, 1) : L('Noch keine Spiele', 'No matches yet'), '#/stats'),
+    ...(isStore() ? [] : [mkTile('i-users', L('Netzwerk', 'Online'), friends.length === 0 ? L('Noch keine Freunde', 'No friends yet') : friends.length === 1 ? L('1 Freund', '1 friend') : friends.length + L(' Freunde', ' friends'), '#/online')]),
+    mkTile('i-gear', L('Profil', 'Profile'), isStore() ? L('Design, Caller, Rechtliches', 'Theme, Caller, Legal') : L('Design, Caller, Kamera', 'Theme, Caller, Camera'), '#/profile')));
 
   if (!localStorage.getItem('dartpro-onboarded')) {
     import('./onboarding.js').then(m => m.showOnboarding());

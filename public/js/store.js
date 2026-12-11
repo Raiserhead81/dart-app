@@ -3,6 +3,8 @@
 // kein Netzwerk, 7 Tage Test dann Einmalkauf). Quelle: /flavor.js (wird beim Store-Bau
 // umgeschrieben, bin/build-store.mjs) — damit bleibt EIN Code fuer beide Apps.
 // Ohne window (Tests/Node) = friends. Gelesen wird JEDES MAL frisch: Tests koennen die Flavor umschalten.
+import { L } from '/js/core/i18n.js';
+
 const w = () => (typeof window !== 'undefined' ? window : {});
 export const FLAVOR = () => w().DARTPRO_FLAVOR || 'friends';
 export const isStore = () => FLAVOR() === 'store';
@@ -69,32 +71,32 @@ export async function renderPaywall(view) {
   const { el } = await import('/js/util.js');
   const st = await licenseState();
   view.className = 'view';
-  const price = st.price || '4,99 €';
+  const price = st.price || L('4,99 €', '€4.99');
   // Freiwillig waehrend der Testwoche geoeffnet: kein Sperr-Spruch, und zurueck geht auch.
   const early = !!(st.trial && !st.locked && !st.premium);
   view.append(
-    el('div', { class: 'panel paywall', role: 'dialog', 'aria-label': 'DartPro freischalten' },
+    el('div', { class: 'panel paywall', role: 'dialog', 'aria-label': L('DartPro freischalten', 'Unlock DartPro') },
       el('div', { class: 'pw-icon' }, el('span', { class: 'pw-target' })),
       el('p', { class: 'kicker' }, 'DartPro'),
-      el('h1', { class: 'pw-h' }, early ? 'DartPro freischalten' : 'Die Testwoche ist um'),
-      el('p', { class: 'pw-lead' }, 'Schalte DartPro einmal frei: kein Abo, keine Werbung, keine weiteren Kosten.'),
+      el('h1', { class: 'pw-h' }, early ? L('DartPro freischalten', 'Unlock DartPro') : L('Die Testwoche ist um', 'Your 7-day trial has ended')),
+      el('p', { class: 'pw-lead' }, L('Schalte DartPro einmal frei: kein Abo, keine Werbung, keine weiteren Kosten.', 'Unlock DartPro once: no subscription, no ads, no extra costs.')),
 
       el('div', { class: 'pw-btn', role: 'button', tabindex: '0', onclick: buyPremium, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buyPremium(); } } },
-        el('span', { class: 'num' }, price), el('span', {}, 'einmalig freischalten')),
-      el('button', { class: 'btn ghost wide', onclick: restorePurchase }, 'Kauf wiederherstellen'),
-      ...(early ? [el('button', { class: 'btn ghost wide', onclick: () => { location.hash = '#/home'; } }, 'Weiter testen')] : []),
+        el('span', { class: 'num' }, price), el('span', {}, L('einmalig freischalten', 'one-time unlock'))),
+      el('button', { class: 'btn ghost wide', onclick: restorePurchase }, L('Kauf wiederherstellen', 'Restore purchase')),
+      ...(early ? [el('button', { class: 'btn ghost wide', onclick: () => { location.hash = '#/home'; } }, L('Weiter testen', 'Keep trying'))] : []),
 
       el('div', { class: 'pw-facts' },
         ...[
-          ['X01, Cricket, Cut-Throat, Halve-It, Killer', 'Alle Spielformen, 1 bis 4 Spieler'],
-          ['TV-Caller', '180, Game Shot und No Score wie im Fernsehen'],
-          ['Statistik & Training', 'Dreierschnitt, Trefferbild, Wochenplan'],
-          ['Kein Abo', 'Einmal zahlen, für immer nutzen. Spiele bleiben auf dem Gerät']
+          ['X01, Cricket, Cut-Throat, Halve-It, Killer', L('Alle Spielformen, 1 bis 4 Spieler', 'All game modes, 1 to 4 players')],
+          [L('TV-Caller', 'TV Caller'), L('180, Game Shot und No Score wie im Fernsehen', '180, Game Shot and No Score like on TV')],
+          [L('Statistik & Training', 'Stats & Training'), L('Dreierschnitt, Trefferbild, Wochenplan', '3-dart average, hit map, weekly plan')],
+          [L('Kein Abo', 'No Subscription'), L('Einmal zahlen, für immer nutzen. Spiele bleiben auf dem Gerät', 'Pay once, keep forever. All matches stay on your device')]
         ].map(([a, b]) => el('div', { class: 'pw-fact' }, el('b', {}, a), el('span', {}, b)))),
 
       el('div', { class: 'pw-legal' },
-        el('span', {}, 'Einmaliger In-App-Kauf über Google Play. Kein Abo, keine automatische Verlängerung.'),
-        el('a', { href: '#/legal' }, 'Impressum & Datenschutz'))
+        el('span', {}, L('Einmaliger In-App-Kauf über Google Play. Kein Abo, keine automatische Verlängerung.', 'One-time in-app purchase via Google Play. No subscription, no auto-renewal.')),
+        el('a', { href: '#/legal' }, L('Impressum & Datenschutz', 'Legal & Privacy')))
     )
   );
 }

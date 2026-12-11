@@ -7,51 +7,41 @@ import { tipsFor } from '/js/core/tips.js';
 import { buildHeatmap, heatRamp } from '/js/board.js';
 import { lineChart } from '/js/charts.js';
 import { el, icon, pct } from '/js/util.js';
-import { bestRecords, } from '/js/core/records.js';
+import { bestRecords } from '/js/core/records.js';
 import { countFormat, trendProjection } from '/js/core/statsfx.js';
 import { store, navigate, rerender } from '/js/app.js';
-
-const SERIES = [
-  { key: 'avg3', label: '3-Dart-Avg', color: '#46c47a', y: [0, 90] },
-  { key: 'first9', label: 'First 9', color: '#e8dfc8', y: [0, 90] },
-  { key: 'doublesPct', label: 'Doppel %', color: '#cf4436', y: [0, 100] },
-  { key: 'checkoutPct', label: 'Checkout %', color: '#d9a441', y: [0, 100] }
-];
+import { L, fmtDec, fmtDateMed, fmtDateTime } from '/js/core/i18n.js';
 
 export function renderStats(view, arg) {
   const games = store.state.games.filter(g => !g.online || g.synced !== false);
   const players = knownPlayers(games);
-  // Zweitschrift ueberall gleich und lesbar (ca. 9:1 Kontrast auf #12211a) statt 12px-Grau der App-Basis
   const ZWEIT = 'font-size:12.5px;line-height:1.5;color:#bfc5ce';
-  // Select mit eigenem Gold-Chevron statt System-Optik
   const PILL = 'appearance:none;-webkit-appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:10px;background:#1a2d22 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 11px center;color:#f3ecdb;border:1.5px solid #3f5e49;font-weight:700;max-width:180px';
 
   if (!players.length) {
     const tgt = icon('i-target');
     tgt.style.cssText = 'width:48px;height:48px;color:#c9ab72;flex:none';
-    // Vorschau-Werte bewusst NICHT in Gold (Gold bleibt echten Werten vorbehalten) + erklaert, was die Zahl bedeutet
     const tile = (label, wert, erklaerung, gross) => el('div', { class: 'previewtile', style: 'padding:12px 12px 26px' + (gross ? ';text-align:left' : '') },
-      gross ? el('span', { class: 'rebadge', style: 'position:absolute;top:12px;right:12px;border-color:#3f5e49;color:#d9d0bb;font-size:10px' }, 'BEISPIELWERT') : '',
+      gross ? el('span', { class: 'rebadge', style: 'position:absolute;top:12px;right:12px;border-color:#3f5e49;color:#d9d0bb;font-size:10px' }, L('BEISPIELWERT', 'SAMPLE')) : '',
       el('div', { style: 'font-size:11px;font-weight:700;color:#aab09f;white-space:nowrap' }, label),
       el('div', { class: 'num', style: 'color:#d9d0bb' + ';font-size:' + (gross ? '44px' : '26px') + ';font-weight:900;line-height:1.05;margin:' + (gross ? '4px 0' : '2px 0') }, wert),
       el('div', { style: 'font-size:11px;line-height:1.35;color:#aab09f;min-height:' + (gross ? '0' : '30px') }, erklaerung));
     view.append(
-      el('p', { class: 'kicker', style: 'margin:0' }, 'Statistik'),
-      el('h1', { style: 'margin:2px 0 14px' }, 'Noch keine Spiele'),
-      // Karte fuellt den Bildschirm-Rest: Einstieg oben, Vorschau mit EINER dominanten Zahl, CTA unten
+      el('p', { class: 'kicker', style: 'margin:0' }, L('Statistik', 'Stats')),
+      el('h1', { style: 'margin:2px 0 14px' }, L('Noch keine Spiele', 'No matches yet')),
       el('div', { class: 'setup-card', style: 'min-height:calc(100dvh - var(--nav-h) - 136px);display:flex;flex-direction:column;padding:28px 16px 18px' },
         el('div', { style: 'text-align:center' },
           tgt,
-          el('div', { style: 'font-size:20px;font-weight:900;color:#f3ecdb;line-height:1.25;margin:14px 0 8px' }, 'Deine Statistik beginnt mit dem ersten Dart.'),
-          el('div', { style: ZWEIT + ';text-align:center;max-width:310px;margin:0 auto' }, 'Spiele ein X01 oder ein Training, ab dem ersten Spiel zeigt dir die App deine Werte.')),
+          el('div', { style: 'font-size:20px;font-weight:900;color:#f3ecdb;line-height:1.25;margin:14px 0 8px' }, L('Deine Statistik beginnt mit dem ersten Dart.', 'Your stats start with your first dart.')),
+          el('div', { style: ZWEIT + ';text-align:center;max-width:310px;margin:0 auto' }, L('Spiele ein X01 oder ein Training, ab dem ersten Spiel zeigt dir die App deine Werte.', 'Play an X01 match or training drill, and your stats appear right after your first game.'))),
         el('div', { style: 'flex:1;min-height:20px' }),
-        el('div', { class: 'kicker', style: 'margin-bottom:10px' }, 'So sieht dein Screen dann aus'),
-        tile('3-Dart-Ø', '62,4', 'Punkte pro 3 Darts', true),
+        el('div', { class: 'kicker', style: 'margin-bottom:10px' }, L('So sieht dein Screen dann aus', 'Preview of your stats screen')),
+        tile(L('3-Dart-Ø', '3-Dart Avg'), fmtDec('62.4'), L('Punkte pro 3 Darts', 'Points per 3 darts'), true),
         el('div', { class: 'previewgrid', style: 'grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px' },
-          tile('Doppel-Quote', '38%', 'Doppel-Darts getroffen'),
-          tile('Bestes Leg', '21', 'Darts im schnellsten Leg')),
-        el('p', { style: ZWEIT + ';margin:12px 0 14px;text-align:center' }, 'Beispielwerte, deine echten Zahlen erscheinen ab dem ersten Spiel.'),
-        el('button', { class: 'btn primary wide', onclick: () => { location.hash = '#/play'; } }, 'Jetzt spielen')
+          tile(L('Doppel-Quote', 'Doubles %'), '38%', L('Doppel-Darts getroffen', 'Double darts hit')),
+          tile(L('Bestes Leg', 'Best Leg'), '21', L('Darts im schnellsten Leg', 'Darts in fastest leg'))),
+        el('p', { style: ZWEIT + ';margin:12px 0 14px;text-align:center' }, L('Beispielwerte, deine echten Zahlen erscheinen ab dem ersten Spiel.', 'Sample figures, your real stats appear after your first match.')),
+        el('button', { class: 'btn primary wide', onclick: () => { location.hash = '#/play'; } }, L('Jetzt spielen', 'Play now'))
       )
     );
     return;
@@ -61,7 +51,7 @@ export function renderStats(view, arg) {
   store.state.statsPlayer = current;
 
   const sel = el('select', {
-    'aria-label': 'Spieler wählen',
+    'aria-label': L('Spieler wählen', 'Select player'),
     style: PILL,
     onchange: (e) => { store.state.statsPlayer = e.target.value; store.save(); rerender(); }
   }, ...players.map(p => el('option', { value: p.player, selected: p.player === current ? '' : null }, p.player)));
@@ -71,13 +61,11 @@ export function renderStats(view, arg) {
   const analysis = analysePlayer(stats);
   const tips = tipsFor(analysis);
 
-  const kicker = el('p', { class: 'kicker', style: 'margin:0' }, 'Statistik');
+  const kicker = el('p', { class: 'kicker', style: 'margin:0' }, L('Statistik', 'Stats'));
   const h1 = el('h1', { style: 'margin:2px 0 14px' }, current);
   const card = el('div', { class: 'setup-card' });
-  // Sektions-Titel: eine Stufe kraeftiger als das 11px-Kicker-Label (7 Sektionen brauchen klare Hierarchie)
   const sect = (t, n) => el('div', { class: 'sect-head', style: 'font-size:13px;font-weight:800;letter-spacing:.06em;color:#d5dae1 !important;margin-top:14px;padding-top:14px' },
     el('span', { class: 'snr', style: 'margin-right:9px' }, String(n)), ' ' + t);
-  // Einheitliche Mini-Kacheln (Wert hell, Label grau) fuer Hero, Letztes Match, Letzte Spiele
   const mini = (wert, label, gold) => el('div', { class: 'heromini', style: 'min-width:0' },
     el('div', { class: 'v', style: 'font-size:17px;font-weight:800;line-height:1.25;color:' + (gold ? '#c9ab72' : '#f3ecdb') }, wert),
     el('div', { class: 'kicker', style: 'margin-top:2px;color:#cdd2da !important;letter-spacing:.04em !important;font-size:12px !important;line-height:1.3' }, label));
@@ -95,16 +83,16 @@ export function renderStats(view, arg) {
   // C1 HERO
   card.append(
     el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:10px' },
-      el('div', { class: 'kicker', style: 'flex:1;min-width:0' }, '3-Dart-Ø'),
+      el('div', { class: 'kicker', style: 'flex:1;min-width:0' }, L('3-Dart-Ø', '3-Dart Avg')),
       sel),
     el('div', { class: 'hero-num', style: 'font-size:64px !important;line-height:1;letter-spacing:-.02em;margin-top:2px' }, fmt(stats.avg3)),
     el('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-top:6px' },
-      el('span', { style: ZWEIT }, 'Punkte je 3 Darts'),
+      el('span', { style: ZWEIT }, L('Punkte je 3 Darts', 'Points per 3 darts')),
       el('span', { style: 'display:inline-flex;align-items:center;gap:6px;flex:none' },
         delta?.avg != null && !isNaN(delta?.avg) ? badge(delta?.avg) : '',
-        el('span', { style: ZWEIT }, delta?.avg != null && !isNaN(delta?.avg) ? 'zur Vorwoche' : 'Noch kein Vergleich zur Vorwoche'))),
+        el('span', { style: ZWEIT }, delta?.avg != null && !isNaN(delta?.avg) ? L('zur Vorwoche', 'vs last week') : L('Noch kein Vergleich zur Vorwoche', 'No prior week yet')))),
     el('div', { class: 'herominis' },
-      mini(String(stats.counts.c180), '180er'),
+      mini(String(stats.counts.c180), L('180er', '180s')),
       mini(String(stats.counts.c100), '100+'),
       mini(String(stats.counts.c140), '140+'),
       mini(fmt(stats.dartsPerLeg), 'Darts/Leg'))
@@ -118,10 +106,10 @@ export function renderStats(view, arg) {
     const co = r.checkouts?.attempts ? Math.round(r.checkouts.hits / r.checkouts.attempts * 100) + '%' : '-';
     card.append(el('div', { class: 'listitem', id: 'lastmatch', style: 'flex-direction:column;align-items:stretch;gap:10px;margin:12px 0 16px' },
       el('div', {},
-        el('div', { class: 'kicker' }, 'Letztes Match' + (lastGame.date ? ' · ' + new Date(lastGame.date).toLocaleDateString('de-DE', { dateStyle: 'medium' }) : '')),
-        el('div', { style: 'font-size:15px;font-weight:800;color:#f3ecdb;margin-top:2px' }, (lastGame.label || 'X01') + (opp ? ' · ' + r.legsWon + ':' + opp.legsWon + ' gegen ' + opp.player : ''))),
+        el('div', { class: 'kicker' }, L('Letztes Match', 'Last Match') + (lastGame.date ? ' · ' + fmtDateMed(lastGame.date) : '')),
+        el('div', { style: 'font-size:15px;font-weight:800;color:#f3ecdb;margin-top:2px' }, (lastGame.label || 'X01') + (opp ? ' · ' + r.legsWon + ':' + opp.legsWon + L(' gegen ', ' vs ') + opp.player : ''))),
       el('div', { class: 'herominis', style: 'gap:2px' },
-        mini(fmt(r.avg3), '3-Dart-Ø'),
+        mini(fmt(r.avg3), L('3-Dart-Ø', '3-Dart Avg')),
         mini(co, 'Checkout'),
         mini(String(r.darts), 'Darts'),
         mini(r.legsWon + '/' + r.legsPlayed, 'Legs'))
@@ -139,30 +127,30 @@ export function renderStats(view, arg) {
     if (pbAvg || pbCo) {
       try { navigator.vibrate && navigator.vibrate([60, 80, 60, 80, 200]); } catch (e) { /* egal */ }
       card.append(el('div', { class: 'pbcard record', style: 'margin:12px 0 16px' },
-        el('div', { class: 'kick' }, 'Neue Bestmarke'),
+        el('div', { class: 'kick' }, L('Neue Bestmarke', 'New Personal Best')),
         el('div', { class: 'big' }, pbAvg ? fmt(last.stats.avg3) : pct(last.stats.checkout.pct)),
         el('div', { style: 'font-size:13px;line-height:1.45;color:#d5dae1' }, pbAvg
-          ? 'Persönlicher 3-Dart-Avg-Rekord in ' + last.label + ', Starke Woche!'
-          : 'Beste Checkout-Quote aller Zeiten in ' + last.label + ', Kalte Kelle!')));
+          ? L('Persönlicher 3-Dart-Avg-Rekord in ' + last.label + ', starke Woche!', 'Personal best 3-dart average in ' + last.label + ', great week!')
+          : L('Beste Checkout-Quote aller Zeiten in ' + last.label + ', eiskalt!', 'All-time best checkout rate in ' + last.label + ', ice cold!'))));
     }
   }
 
   // C4 SEKTION 1 Kennzahlen
-  card.append(sect('Kennzahlen', 1));
+  card.append(sect(L('Kennzahlen', 'Key Metrics'), 1));
   const kpi = (label, wert, erklaerung) => el('div', { class: 'kpi' },
     el('div', { class: 'kicker' }, label),
     el('div', { class: 'num' }, wert),
     el('div', { style: ZWEIT + ';margin-top:4px' }, erklaerung));
   card.append(
     el('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px' },
-      kpi('First 9', fmt(stats.first9), 'Punkte je 3 Darts zu Leg-Beginn'),
-      kpi('Doppel-Quote', pct(stats.doubles.pct), stats.doubles.attempts > 0 ? stats.doubles.hits + ' von ' + stats.doubles.attempts + ' Doppel-Darts getroffen' : 'Noch keine Doppel-Versuche'),
-      kpi('Checkout-Quote', pct(stats.checkout.pct), stats.checkout.attempts > 0 ? stats.checkout.hits + ' von ' + stats.checkout.attempts + ' Versuchen verwandelt' : 'Noch keine Checkout-Versuche'),
-      kpi('T20-Quote', stats.t20.pct != null ? fmt(stats.t20.pct) + '%' : '-', stats.t20.hits + ' von ' + stats.t20.darts + ' Darts aufs Triple 20')),
-    // Basis der Auswertung als eigene Leiste (statt freischwebender Fliesszeile)
+      kpi('First 9', fmt(stats.first9), L('Punkte je 3 Darts zu Leg-Beginn', 'Points per 3 darts at leg start')),
+      kpi(L('Doppel-Quote', 'Doubles %'), pct(stats.doubles.pct), stats.doubles.attempts > 0 ? stats.doubles.hits + L(' von ', ' of ') + stats.doubles.attempts + L(' Doppel-Darts getroffen', ' double darts hit') : L('Noch keine Doppel-Versuche', 'No double attempts yet')),
+      kpi(L('Checkout-Quote', 'Checkout %'), pct(stats.checkout.pct), stats.checkout.attempts > 0 ? stats.checkout.hits + L(' von ', ' of ') + stats.checkout.attempts + L(' Versuchen verwandelt', ' checkouts converted') : L('Noch keine Checkout-Versuche', 'No checkout attempts yet')),
+      kpi(L('T20-Quote', 'T20 %'), stats.t20.pct != null ? fmt(stats.t20.pct) + '%' : '-', stats.t20.hits + L(' von ', ' of ') + stats.t20.darts + L(' Darts aufs Triple 20', ' darts at Treble 20'))),
     el('div', { class: 'listitem', style: 'margin-top:10px' },
-      el('span', { class: 'kicker', style: 'flex:none' }, 'Basis'),
-      el('span', { style: ZWEIT }, stats.games + ' Spiele · ' + stats.legsWon + ' von ' + stats.legsPlayed + ' Legs gewonnen · ' + stats.darts + ' Darts geworfen')));
+      el('span', { class: 'kicker', style: 'flex:none' }, L('Basis', 'Sample')),
+      el('span', { style: ZWEIT }, stats.games + L(' Spiele · ', ' matches · ') + stats.legsWon + L(' von ', ' of ') + stats.legsPlayed + L(' Legs gewonnen · ', ' legs won · ') + stats.darts + L(' Darts geworfen', ' darts thrown')))
+  );
 
   // C5 SEKTION 2 Wochenverlauf
   const avgs = trend.map(t => t.stats.avg3 || 0);
@@ -171,44 +159,40 @@ export function renderStats(view, arg) {
   const withData = trend.filter(t => t.stats.darts > 0);
   const valid = avgs.filter(v => v > 0);
   const avgAll = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
-  const curWeek = withData[withData.length - 1];
 
-  const rows = trend.slice(-8).reverse();   // die letzten 8 Kalenderwochen, neueste zuerst — Wochen ohne Würfe bleiben als Luecke sichtbar
+  const rows = trend.slice(-8).reverse();
   const kwLabel = (t) => t.label.replace(/^KW/, 'KW ');
-  // Fakten je Woche aus dem Core-Wochen-Text: Label-Prefix raus, Avg-Delta steht schon im Badge,
-  // "Doppel 30->75%" wird zu "Doppel jetzt 75% (vorher 30%)".
   const wochenFakten = (t) => weekSummaryText(t).replace(t.label + ':', '').split(', ').map(x => x.trim()).filter(Boolean)
     .filter(x => !(t.delta && t.delta.avg != null && /^Avg [+-]/.test(x)))
-    .map(x => x.replace(/^(Doppel|Checkout) (.+?)→(.+)$/, (m, a, vorher, jetzt) => vorher === '?' ? a + ' jetzt ' + jetzt : a + ' jetzt ' + jetzt + ' (vorher ' + vorher + '%)'))
+    .map(x => x.replace(/^(Doppel|Doubles|Checkout) (.+?)→(.+)$/, (m, a, vorher, jetzt) =>
+      vorher === '?' ? a + L(' jetzt ', ' now ') + jetzt : a + L(' jetzt ', ' now ') + jetzt + L(' (vorher ', ' (was ') + vorher + '%)'))
     .join(' · ');
-  // Zweitschrift lesbar (12,5px, heller als das 12px-Grau der App-Basis); Ø-Marke in jedem Balken als Vergleichsreferenz
   const oPos = avgAll > 0 ? Math.min(98, Math.max(2, Math.round(avgAll / maxA * 100))) : null;
   const spur = (fuellung) => el('div', { style: 'position:relative;height:10px;border-radius:5px;background:#1a2d22;overflow:hidden' },
     fuellung,
     oPos != null ? el('i', { style: 'position:absolute;top:0;bottom:0;left:' + oPos + '%;width:2px;margin-left:-1px;background:rgba(236,238,242,.78)' }) : '');
   card.append(
-    sect('Wochenverlauf', 2),
-    el('p', { style: ZWEIT + ';margin:0 0 10px' }, withData.length < 2 ? 'Deine Woche auf einen Blick'
-      : '3-Dart-Ø je Kalenderwoche, neueste zuerst. Der helle Strich im Balken markiert dein Wochen-Ø, darunter stehen Änderung zur Vorwoche und deine Quoten.'),
+    sect(L('Wochenverlauf', 'Weekly Trend'), 2),
+    el('p', { style: ZWEIT + ';margin:0 0 10px' }, withData.length < 2
+      ? L('Deine Woche auf einen Blick', 'Your week at a glance')
+      : L('3-Dart-Ø je Kalenderwoche, neueste zuerst. Der helle Strich im Balken markiert dein Wochen-Ø, darunter stehen Änderung zur Vorwoche und deine Quoten.', '3-dart average per week, newest first. The light marker shows your overall weekly average, with week-over-week changes below.')),
     el('div', { class: 'avgline', style: 'padding:2px 0 6px' },
-      el('span', { class: 'avglbl', style: ZWEIT }, 'Ø aller ' + withData.length + ' Wochen mit Würfen'),
+      el('span', { class: 'avglbl', style: ZWEIT }, L('Ø aller ' + withData.length + ' Wochen mit Würfen', 'Avg across ' + withData.length + ' active weeks')),
       el('span', { class: 'num', style: 'font-size:20px;font-weight:900;color:#f3ecdb' }, avgAll > 0 ? fmt(Math.round(avgAll * 10) / 10) : '-')));
   for (const t of rows) {
     const hatDaten = t.stats.darts > 0;
     const istJetzt = trend.indexOf(t) === trend.length - 1;
-    // Luecken-Woche (keine Würfe): dieselbe Zeilenform mit gestrichelter leerer Bahn — der Zeitstrahl bleibt lueckenlos
     if (!hatDaten) {
       card.append(el('div', { style: 'display:grid;grid-template-columns:54px minmax(0,1fr) 52px;align-items:center;column-gap:10px;row-gap:4px;padding:9px 0;border-bottom:1px solid #26402f' },
         el('div', { class: 'kicker', style: 'white-space:nowrap' }, kwLabel(t)),
         el('div', { style: 'height:10px;border-radius:5px;border:1px dashed #3f5e49;box-sizing:border-box' }),
         el('div', { class: 'num', style: 'text-align:right;font-weight:800;color:#7a8574;font-size:17px' }, '–'),
-        el('div', { style: ZWEIT + ';grid-column:1 / -1' }, 'Pause, in dieser Woche wurde nicht geworfen')));
+        el('div', { style: ZWEIT + ';grid-column:1 / -1' }, L('Pause, in dieser Woche wurde nicht geworfen', 'Break week, no darts recorded'))));
       continue;
     }
     const v = t.stats.darts > 0 ? (t.stats.avg3 || 0) : 0;
     const breite = v > 0 ? Math.max(6, Math.round(v / maxA * 100)) : 0;
     const istBest = trend.indexOf(t) === bestIdx && v > 0;
-    // Balken ueber die volle Restbreite (gleiche Skala in jeder Zeile), Zahl rechts, darunter Badge + Fakten
     card.append(el('div', { style: 'display:grid;grid-template-columns:54px minmax(0,1fr) 52px;align-items:center;column-gap:10px;row-gap:6px;padding:10px 0;border-bottom:1px solid #26402f' },
       el('div', { class: 'kicker', style: 'white-space:nowrap' + (istJetzt ? ';color:#c9ab72' : '') }, kwLabel(t)),
       spur(el('div', { style: 'height:100%;width:' + breite + '%;border-radius:5px;background:' + (istBest ? '#c9ab72' : '#5b6270') })),
@@ -218,49 +202,48 @@ export function renderStats(view, arg) {
         el('span', { style: ZWEIT + ';flex:1;min-width:180px' }, wochenFakten(t)))));
   }
   if (withData.length < 2) {
-    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, 'Nächste Woche wächst hier dein erster Verlaufs-Balken'));
+    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Nächste Woche wächst hier dein erster Verlaufs-Balken', 'Next week your first trend bar will appear here')));
   }
   card.append(el('div', { class: 'legend', style: 'margin-top:12px;row-gap:6px' },
-    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#c9ab72' }), 'Beste Woche'),
-    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#5b6270' }), 'übrige Wochen'),
-    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { style: 'display:inline-block;width:2px;height:12px;background:rgba(236,238,242,.78)' }), 'Ø aller Wochen'),
-    el('span', { style: ZWEIT }, 'Volle Balkenlänge = ' + fmt(maxA) + ' (beste Woche)')));
+    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#c9ab72' }), L('Beste Woche', 'Best week')),
+    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#5b6270' }), L('übrige Wochen', 'other weeks')),
+    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { style: 'display:inline-block;width:2px;height:12px;background:rgba(236,238,242,.78)' }), L('Ø aller Wochen', 'Overall avg')),
+    el('span', { style: ZWEIT }, L('Volle Balkenlänge = ' + fmt(maxA) + ' (beste Woche)', 'Full bar = ' + fmt(maxA) + ' (best week)'))));
 
   (() => {
     const proj = trendProjection(trend.map(t => t.stats.avg3), 4);
     if (!proj) return;
-    // ISO-Kalenderwoche wie in den Zeilen darueber (die alte Zaehlformel lieferte falsche Nummern).
     const bis = new Date(); bis.setDate(bis.getDate() + 7 * proj.horizon);
     const kw = weekLabel(isoWeekKey(bis));
     const glyph = proj.direction === 'up' ? '↗' : proj.direction === 'down' ? '↘' : '→';
-    const wort = proj.direction === 'up' ? 'steigend' : proj.direction === 'down' ? 'fallend' : 'stabil';
+    const wort = proj.direction === 'up' ? L('steigend', 'rising') : proj.direction === 'down' ? L('fallend', 'falling') : L('stabil', 'steady');
     const farbe = proj.direction === 'up' ? '#c9ab72' : proj.direction === 'down' ? '#e06677' : '#aab09f';
     card.append(el('div', { class: 'pa', style: 'display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#1a2d22;border:1px solid #26402f' },
       el('span', { style: 'font-size:18px;font-weight:900;color:' + farbe + ';flex:none' }, glyph),
       el('span', { style: ZWEIT + ';flex:1;min-width:0' },
-        'Tendenz der letzten 12 Wochen: ' + wort + '. Hält sie an, liegst du in ' + proj.horizon + ' Wochen (' + kw + ') bei einem 3-Dart-Ø von ',
-        el('b', { style: 'font-size:17px;font-weight:900;color:#c9ab72;white-space:nowrap' }, String(proj.projected).replace('.', ',')), '.')));
+        L('Tendenz der letzten 12 Wochen: ' + wort + '. Hält sie an, liegst du in ' + proj.horizon + ' Wochen (' + kw + ') bei einem 3-Dart-Ø von ',
+          '12-week trend: ' + wort + '. At this pace, in ' + proj.horizon + ' weeks (' + kw + ') your 3-dart avg reaches '),
+        el('b', { style: 'font-size:17px;font-weight:900;color:#c9ab72;white-space:nowrap' }, fmtDec(proj.projected)), '.')));
   })();
 
   // E SEKTION 3 Rekorde
   const recs = bestRecords(games, current);
   const recItems = [
-    ['Beste Avg', recs.avg?.v != null ? fmt(recs.avg.v) : '-', recs.avg?.date],
-    ['Beste Checkout', recs.checkout?.v != null ? pct(recs.checkout.v) : '-', recs.checkout?.date],
-    ['Schnellstes Leg', recs.fastestLeg ? recs.fastestLeg.darts + ' Darts' : '-', recs.fastestLeg?.date],
-    ['Meiste 180er', recs.most180 ? String(recs.most180.n) : '-', recs.most180?.date]
+    [L('Beste Avg', 'Best Avg'), recs.avg?.v != null ? fmt(recs.avg.v) : '-', recs.avg?.date],
+    [L('Beste Checkout', 'Best Checkout'), recs.checkout?.v != null ? pct(recs.checkout.v) : '-', recs.checkout?.date],
+    [L('Schnellstes Leg', 'Fastest Leg'), recs.fastestLeg ? recs.fastestLeg.darts + ' Darts' : '-', recs.fastestLeg?.date],
+    [L('Meiste 180er', 'Most 180s'), recs.most180 ? String(recs.most180.n) : '-', recs.most180?.date]
   ];
-  // nur ERREICHTEN Rekorde zeigen — kein Dauer-Platzhalter ("Schnellstes Leg" kann wegen fehlender legEvents im Game-Record nie entstehen)
   const erreicht = recItems.filter(([, v]) => v !== '-');
-  card.append(sect('Rekorde', 3),
+  card.append(sect(L('Rekorde', 'Records'), 3),
     erreicht.length
       ? el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, ...erreicht.map(([l, v, d]) => el('div', { class: 'listitem', style: 'padding:10px 12px !important' },
-        el('span', { class: 'rebadge', style: 'flex:none' }, 'REKORD'),
+        el('span', { class: 'rebadge', style: 'flex:none' }, L('REKORD', 'RECORD')),
         el('div', { class: 'num', style: 'font-size:24px;font-weight:900;color:#c9ab72;min-width:76px;text-align:right;flex:none' }, v),
         el('div', { class: 'grow', style: 'min-width:0' },
           el('div', { style: 'font-size:14px;font-weight:800;color:#f3ecdb;white-space:nowrap' }, l),
           el('div', { style: ZWEIT }, d)))))
-      : el('p', { style: ZWEIT + ';margin:0' }, 'Noch keine Rekorde, dein erstes X01-Spiel schreibt die ersten.'));
+      : el('p', { style: ZWEIT + ';margin:0' }, L('Noch keine Rekorde, dein erstes X01-Spiel schreibt die ersten.', 'No records yet, your first X01 match sets them.')));
 
   // F SEKTION 4 Gegeneinander
   const others = players.filter(p => p.player !== current);
@@ -268,7 +251,7 @@ export function renderStats(view, arg) {
     const cmpState = { b: store.state.statsCompare || others[0].player };
     if (!others.some(o => o.player === cmpState.b)) cmpState.b = others[0].player;
     const cmpSel = el('select', {
-      'aria-label': 'Gegner wählen',
+      'aria-label': L('Gegner wählen', 'Select opponent'),
       style: PILL,
       onchange: (e) => { store.state.statsCompare = e.target.value; store.save(); rerender(); }
     }, ...others.map(o => el('option', { value: o.player, selected: o.player === cmpState.b ? '' : null }, o.player)));
@@ -285,47 +268,46 @@ export function renderStats(view, arg) {
         el('div', { class: 'kicker' }, label),
         el('div', { style: 'text-align:right;' + (bBest ? gold : norm) }, vb));
     };
-    card.append(sect('Gegeneinander', 4),
+    card.append(sect(L('Gegeneinander', 'Head-to-Head'), 4),
       el('div', { id: 'compare' },
         el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:10px' },
-          el('div', { class: 'kicker' }, 'Gegner'),
+          el('div', { class: 'kicker' }, L('Gegner', 'Opponent')),
           cmpSel),
         el('div', { class: 'cmphead', style: 'margin-top:6px' },
           el('div', { class: 'name' }, current),
           el('div', { style: 'text-align:center' },
             el('div', { class: 'h2h num', style: 'font-size:22px;font-weight:900;color:#c9ab72' }, h2h.games ? h2h.winsA + ':' + h2h.winsB : '–:–'),
-            el('div', { class: 'kicker', style: 'margin-top:2px' }, 'Siege')),
+            el('div', { class: 'kicker', style: 'margin-top:2px' }, L('Siege', 'Wins'))),
           el('div', { class: 'name right' }, bName)),
-        el('div', { style: ZWEIT + ';margin:6px 0 12px;text-align:center' }, (h2h.games ? h2h.games + ' gemeinsame Spiele' : 'Noch kein gemeinsames Spiel') + ' · Gold = der bessere Wert'),
+        el('div', { style: ZWEIT + ';margin:6px 0 12px;text-align:center' },
+          (h2h.games ? h2h.games + L(' gemeinsame Spiele', ' matches played together') : L('Noch kein gemeinsames Spiel', 'No head-to-head match yet')) + L(' · Gold = der bessere Wert', ' · Gold = higher stat')),
         el('div', { style: 'display:flex;flex-direction:column;gap:6px' },
-          row('3-Dart-Ø', fmt(stats.avg3), fmt(sb.avg3), stats.avg3, sb.avg3),
+          row(L('3-Dart-Ø', '3-Dart Avg'), fmt(stats.avg3), fmt(sb.avg3), stats.avg3, sb.avg3),
           row('First 9', fmt(stats.first9), fmt(sb.first9), stats.first9, sb.first9),
-          row('Doppel-Quote', pct(stats.doubles.pct), pct(sb.doubles.pct), stats.doubles.pct, sb.doubles.pct),
-          row('Checkout-Quote', pct(stats.checkout.pct), pct(sb.checkout.pct), stats.checkout.pct, sb.checkout.pct),
-          row('180er', String(stats.counts.c180), String(sb.counts.c180), stats.counts.c180, sb.counts.c180),
+          row(L('Doppel-Quote', 'Doubles %'), pct(stats.doubles.pct), pct(sb.doubles.pct), stats.doubles.pct, sb.doubles.pct),
+          row(L('Checkout-Quote', 'Checkout %'), pct(stats.checkout.pct), pct(sb.checkout.pct), stats.checkout.pct, sb.checkout.pct),
+          row(L('180er', '180s'), String(stats.counts.c180), String(sb.counts.c180), stats.counts.c180, sb.counts.c180),
           row('100+', String(stats.counts.c100), String(sb.counts.c100), stats.counts.c100, sb.counts.c100),
-          row('Gewonnene Legs', String(stats.legsWon), String(sb.legsWon), stats.legsWon, sb.legsWon))));
+          row(L('Gewonnene Legs', 'Legs Won'), String(stats.legsWon), String(sb.legsWon), stats.legsWon, sb.legsWon))));
   }
 
   // G SEKTION 5 Analyse & Tipps
   const zi = (id, farbe) => { const s = icon(id); s.style.color = farbe; s.style.flex = 'none'; return s; };
-  card.append(sect('Analyse & Trainings-Tipps', 5));
+  card.append(sect(L('Analyse & Trainings-Tipps', 'Analysis & Practice Tips'), 5));
   const genug = analysis.dataQuality.enough, schwach = analysis.weaknesses, stark = analysis.strengths;
-  // Leit-Befund als eigene Karte (statt freischwebender Zweit-Headline): die groesste Schwaeche dominiert,
-  // die Liste zeigt die uebrigen Befunde — nichts doppelt sich.
   if (genug && schwach.length) {
     const w = schwach[0];
     const ix = icon('i-x'); ix.style.cssText = 'width:24px;height:24px;color:#e06677;flex:none;margin-top:1px';
     card.append(el('div', { class: 'listitem weak', style: 'padding:14px 12px !important' },
       ix,
       el('div', { class: 'grow' },
-        el('div', { class: 'kicker' }, 'Größte Baustelle'),
+        el('div', { class: 'kicker' }, L('Größte Baustelle', 'Top Focus Area')),
         el('div', { style: 'font-size:18px;font-weight:900;color:#f3ecdb;margin:2px 0 4px' }, w.title),
         el('div', { style: 'font-size:13px;line-height:1.5;color:#d9d0bb' }, w.detail))));
   } else {
     card.append(el('div', { class: 'listitem', style: 'align-items:flex-start' },
       genug ? zi('i-check', '#c9ab72') : zi('i-target', '#aab09f'),
-      el('div', { style: 'font-size:13.5px;line-height:1.5;color:#d5dae1' }, headlineFinding(analysis) + (genug ? '' : ' Regeln greifen ab ca. 60 Darts.'))));
+      el('div', { style: 'font-size:13.5px;line-height:1.5;color:#d5dae1' }, headlineFinding(analysis) + (genug ? '' : L(' Regeln greifen ab ca. 60 Darts.', ' Analysis kicks in after ~60 darts.')))));
   }
   card.append(el('div', { class: 'list', style: 'margin-top:10px' },
     ...(genug && schwach.length ? schwach.slice(1, 3) : schwach.slice(0, 3)).map(w => el('div', { class: 'listitem weak' },
@@ -342,11 +324,10 @@ export function renderStats(view, arg) {
   if (tips.length) {
     card.append(el('div', { class: 'list', style: 'margin-top:12px' },
       ...tips.map(tip => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:8px' },
-        el('div', { class: 'kicker' }, 'Tipp ' + tip.rank + ' · ' + tip.weakness),
+        el('div', { class: 'kicker' }, L('Tipp ', 'Tip ') + tip.rank + ' · ' + tip.weakness),
         el('div', { style: 'font-size:16px;font-weight:800;color:#f3ecdb' }, tip.title),
-        // Tipp-Text strukturieren: der Satz nach "Ziel:" / "Regel:" ist der Kern und wird hervorgehoben
         ...(() => {
-          const teile = String(tip.text).split(/(?=(?:Ziel|Regel):\s)/);
+          const teile = String(tip.text).split(/(?=(?:Ziel|Regel|Target|Rule):\s)/);
           const kern = teile.slice(1).join(' ').trim();
           return [
             el('p', { style: 'margin:0;font-size:13.5px;line-height:1.55;color:#dfe3ea' }, teile[0].trim()),
@@ -354,7 +335,7 @@ export function renderStats(view, arg) {
           ];
         })(),
         el('button', { class: 'btn', onclick: () => { location.hash = '#/training/' + tip.training; } },
-          icon('i-bolt'), tip.trainingLabel + ' starten')))));
+          icon('i-bolt'), L(tip.trainingLabel + ' starten', 'Start ' + tip.trainingLabel))))));
   }
 
   // H SEKTION 6 Trefferbild
@@ -366,40 +347,38 @@ export function renderStats(view, arg) {
     }
   }
   const heatEntries = Object.values(boardCounts).reduce((a, b) => a + b, 0);
-  card.append(sect('Trefferbild', 6),
+  card.append(sect(L('Trefferbild', 'Hit Map'), 6),
     heatEntries
       ? el('div', { style: 'display:flex;align-items:baseline;gap:10px;margin-bottom:10px' },
         el('span', { class: 'num', style: 'font-size:30px;font-weight:900;color:#c9ab72;line-height:1' }, String(heatEntries)),
-        el('span', { style: ZWEIT }, heatEntries === 1 ? 'gewerteter Dart auf dem Board' : 'gewertete Darts auf dem Board'))
-      : el('div', { style: ZWEIT + ';margin-bottom:10px' }, 'Erscheint, sobald du über das Board wirfst'));
+        el('span', { style: ZWEIT }, heatEntries === 1 ? L('gewerteter Dart auf dem Board', 'scored dart on the board') : L('gewertete Darts auf dem Board', 'scored darts on the board')))
+      : el('div', { style: ZWEIT + ';margin-bottom:10px' }, L('Erscheint, sobald du über das Board wirfst', 'Appears once you throw darts on the board')));
   if (heatEntries >= 5) {
     const heat = buildHeatmap(boardCounts, { size: 440 });
     heat.style.cssText = 'display:block;width:100%;max-width:440px;height:auto;margin:0 auto';
     card.append(heat,
       el('div', { class: 'heat-legend mt', style: 'justify-content:center;gap:5px;font-size:12px;color:#d9d0bb;margin-top:16px' },
-        el('span', { style: 'margin-right:5px' }, 'selten'),
+        el('span', { style: 'margin-right:5px' }, L('selten', 'rare')),
         ...[0, 0.25, 0.5, 0.75, 1].map(x => el('i', { class: 'heat-swatch', style: 'width:26px;height:16px;border-radius:4px;background:' + heatRamp(x) + (x === 0 ? ';outline:1px solid #3f5e49' : '') })),
-        el('span', { style: 'margin-left:5px' }, 'oft')));
+        el('span', { style: 'margin-left:5px' }, L('oft', 'often'))));
   } else {
-    card.append(el('p', { style: ZWEIT }, 'Wirf über das Board ein, dann erscheint hier, welche Felder du triffst und welche verfehlst.'));
+    card.append(el('p', { style: ZWEIT }, L('Wirf über das Board ein, dann erscheint hier, welche Felder du triffst und welche verfehlst.', 'Enter throws on the board to see which segments you hit most often.')));
   }
 
   // I SEKTION 7 Letzte Spiele
   const mine = games.filter(g => (g.results || []).some(r => r.player === current)).slice(-8).reverse();
-  card.append(sect('Letzte Spiele', 7));
+  card.append(sect(L('Letzte Spiele', 'Recent Matches'), 7));
   if (mine.length) {
-    // Kopfzeile mit Bezugszahlen zur Liste: Schnitt, bestes Spiel, Siege (nur echte X01-Ergebnisse)
     const ergVon = (g) => g.results?.find(r => r.player === current);
     const x01 = mine.filter(g => g.kind === 'x01' && ergVon(g)?.avg3 != null);
     const beste = x01.length ? Math.max(...x01.map(g => ergVon(g).avg3)) : null;
     if (x01.length) {
       const schnitt = x01.reduce((a, g) => a + ergVon(g).avg3, 0) / x01.length;
       card.append(el('div', { class: 'herominis', style: 'margin-bottom:10px' },
-        mini(fmt(Math.round(schnitt * 10) / 10), '3-Dart-Ø'),
-        mini(fmt(beste), 'Bestes Spiel', true),
-        mini(mine.filter(g => ergVon(g)?.won).length + ' von ' + mine.length, 'Siege')));
+        mini(fmt(Math.round(schnitt * 10) / 10), L('3-Dart-Ø', '3-Dart Avg')),
+        mini(fmt(beste), L('Bestes Spiel', 'Best Match'), true),
+        mini(mine.filter(g => ergVon(g)?.won).length + L(' von ', ' of ') + mine.length, L('Siege', 'Wins'))));
     }
-    // Trainings-Spiele: kompakter Wert (Treffer/Versuche, Darts oder Punkte) statt grauem Satz — gleiche Wertigkeit wie X01
     const trainingWert = (g) => g.summary?.hits != null && g.summary?.dartsOnTarget != null ? g.summary.hits + '/' + g.summary.dartsOnTarget
       : g.summary?.darts != null ? g.summary.darts + ' Darts' : g.summary?.score != null ? String(g.summary.score) : '';
     card.append(el('div', { class: 'list' }, ...mine.map(g => {
@@ -408,31 +387,31 @@ export function renderStats(view, arg) {
         el('div', { class: 'grow' },
           el('div', { class: 'title', style: 'font-size:15px' }, g.label || g.kind),
           el('div', { style: 'font-size:12px;line-height:1.4;color:#a7aeb9' },
-            new Date(g.date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + (g.online ? ' · Online' : ''))),
+            fmtDateTime(g.date) + (g.online ? ' · Online' : ''))),
         g.kind === 'x01' && erg
-          ? (erg.won ? el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none' }, 'Sieg')
-            : el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none;border-color:#8a3a48 !important;color:#e06677 !important' }, 'Niederlage'))
+          ? (erg.won ? el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none' }, L('Sieg', 'Win'))
+            : el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none;border-color:#8a3a48 !important;color:#e06677 !important' }, L('Niederlage', 'Loss')))
           : el('span', { class: 'badge progchip', style: 'font-size:10px;padding:3px 9px;flex:none' }, 'Training'),
         g.kind === 'x01'
           ? el('div', { class: 'num', style: 'font-size:17px;font-weight:800;color:' + (erg?.avg3 != null && erg.avg3 === beste ? '#c9ab72' : '#f3ecdb') }, fmt(erg?.avg3))
           : el('div', { class: 'num', style: 'font-size:17px;font-weight:800;color:#f3ecdb' }, trainingWert(g)));
     })));
   } else {
-    card.append(el('p', { style: ZWEIT }, 'Noch keine Spiele für dieses Profil.'));
+    card.append(el('p', { style: ZWEIT }, L('Noch keine Spiele für dieses Profil.', 'No matches for this profile yet.')));
   }
 
   // A4: SEKTION 8 Formkurve
   const formSpiele = games.filter(g => g.kind === 'x01' && (g.results || []).some(r => r.player === current)).slice(-20);
-  card.append(sect('Formkurve', 8));
+  card.append(sect(L('Formkurve', 'Form Curve'), 8));
   if (formSpiele.length) {
     card.append(el('div', { style: 'margin-top:8px' },
       lineChart([{ values: formSpiele.map(g => {
         const r = (g.results || []).find(x => x.player === current);
         return r && r.darts > 0 ? Math.round(r.points / r.darts * 300) / 100 : null;
       }) }], { height: 160 })),
-      el('span', { style: ZWEIT }, '3-Dart-Ø je Spiel, die letzten 20 (ältere links, neueste rechts)'));
+      el('span', { style: ZWEIT }, L('3-Dart-Ø je Spiel, die letzten 20 (ältere links, neueste rechts)', '3-dart avg per match, last 20 (oldest left, newest right)')));
   } else {
-    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, 'Noch keine Spiele'));
+    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Noch keine Spiele', 'No matches yet')));
   }
 
   // A4: SEKTION 9 Doppel je Feld
@@ -445,9 +424,9 @@ export function renderStats(view, arg) {
     }
   }
   const eintraege = Object.entries(doppel).sort((a, b) => b[1] - a[1]);
-  card.append(sect('Doppel je Feld', 9));
+  card.append(sect(L('Doppel je Feld', 'Doubles by Bed'), 9));
   if (!eintraege.length) {
-    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, 'Noch keine Doppel-Darts aufgezeichnet'));
+    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Noch keine Doppel-Darts aufgezeichnet', 'No double darts recorded yet')));
   } else {
     const maxHits = eintraege[0][1];
     for (const [n, hits] of eintraege.slice(0, 8)) {
@@ -459,14 +438,13 @@ export function renderStats(view, arg) {
     }
   }
 
-
   // E1: SEKTION 10 Checkout nach Rest
-  card.append(sect('Checkout nach Rest', 10));
+  card.append(sect(L('Checkout nach Rest', 'Checkout by Range'), 10));
   const rg = stats.ranges || {};
   const rgKeys = ['2-40', '41-80', '81-120', '121-170'];
   const rgDaten = rgKeys.map(k => [k, rg[k] || { h: 0, a: 0 }]).filter(([, d]) => d.a > 0);
   if (!rgDaten.length) {
-    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, 'Noch keine Checkout-Versuche je Rest-Bereich (neue Spiele liefern die Werte).'));
+    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Noch keine Checkout-Versuche je Rest-Bereich (neue Spiele liefern die Werte).', 'No checkout attempts by range yet (new matches record these automatically).')));
   } else {
     const maxA = Math.max(...rgDaten.map(([, d]) => d.a));
     for (const [k, d] of rgDaten) {
@@ -477,13 +455,12 @@ export function renderStats(view, arg) {
         el('span', { style: 'font-weight:800;min-width:56px;font-variant-numeric:tabular-nums' }, pctW + '%'),
         el('span', { style: 'font-variant-numeric:tabular-nums;' + ZWEIT }, d.h + '/' + d.a)));
     }
-    card.append(el('div', { style: ZWEIT + ';margin-top:4px' }, 'Treffer je Rest-Bereich beim Doppel-Versuch, Balkenlaenge = Anzahl Versuche.'));
+    card.append(el('div', { style: ZWEIT + ';margin-top:4px' }, L('Treffer je Rest-Bereich beim Doppel-Versuch, Balkenlänge = Anzahl Versuche.', 'Hits per remaining range on double attempts, bar length = attempts.')));
   }
 
   view.append(kicker, h1, card);
   animateStatsFx(view);
 }
-
 
 // ===== Episch-Layer: Count-Up der Key-Numbers + Chart Draw-In =====
 function animateCountUps(root) {
@@ -492,7 +469,7 @@ function animateCountUps(root) {
     const raw = n.textContent.trim();
     if (!/^\d+([.,]\d+)?$/.test(raw)) continue;
     const target = parseFloat(raw.replace(',', '.'));
-    const dec = raw.includes(',') ? 1 : 0;
+    const dec = (raw.includes(',') || raw.includes('.')) ? 1 : 0;
     const t0 = performance.now();
     const tick = (t) => {
       const p = Math.min(1, (t - t0) / 800);
@@ -505,9 +482,7 @@ function animateCountUps(root) {
 }
 
 export function animateStatsFx(view) {
-  // Count-Up der grossen Zahlen
   animateCountUps(view);
-  // Chart-Linien zeichnen sich sanft (stroke-dashoffset)
   requestAnimationFrame(() => {
     for (const path of view.querySelectorAll('.darkpanel svg path[d]')) {
       try {
@@ -531,14 +506,14 @@ function showReplay(g, erg) {
         el('h2', { style: 'margin:0;font-size:18px;font-weight:900;color:#f3ecdb' }, g.label || '501'),
         el('span', { style: 'font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8a917f' }, 'REPLAY')),
       el('div', { style: 'font-size:12px;color:#a7aeb9;margin:2px 0 10px' },
-        new Date(g.date).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + (g.online ? ' · Online' : '')),
+        fmtDateTime(g.date) + (g.online ? ' · Online' : '')),
       el('table', { class: 'ck-tbl', style: 'width:100%;border-collapse:collapse;margin-top:6px' },
         el('thead', {}, el('tr', { class: 'ck-head' },
           el('th', { class: 'ck-name' }, 'Leg'),
           ...g.players.map(pn => el('th', { class: 'ck-name' }, pn)))),
         el('tbody', {},
           ...replayLegZeilen(g, erg))),
-      el('button', { class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => ov.remove() }, 'Schließen')));
+      el('button', { class: 'btn', style: 'width:100%;margin-top:14px', onclick: () => ov.remove() }, L('Schließen', 'Close'))));
   document.body.append(ov);
 }
 
@@ -557,7 +532,7 @@ function replayLegZeilen(g, erg) {
         const e = eintrage.find(x => (g.results[x.p] || {}).player === pn) || eintrage.find(x => g.players[x.p] === pn);
         const sieg = e && e.won;
         return el('td', { class: 'ck-pts num' + (sieg ? ' on' : '') },
-          e ? (e.points + ' Pkt · ' + (e.darts > 0 ? Math.round(e.points / e.darts * 300) / 100 : '-') + ' Ø') : '-');
+          e ? (e.points + L(' Pkt · ', ' pts · ') + (e.darts > 0 ? fmtDec(Math.round(e.points / e.darts * 300) / 100) : '-') + L(' Ø', ' Avg')) : '-');
       })));
   }
   return zeilen;

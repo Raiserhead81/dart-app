@@ -1,6 +1,7 @@
 // ISO-Wochen (Montag-Start): Gruppierung, Verlauf, Wochen-Text.
 
 import { computePlayerStats, statDeltas } from './stats.js';
+import { L, fmtDec } from './i18n.js';
 
 // ISO-8601 Woche: "2026-W43"
 export function isoWeekKey(date) {
@@ -31,7 +32,7 @@ export function mondayOf(key) {
 
 export function weekLabel(key) {
   const m = String(key).match(/^(\d{4})-W(\d{2})$/);
-  return m ? `KW${parseInt(m[2], 10)}` : key;
+  return m ? `${L('KW', 'W')}${parseInt(m[2], 10)}` : key;
 }
 
 // Naechste N Wochen rückwaerts ab dieser Woche (inklusive), aufsteigend
@@ -68,20 +69,22 @@ export function weeklyTrend(games, player, weeks = 12, ref = new Date()) {
 export function weekSummaryText(week) {
   const s = week.stats;
   if (!week.delta || s.darts === 0) {
-    return s.darts === 0 ? `${week.label}: keine Würfe diese Woche, Zeit für ein Training!` : `${week.label}: ${s.darts} Darts, Avg ${fmt(s.avg3)}`;
+    return s.darts === 0
+      ? L(`${week.label}: keine Würfe diese Woche, Zeit für ein Training!`, `${week.label}: no darts thrown this week, time for a session!`)
+      : L(`${week.label}: ${s.darts} Darts, Avg ${fmt(s.avg3)}`, `${week.label}: ${s.darts} darts, avg ${fmt(s.avg3)}`);
   }
   const parts = [`${week.label}:`];
   if (week.delta.avg != null) {
     parts.push(`Avg ${week.delta.avg >= 0 ? '+' : ''}${de(week.delta.avg)}`);
   }
   if (week.delta.doubles != null) {
-    parts.push(`Doppel ${prevPct(week, 'doubles')}→${s.doubles.pct}%`);
+    parts.push(`${L('Doppel', 'Doubles')} ${prevPct(week, 'doubles')}→${s.doubles.pct}%`);
   }
   if (week.delta.checkout != null) {
     parts.push(`Checkout ${prevPct(week, 'checkout')}→${s.checkout.pct}%`);
   }
   if (s.avg3 != null && week.delta.avg == null) parts.push(`Avg ${fmt(s.avg3)}`);
-  if (s.darts > 0) parts.push(`${s.darts} Darts`);
+  if (s.darts > 0) parts.push(`${s.darts} ${L('Darts', 'darts')}`);
   return parts.join(', ');
 }
 
@@ -93,5 +96,5 @@ function prevPct(week, kind) {
   return cur - dl;
 }
 
-export function fmt(x) { return x == null ? '-' : String(x).replace('.', ','); }
-export function de(x) { return String(x).replace('.', ','); }
+export function fmt(x) { return x == null ? '-' : fmtDec(x); }
+export function de(x) { return fmtDec(x); }

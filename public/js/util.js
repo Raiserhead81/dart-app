@@ -1,4 +1,6 @@
 // Kleine DOM-Helfer
+import { fmtDec } from '/js/core/i18n.js';
+
 export function el(tag, attrs = {}, ...children) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -27,7 +29,7 @@ export const fmt = (x, digits) => {
   if (x == null || Number.isNaN(x)) return '-';
   const n = typeof x === 'number' ? x : parseFloat(x);
   const s = digits != null ? n.toFixed(digits) : String(n);
-  return s.replace('.', ',');
+  return fmtDec(s);
 };
 
 export const pct = (x) => (x == null ? '-' : x + '%');

@@ -1,8 +1,9 @@
 // GENERATED aus src/ — nicht hier editieren. Quelle: ../src/ (npm run sync)
+import { L } from './i18n.js';
 export const HALVE_TARGETS = [20, 19, 18, 17, 16, 15, 25];
 
 export function newHalveIt(opts = {}) {
-  const players = (opts.players && opts.players.length ? opts.players : ['Spieler 1']).map((name, i) => ({ i, name }));
+  const players = (opts.players && opts.players.length ? opts.players : [L('Spieler 1', 'Player 1')]).map((name, i) => ({ i, name }));
   return {
     v: 1,
     mode: 'halveit',

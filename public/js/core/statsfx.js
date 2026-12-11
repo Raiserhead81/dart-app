@@ -1,5 +1,6 @@
 // GENERATED aus src/ — nicht hier editieren. Quelle: ../src/ (npm run sync)
 // Statistik-Effekte (pure): Easing fuer Count-Up + Trend-Prognose fuer den Chart-Chip.
+import { fmtDec } from './i18n.js';
 
 export function easeOutCubic(t) {
   const x = Math.min(1, Math.max(0, Number(t) || 0));
@@ -7,11 +8,10 @@ export function easeOutCubic(t) {
 }
 
 // Zaehl-Anim: Zahlenwert bei Fortschritt p (0..1) fuer ein Ziel formatieren.
-// Behaengt Suffixe (%), Komma-Dezimal bleibt deutsches Format.
 export function countFormat(target, p, decimals = null) {
   const d = decimals != null ? decimals : (String(target).includes('.') ? 1 : 0);
   const v = (Number(target) || 0) * easeOutCubic(p);
-  return v.toFixed(d).replace('.', ',');
+  return fmtDec(v.toFixed(d));
 }
 
 // Lineare Trend-Prognose: aus den letzten avg3-Werten (Woche fuer Woche) Steigung

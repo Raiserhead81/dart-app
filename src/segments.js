@@ -1,5 +1,6 @@
 // Segment-Definitionen: ein Wurf ist immer ein Segment (Triple/Double/Single/Miss/Bull).
 // Kompakte Wurf-Codes: 'T20', 'D5', '20', '25' ( outer bull ), '50' ( bull ), 'MISS'.
+import { L } from './i18n.js';
 
 export const SECTOR_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
@@ -51,12 +52,12 @@ export function segmentCode(kind, number) {
 
 export function segmentLabel(kind, number) {
   switch (kind) {
-    case KIND_TRIPLE: return 'Triple ' + number;
-    case KIND_DOUBLE: return 'Doppel ' + number;
+    case KIND_TRIPLE: return L('Triple ', 'Treble ') + number;
+    case KIND_DOUBLE: return L('Doppel ', 'Double ') + number;
     case KIND_SINGLE: return number;
     case KIND_BULL: return 'Bull (50)';
-    case KIND_OUTER: return 'Außen-Bull (25)';
-    default: return 'Daneben';
+    case KIND_OUTER: return L('Außen-Bull (25)', 'Outer Bull (25)');
+    default: return L('Daneben', 'Miss');
   }
 }
 

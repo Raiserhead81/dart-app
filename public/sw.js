@@ -6,11 +6,12 @@ const ASSETS = `dartpro-assets-${VERSION}`;
 
 const SHELL_FILES = [
   '/', '/index.html', '/manifest.json', '/css/app.css', '/css/light.css', '/js/theme.js', '/fonts/manrope.woff2',
-  '/js/app.js', '/js/util.js', '/js/board.js', '/js/charts.js', '/js/update.js',
+  '/js/app.js', '/js/store.js', '/js/util.js', '/js/board.js', '/js/charts.js', '/js/update.js',
   '/js/update-manual.js', '/js/caller-voice.js', '/js/api.js', '/js/sync.js',
+  '/js/views/home.js', '/js/views/onboarding.js', '/js/views/legal.js',
   '/js/views/play.js', '/js/views/training.js', '/js/views/stats.js', '/js/views/profile.js',
   '/js/views/online.js', '/js/views/cricket-ui.js', '/js/views/onlinematch.js',
-  '/js/core/segments.js', '/js/core/x01.js', '/js/core/cricket.js', '/js/core/training.js',
+  '/js/core/i18n.js', '/js/core/segments.js', '/js/core/x01.js', '/js/core/cricket.js', '/js/core/training.js',
   '/js/core/checkout.js', '/js/core/stats.js', '/js/core/weeks.js', '/js/core/analysis.js',
   '/js/core/tips.js', '/js/core/storage.js', '/js/core/result.js', '/js/core/pad.js',
   '/js/core/benchmarks.js', '/js/core/caller.js', '/js/core/caller-sequence.js', '/js/core/turnhold.js'

@@ -2,6 +2,7 @@
 
 import { CRICKET_NUMBERS } from '/js/core/cricket.js';
 import { el } from '/js/util.js';
+import { L } from '/js/core/i18n.js';
 
 const label = n => n === 25 ? 'Bull' : String(n);
 
@@ -26,7 +27,7 @@ export function cricketMarksTable(st) {
     );
   });
   const scoreRow = el('tr', { class: 'ck-row ck-score' },
-    el('td', { class: 'ck-num' }, 'Punkte'),
+    el('td', { class: 'ck-num' }, L('Punkte', 'Points')),
     ...st.players.map((p, i) =>
       el('td', { class: 'ck-col' + (st.current === i ? ' act' : '') }, el('div', { class: 'ck-pts num' + (st.current === i ? ' on' : '') }, String(st.points[i]))))
   );

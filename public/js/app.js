@@ -3,6 +3,7 @@
 import { applyTheme, getTheme } from '/js/theme.js';
 import { isStore, licenseState } from '/js/store.js';
 import { renderPaywall } from '/js/store.js';
+import { L, getLang } from '/js/core/i18n.js';
 import { load, persist } from '/js/core/storage.js';
 import { configureCaller } from '/js/caller-voice.js';
 import { startUpdateWatcher } from '/js/update.js';
@@ -28,7 +29,24 @@ export const store = {
 window.__DARTPRO = store; // Debug/E2E-Hook
 
 export function activePlayer() {
-  return store.state.activeProfile || store.state.profiles[0]?.name || 'Spieler 1';
+  return store.state.activeProfile || store.state.profiles[0]?.name || L('Spieler 1', 'Player 1');
+}
+
+export function applyNavLang() {
+  document.documentElement.lang = getLang();
+  document.title = L('DartPro — Scoreboard & Fortschritt', 'DartPro — Dart Scorer & Caller');
+  const labels = {
+    home: L('Start', 'Home'),
+    play: L('Spielen', 'Play'),
+    training: L('Training', 'Training'),
+    stats: L('Statistik', 'Stats'),
+    online: L('Netzwerk', 'Online'),
+    profile: L('Profil', 'Profile')
+  };
+  document.querySelectorAll('.rail a[data-nav]').forEach(a => {
+    const sp = a.querySelector('span');
+    if (sp && labels[a.dataset.nav]) sp.textContent = labels[a.dataset.nav];
+  });
 }
 
 const routes = {
@@ -57,6 +75,7 @@ export function navigate(hash) { location.hash = hash; }
 let renderSeq = 0;
 export async function rerender() {
   const seq = ++renderSeq;
+  applyNavLang();
   const { name, arg } = currentRoute();
   const view = document.getElementById('view');
   view.innerHTML = '';
@@ -74,7 +93,7 @@ export async function rerender() {
   Promise.resolve(render(view, arg)).catch(err => {
     view.innerHTML = '';
     view.append(Object.assign(document.createElement('div'), {
-      className: 'panel', textContent: 'Fehler beim Rendern: ' + err.message
+      className: 'panel', textContent: L('Fehler beim Rendern: ', 'Render error: ') + err.message
     }));
     console.error(err);
   }).then(() => requestAnimationFrame(fitGameScreen));

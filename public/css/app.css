@@ -558,6 +558,7 @@ ul li { color: #d9d0bb; }
 
 /* === Statistik-Politur: Restbefunde === */
 .previewtile::after { content: "VORSCHAU" !important; }
+html[lang="en"] .previewtile::after { content: "PREVIEW" !important; }
 .previewgrid { position: relative; }
 .previewgrid::before { content: none; }
 .previewtile .num { opacity: .6; }
@@ -1106,4 +1107,32 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-top: 1px solid rgba(201,171,114,.18) !important;
+}
+.home-head { align-items: center !important; }
+.lang-pill {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: #13241b;
+  border: 1px solid #2b4535;
+  flex: 0 0 auto;
+}
+.lang-pill-btn {
+  border: 0;
+  background: transparent;
+  color: #a9b29f;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  min-height: 28px;
+}
+.lang-pill-btn.on {
+  background: linear-gradient(#e2c78f, #c9ab72);
+  color: #1a160c;
 }

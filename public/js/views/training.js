@@ -1,73 +1,152 @@
 // Training: Wochenplan (aus Schwaechen), echte Benchmarks, 6 Drills mit Regelwerk,
 // Technik-Grundlagen (6 Kapitel mit Line-Art), Start der Drills.
 
-import { applyBogeyAnswer, newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES } from '/js/core/training.js';
+import { applyBogeyAnswer, newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES, trainingLabel } from '/js/core/training.js';
 import { checkoutTableFull } from '/js/core/checkout.js';
 import { addGame } from '/js/core/storage.js';
 import { buildBoard } from '/js/board.js';
-import { el, icon, uid } from '/js/util.js';
+import { el, icon, uid, toast, fmt } from '/js/util.js';
 import { clearQueue } from '/js/caller-voice.js';
-import { store, rerender, navigate } from '/js/app.js';
+import { store, rerender } from '/js/app.js';
 import { autoSync } from '/js/sync.js';
 import { makeThrow } from '/js/core/segments.js';
 import { computePlayerStats } from '/js/core/stats.js';
 import { analysePlayer } from '/js/core/analysis.js';
 import { avgToLevel, checkoutToLevel, doublesToLevel, t20ToLevel, first9Verdict, buildWeeklyPlan, fortniteLine } from '/js/core/benchmarks.js';
 import { weeklyTrend } from '/js/core/weeks.js';
+import { L } from '/js/core/i18n.js';
 
-const DESCRIPTIONS = {
-  atc: { rules: 'Alle Felder von 1 bis 20 und Bull, in Reihenfolge. Jeder Treffer schaltet weiter. Gezählt werden die Darts: unter 60 komplett ist solide, unter 45 stark.', trains: 'Grundgenauigkeit und Wurfroutine', goal: 'unter 60 Darts komplett' },
-  doublesAtc: { rules: 'ATC nur auf Doubles: D1 bis D20, dann Bull. Harte Variante: je Feld max. 3 Versuche.', trains: 'Doppel-Trefferquote unter Druck', goal: 'unter 80 Darts komplett' },
-  shanghai: { rules: 'Runden 1 bis 7, je 3 Darts auf die Runden-Zahl. Single zählt 1, Doppel 2, Triple 3 Punkte. S+D+T derselben Zahl in einer Runde = Shanghai = sofortiger Gesamtsieg. Maximal 63 Punkte.', trains: 'Zielfelder 1-7 gezielt treffen', goal: 'über 35 Punkte' },
-  bob27: { rules: "Start bei 27 Punkten. Je Runde 3 Darts auf D1 bis D20, dann Bull. Jeder Treffer bringt das Doppel (2 x Wert), alle 3 daneben kosten den doppelten Wert. Ende bei 0 oder nach 21 Runden.", trains: 'Doubles unter Punktdruck', goal: 'Score 50+ gut, 100+ Weltklasse' },
-  t20: { rules: '25 Darts auf Triple 20. Nur T20 zählt als Hit, andere 20er zählen Punkte aber keinen Hit.', trains: 'Scoring-Power auf das wichtigste Feld', goal: '8/25 solide, 12/25 stark, 15/25 Turnier' },
-  checkout: { rules: '14 klassische Reste (32 bis 170). Die Route wird angezeigt, wirf sie Darts für Darts nach. Falsches Segment zählt als Fehler.', trains: 'Checkout-Routen aus dem Kopf, sauber ausspielen', goal: '10/14 Reste, max. 20 Fehler' },
-  bogey: { rules: '12 Reste: In 3 Darts finishbar oder Bogey? Tippe Ja oder Nein, die Auflösung zeigt die Route.', trains: 'Checkout-Wissen, Bogey-Numbers im Kopf', goal: '10/12 richtig' }
-};
+function getDescriptions() {
+  return {
+    atc: {
+      rules: L(
+        'Alle Felder von 1 bis 20 und Bull, in Reihenfolge. Jeder Treffer schaltet weiter. Gezählt werden die Darts: unter 60 komplett ist solide, unter 45 stark.',
+        'All numbers from 1 to 20 plus Bull, in order. Every hit advances. Total darts count: under 60 is solid, under 45 is strong.'
+      ),
+      trains: L('Grundgenauigkeit und Wurfroutine', 'Core accuracy and throwing rhythm'),
+      goal: L('unter 60 Darts komplett', 'under 60 darts total')
+    },
+    doublesAtc: {
+      rules: L(
+        'ATC nur auf Doubles: D1 bis D20, dann Bull. Harte Variante: je Feld max. 3 Versuche.',
+        'Around the Clock on doubles only: D1 to D20, then Bull. Hard mode: max 3 darts per target.'
+      ),
+      trains: L('Doppel-Trefferquote unter Druck', 'Double hit rate under pressure'),
+      goal: L('unter 80 Darts komplett', 'under 80 darts total')
+    },
+    shanghai: {
+      rules: L(
+        'Runden 1 bis 7, je 3 Darts auf die Runden-Zahl. Single zählt 1, Doppel 2, Triple 3 Punkte. S+D+T derselben Zahl in einer Runde = Shanghai = sofortiger Gesamtsieg. Maximal 63 Punkte.',
+        'Rounds 1 to 7, 3 darts per round on the round number. Single = 1, Double = 2, Treble = 3 points. Single + Double + Treble of the same number in one visit = Shanghai = instant win. Max 63 points.'
+      ),
+      trains: L('Zielfelder 1-7 gezielt treffen', 'Targeted accuracy on numbers 1–7'),
+      goal: L('über 35 Punkte', 'over 35 points')
+    },
+    bob27: {
+      rules: L(
+        'Start bei 27 Punkten. Je Runde 3 Darts auf D1 bis D20, dann Bull. Jeder Treffer bringt das Doppel (2 x Wert), alle 3 daneben kosten den doppelten Wert. Ende bei 0 oder nach 21 Runden.',
+        'Start on 27 points. Each round throw 3 darts at D1 through D20, then Bull. Each hit adds the double value; missing all 3 subtracts it. Ends at 0 or after 21 rounds.'
+      ),
+      trains: L('Doubles unter Punktdruck', 'Doubles under scoring pressure'),
+      goal: L('Score 50+ gut, 100+ Weltklasse', '50+ solid, 100+ world class')
+    },
+    t20: {
+      rules: L(
+        '25 Darts auf Triple 20. Nur T20 zählt als Hit, andere 20er zählen Punkte aber keinen Hit.',
+        '25 darts at Treble 20. Only T20 counts as a hit; single/double 20s add score but not hits.'
+      ),
+      trains: L('Scoring-Power auf das wichtigste Feld', 'Heavy scoring on the key bed'),
+      goal: L('8/25 solide, 12/25 stark, 15/25 Turnier', '8/25 solid, 12/25 strong, 15/25 tournament')
+    },
+    checkout: {
+      rules: L(
+        '14 klassische Reste (32 bis 170). Die Route wird angezeigt, wirf sie Darts für Darts nach. Falsches Segment zählt als Fehler.',
+        '14 classic finishes (32 to 170). Follow the suggested route dart by dart. Wrong segments count as misses.'
+      ),
+      trains: L('Checkout-Routen aus dem Kopf, sauber ausspielen', 'Memorizing and executing checkout routes'),
+      goal: L('10/14 Reste, max. 20 Fehler', '10/14 checkouts, max 20 misses')
+    },
+    bogey: {
+      rules: L(
+        '12 Reste: In 3 Darts finishbar oder Bogey? Tippe Ja oder Nein, die Auflösung zeigt die Route.',
+        '12 remaining scores: finishable in 3 darts or a bogey number? Tap Yes or No, the reveal shows the route.'
+      ),
+      trains: L('Checkout-Wissen, Bogey-Numbers im Kopf', 'Checkout math and knowing bogey numbers'),
+      goal: L('10/12 richtig', '10/12 correct')
+    }
+  };
+}
 
-const TECHNIK = [
-  {
-    t: 'Stand', svg: 'stand',
-    text: 'An die Oche, rechtes Bein vorn (Rechtshänder), Körper leicht seitlich gedreht, Gewicht auf dem vorderen Fuß. Fuß stabil, hinter der Linie bleiben.',
-    check: 'Selbst-Test: Wackelst du nach dem Wurf? Dann Gewicht nach vorn verlagern.',
-    wrong: 'Fehler: Zurücklehnen, Schwanken, Füße parallel.'
-  },
-  {
-    t: 'Griff', svg: 'grip',
-    text: '3 bis 4 Finger halten den Dart ruhig, Spitze zeigt leicht nach oben. Griffpunkt so, dass der Dart beim Loslassen gerade fliegt.',
-    check: 'Selbst-Test: Rutscht der Dart beim Schwung? Dann Grifffläche wechseln.',
-    wrong: 'Fehler: Todesgriff, verkrampte Finger killen den Wurf.'
-  },
-  {
-    t: 'Arm & Wurf', svg: 'arm',
-    text: 'Oberarm bleibt still, Ellenbogen ca. 90°. Der Wurf kommt aus Unterarm und Handgelenk, mit sauberem Nachführen: Die Hand zeigt nach dem Loslassen aufs Target.',
-    check: 'Selbst-Test: Zeigt deine Hand nach dem Wurf noch Richtung Board?',
-    wrong: 'Fehler: Ganzer Arm wirft, Nachführen wird abgerissen.'
-  },
-  {
-    t: 'Blick & Routine', svg: 'aim',
-    text: 'Beide Augen offen, Kopf still, Ziel fixieren VOR dem Wurf. Gleiche kleine Routine jeden Dart: Position → Atmen → Ziel → Wurf.',
-    check: 'Selbst-Test: Ziehst du den Kopf mit? Dann Routine verlangsamen.',
-    wrong: 'Fehler: Kopf mitbewegen, Zielen erst nach Wurfbeginn.'
-  },
-  {
-    t: 'Häufige Fehler', svg: null,
-    list: [
-      'Schwanken/Lehnen, Gewicht auf Vorderfuß',
-      'Todesgriff, Dart ruhig halten, nicht verkrampt',
-      'Ganzer Arm wirft, Oberarm still, Unterarm arbeitet',
-      'Kein Follow-through, Hand zeigt aufs Target',
-      'Kopf zieht mit, Kopf still, beide Augen offen',
-      'Jeder Dart neue Routine, gleiche Routine 100x'
-    ]
-  },
-  {
-    t: '5-Minuten-Aufwärmroutine', svg: 'warmup',
-    text: 'Vor jedem Training/Spiel: 30 Darts locker in die T20-Region, dann 10 Darts auf Doubles (D20, D16, D10), 3 Darts auf Bull. Danach erst zählen.',
-    check: 'Merksatz: Erst lockern, dann messen.',
-    wrong: 'Fehler: Kalt ins erste Leg.'
-  }
-];
+function getTechnik() {
+  return [
+    {
+      t: L('Stand', 'Stance'), svg: 'stand',
+      text: L(
+        'An die Oche, rechtes Bein vorn (Rechtshänder), Körper leicht seitlich gedreht, Gewicht auf dem vorderen Fuß. Fuß stabil, hinter der Linie bleiben.',
+        'At the oche, lead foot forward (right foot for right-handers), body slightly angled, weight on the front foot. Keep your stance planted behind the line.'
+      ),
+      check: L('Selbst-Test: Wackelst du nach dem Wurf? Dann Gewicht nach vorn verlagern.', 'Self-check: Swaying after release? Shift more weight to your front foot.'),
+      wrong: L('Fehler: Zurücklehnen, Schwanken, Füße parallel.', 'Common mistakes: Leaning back, swaying, feet squared parallel.')
+    },
+    {
+      t: L('Griff', 'Grip'), svg: 'grip',
+      text: L(
+        '3 bis 4 Finger halten den Dart ruhig, Spitze zeigt leicht nach oben. Griffpunkt so, dass der Dart beim Loslassen gerade fliegt.',
+        'Hold the dart gently with 3 to 4 fingers, tip pointing slightly upward. Grip near the balance point so the dart flies cleanly on release.'
+      ),
+      check: L('Selbst-Test: Rutscht der Dart beim Schwung? Dann Grifffläche wechseln.', 'Self-check: Dart slipping on pullback? Adjust finger placement.'),
+      wrong: L('Fehler: Todesgriff, verkrampte Finger killen den Wurf.', 'Common mistakes: Death grip, tense fingers ruin release.')
+    },
+    {
+      t: L('Arm & Wurf', 'Arm & Throw'), svg: 'arm',
+      text: L(
+        'Oberarm bleibt still, Ellenbogen ca. 90°. Der Wurf kommt aus Unterarm und Handgelenk, mit sauberem Nachführen: Die Hand zeigt nach dem Loslassen aufs Target.',
+        'Keep your upper arm still with your elbow near 90°. Power comes from forearm and wrist with a full follow-through pointing straight at the target.'
+      ),
+      check: L('Selbst-Test: Zeigt deine Hand nach dem Wurf noch Richtung Board?', 'Self-check: Is your hand still pointing at the board after release?'),
+      wrong: L('Fehler: Ganzer Arm wirft, Nachführen wird abgerissen.', 'Common mistakes: Throwing with the whole shoulder, cutting off follow-through.')
+    },
+    {
+      t: L('Blick & Routine', 'Aim & Routine'), svg: 'aim',
+      text: L(
+        'Beide Augen offen, Kopf still, Ziel fixieren VOR dem Wurf. Gleiche kleine Routine jeden Dart: Position → Atmen → Ziel → Wurf.',
+        'Keep both eyes open and your head still. Lock onto the target before pulling back. Repeat the same short routine on every dart: Set → Breathe → Focus → Throw.'
+      ),
+      check: L('Selbst-Test: Ziehst du den Kopf mit? Dann Routine verlangsamen.', 'Self-check: Head moving with the throw? Slow down your pre-shot routine.'),
+      wrong: L('Fehler: Kopf mitbewegen, Zielen erst nach Wurfbeginn.', 'Common mistakes: Moving your head, aiming mid-throw.')
+    },
+    {
+      t: L('Häufige Fehler', 'Common Mistakes'), svg: null,
+      list: L(
+        [
+          'Schwanken/Lehnen, Gewicht auf Vorderfuß',
+          'Todesgriff, Dart ruhig halten, nicht verkrampt',
+          'Ganzer Arm wirft, Oberarm still, Unterarm arbeitet',
+          'Kein Follow-through, Hand zeigt aufs Target',
+          'Kopf zieht mit, Kopf still, beide Augen offen',
+          'Jeder Dart neue Routine, gleiche Routine 100x'
+        ],
+        [
+          'Swaying/leaning: keep weight steady on the front foot',
+          'Death grip: hold the dart relaxed, never clenched',
+          'Using the whole arm: upper arm stays still, forearm drives',
+          'No follow-through: let your hand finish toward the target',
+          'Head dipping: keep head still, both eyes open',
+          'Changing rhythm: repeat the exact same routine every dart'
+        ]
+      )
+    },
+    {
+      t: L('5-Minuten-Aufwärmroutine', '5-Minute Warm-Up'), svg: 'warmup',
+      text: L(
+        'Vor jedem Training/Spiel: 30 Darts locker in die T20-Region, dann 10 Darts auf Doubles (D20, D16, D10), 3 Darts auf Bull. Danach erst zählen.',
+        'Before every session or match: 30 relaxed darts around T20, then 10 darts at doubles (D20, D16, D10), and 3 at the Bull. Only start scoring afterward.'
+      ),
+      check: L('Merksatz: Erst lockern, dann messen.', 'Key rule: Loosen up first, measure second.'),
+      wrong: L('Fehler: Kalt ins erste Leg.', 'Common mistake: Stepping into Leg 1 cold.')
+    }
+  ];
+}
 
 const SVG = {
   stand: '<circle cx="60" cy="22" r="9"/><path d="M60 31v26m0 0-12 28m12-28 8 28m-20-30h24m-4-2 22-12"/><line x1="14" y1="88" x2="106" y2="88"/><path d="M20 84v8M32 84v8"/>',
@@ -86,7 +165,7 @@ export function renderTraining(view, arg) {
   if (session && session.type === 'training') return renderTrainingGame(view);
   if (arg && TRAINING_TYPES[arg]) { startTraining(arg); return; }
 
-  const player = store.state.activeProfile || 'Spieler 1';
+  const player = store.state.activeProfile || L('Spieler 1', 'Player 1');
   const games = store.state.games;
   const stats = computePlayerStats(games, player);
   const analysis = analysePlayer(stats);
@@ -94,31 +173,33 @@ export function renderTraining(view, arg) {
   const trend = weeklyTrend(games, player, 3);
   const prev = trend[trend.length - 2]?.stats;
   const cur = trend[trend.length - 1]?.stats;
+  const DESCRIPTIONS = getDescriptions();
+  const TECHNIK = getTechnik();
 
   view.innerHTML = '';
   view.append(
     el('p', { class: 'kicker' }, 'Training'),
-    el('h1', { class: 'display', style: 'margin:0 0 6px' }, 'Drills & Plan'),
-    el('p', { class: 'muted', style: 'margin:0 0 14px' }, `für ${player}, jede Session 20 Minuten, jede Marke messbar`)
+    el('h1', { class: 'display', style: 'margin:0 0 6px' }, L('Drills & Plan', 'Drills & Plan')),
+    el('p', { class: 'muted', style: 'margin:0 0 14px' }, L(`für ${player}, jede Session 20 Minuten, jede Marke messbar`, `for ${player} · 20-minute sessions, every target measurable`))
   );
 
   // ----- Wochenplan -----
   const planPanel = el('div', { class: 'panel' },
-    el('h2', {}, 'Dein Wochenplan', el('span', { class: 'sub', style: 'margin-top:4px;display:block' }, '3 × 20 Min. aus deinen Schwächen')),
+    el('h2', {}, L('Dein Wochenplan', 'Your Weekly Plan'), el('span', { class: 'sub', style: 'margin-top:4px;display:block' }, L('3 × 20 Min. aus deinen Schwächen', '3 × 20 min tailored to your weak spots'))),
     el('div', { class: 'plan-grid' },
       ...plan.map(s => el('div', { class: 'plancard', style: `--pc:${['#ff7f2a', '#2dd4bf', '#e8b64c'][s.nr - 1]}` },
         el('div', { class: 'plancard-nr' }, 'SESSION ' + s.nr),
         el('div', { class: 'plancard-title' }, s.title),
         el('ul', { class: 'planlist' }, ...s.plan.map(step => el('li', {}, step))),
-        el('div', { class: 'planpass' }, 'Geschafft: ' + s.pass),
-        el('div', { class: 'planworld muted' }, 'Weltklasse: ' + s.world)
+        el('div', { class: 'planpass' }, L('Geschafft: ', 'Target: ') + s.pass),
+        el('div', { class: 'planworld muted' }, L('Weltklasse: ', 'World class: ') + s.world)
       ))
     )
   );
   if (prev && cur) {
     planPanel.append(el('div', { class: 'mt small' },
-      el('div', {}, fortniteLine(prev.doubles.pct, cur.doubles.pct, 'Doppel-%')),
-      el('div', {}, fortniteLine(prev.checkout.pct, cur.checkout.pct, 'Checkout-%'))
+      el('div', {}, fortniteLine(prev.doubles.pct, cur.doubles.pct, L('Doppel-%', 'Doubles %'))),
+      el('div', {}, fortniteLine(prev.checkout.pct, cur.checkout.pct, L('Checkout-%', 'Checkout %')))
     ));
   }
   view.append(planPanel);
@@ -132,22 +213,26 @@ export function renderTraining(view, arg) {
   const benchRow = (label, value, lvl) => el('div', { class: 'benchrow' },
     el('span', { class: 'bench-label' }, label),
     el('span', { class: 'bench-value num' }, value),
-    el('span', { class: 'bench-lvl' }, lvl.label + (lvl.next ? ` → Ziel ${lvl.next}` : '')),
+    el('span', { class: 'bench-lvl' }, lvl.label + (lvl.next ? L(` → Ziel ${lvl.next}`, ` → Goal ${lvl.next}`) : '')),
     el('span', { class: 'bench-note muted' }, lvl.note || '')
   );
   view.append(el('div', { class: 'panel' },
-    el('h2', {}, 'Wo stehst du?', el('span', { class: 'sub' }, 'echte Benchmarks, ehrlich eingeordnet')),
-    benchRow('3-Dart-Avg', stats.avg3 ?? '-', avgLvl),
-    benchRow('First 9', stats.first9 ?? '-', f9),
-    benchRow('Doppel-%', stats.doubles.pct != null ? stats.doubles.pct + '%' : '-', dbLvl),
-    benchRow('Checkout-%', stats.checkout.pct != null ? stats.checkout.pct + '%' : '-', coLvl),
-    benchRow('T20-Quote', stats.t20.pct != null ? String(stats.t20.pct).replace('.', ',') + '%' : '-', t20Lvl),
-    el('div', { class: 'small muted mt' }, `Skala Avg: <40 Anfänger · 40-60 Hobby · 60-80 sehr gut · 80+ Profi. Aktuell: ${avgLvl.label}${avgLvl.next ? ', nächstes Ziel Avg ' + avgLvl.next : ''}.`)
+    el('h2', {}, L('Wo stehst du?', 'Where You Stand'), el('span', { class: 'sub' }, L('echte Benchmarks, ehrlich eingeordnet', 'real benchmarks, honest assessment'))),
+    benchRow(L('3-Dart-Avg', '3-Dart Avg'), stats.avg3 != null ? fmt(stats.avg3, 1) : '-', avgLvl),
+    benchRow('First 9', stats.first9 != null ? fmt(stats.first9, 1) : '-', f9),
+    benchRow(L('Doppel-%', 'Doubles %'), stats.doubles.pct != null ? stats.doubles.pct + '%' : '-', dbLvl),
+    benchRow(L('Checkout-%', 'Checkout %'), stats.checkout.pct != null ? stats.checkout.pct + '%' : '-', coLvl),
+    benchRow(L('T20-Quote', 'T20 Rate'), stats.t20.pct != null ? fmt(stats.t20.pct) + '%' : '-', t20Lvl),
+    el('div', { class: 'small muted mt' }, L(
+      `Skala Avg: <40 Anfänger · 40-60 Hobby · 60-80 sehr gut · 80+ Profi. Aktuell: ${avgLvl.label}${avgLvl.next ? ', nächstes Ziel Avg ' + avgLvl.next : ''}.`,
+      `Avg scale: <40 Beginner · 40–60 Club · 60–80 Strong · 80+ Pro. Current: ${avgLvl.label}${avgLvl.next ? ', next goal Avg ' + avgLvl.next : ''}.`
+    ))
   ));
 
   // ----- Drills -----
-  view.append(el('h2', { class: 'display', style: 'margin:16px 0 10px' }, 'Die Drills'));
-  const cards = Object.entries(TRAINING_TYPES).map(([key, label]) => {
+  view.append(el('h2', { class: 'display', style: 'margin:16px 0 10px' }, L('Die Drills', 'Drills')));
+  const cards = Object.keys(TRAINING_TYPES).map(key => {
+    const label = trainingLabel(key);
     const d = DESCRIPTIONS[key];
     return el('button', {
       class: 'listitem drill', style: 'text-align:left;cursor:pointer',
@@ -156,8 +241,8 @@ export function renderTraining(view, arg) {
       el('div', { class: 'grow' },
         el('div', { class: 'title' }, label),
         el('div', { class: 'sub', style: 'margin:4px 0' }, d.rules),
-        el('div', { class: 'small' }, el('strong', {}, 'Trainiert: '), d.trains),
-        el('div', { class: 'small', style: 'color:#e8b64c;font-weight:700' }, 'Ziel: ' + d.goal)
+        el('div', { class: 'small' }, el('strong', {}, L('Trainiert: ', 'Trains: ')), d.trains),
+        el('div', { class: 'small', style: 'color:#e8b64c;font-weight:700' }, L('Ziel: ', 'Goal: ') + d.goal)
       ),
       icon('i-bolt')
     );
@@ -165,7 +250,7 @@ export function renderTraining(view, arg) {
   view.append(el('div', { class: 'list' }, ...cards));
 
   // ----- Technik -----
-  view.append(el('h2', { class: 'display', style: 'margin:20px 0 10px' }, 'Technik-Basics'));
+  view.append(el('h2', { class: 'display', style: 'margin:20px 0 10px' }, L('Technik-Basics', 'Technique Basics')));
   const techGrid = el('div', { class: 'techgrid' });
   for (const chapter of TECHNIK) {
     techGrid.append(el('div', { class: 'panel tight techcard' },
@@ -183,7 +268,7 @@ export function renderTraining(view, arg) {
 }
 
 function startTraining(type) {
-  const s = newTraining(type, { player: store.state.activeProfile || 'Spieler 1' });
+  const s = newTraining(type, { player: store.state.activeProfile || L('Spieler 1', 'Player 1') });
   store.state.session = { type: 'training', state: s, snapshots: [], date: new Date().toISOString() };
   store.save();
   window.__DARTPRO_SESSION_ACTIVE = true;
@@ -193,41 +278,45 @@ function startTraining(type) {
 function renderTrainingGame(view) {
   const session = store.state.session;
   const s = session.state;
+  const lbl = trainingLabel(s.type);
   view.innerHTML = '';
   view.className = 'view view-game';
-  view.append(el('p', { class: 'kicker' }, 'Training · ' + s.label));
-  const sum = trainingSummary(s);
+  view.append(el('p', { class: 'kicker' }, 'Training · ' + lbl));
 
   let focus;
   if (s.type === 'atc' || s.type === 'doublesAtc') {
-    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, 'Aktuelles Ziel'),
-      el('div', { class: 'value' }, String(s.targets[s.idx] ?? 'Fertig')));
+    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, L('Aktuelles Ziel', 'Current Target')),
+      el('div', { class: 'value' }, String(s.targets[s.idx] ?? L('Fertig', 'Done'))));
   } else if (s.type === 'shanghai') {
-    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, `Runde ${s.round}, Ziel ${s.round}`),
+    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, L(`Runde ${s.round}, Ziel ${s.round}`, `Round ${s.round}, Target ${s.round}`)),
       el('div', { class: 'value num' }, String(s.score)));
   } else if (s.type === 'bob27') {
-    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, `Doppel ${s.round <= 20 ? s.round : 'Bull'}`),
-      el('div', { class: 'value num' }, String(s.score)), el('div', { class: 'small muted' }, 'Treffer +2×Wert · Miss-Runde −2×Wert · Ziel 50+, Weltklasse 100+'));
+    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, L(`Doppel ${s.round <= 20 ? s.round : 'Bull'}`, `Double ${s.round <= 20 ? s.round : 'Bull'}`)),
+      el('div', { class: 'value num' }, String(s.score)), el('div', { class: 'small muted' }, L('Treffer +2×Wert · Miss-Runde −2×Wert · Ziel 50+, Weltklasse 100+', 'Hit +2×value · Miss round −2×value · Goal 50+, world class 100+')));
   } else if (s.type === 't20') {
-    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, 'Triple 20'),
-      el('div', { class: 'value num' }, `${s.hits}/25`), el('div', { class: 'small muted' }, `${s.score} Punkte · noch ${s.dartsLeft} Darts · 8/25 solide, 12/25 stark`));
+    focus = el('div', { class: 'kpi' }, el('div', { class: 'label' }, L('Triple 20', 'Treble 20')),
+      el('div', { class: 'value num' }, `${s.hits}/25`), el('div', { class: 'small muted' }, L(`${s.score} Punkte · noch ${s.dartsLeft} Darts · 8/25 solide, 12/25 stark`, `${s.score} pts · ${s.dartsLeft} darts left · 8/25 solid, 12/25 strong`)));
   } else if (s.type === 'bogey') {
     const rest = s.fragen[s.idx];
     focus = el('div', { class: 'kpi', style: 'width:100%' },
-      el('div', { class: 'label' }, s.last ? (s.last.richtig ? 'Richtig: ' + s.last.rest : 'Falsch: ' + s.last.rest) : 'Frage ' + (s.idx + 1) + '/' + s.fragen.length),
+      el('div', { class: 'label' }, s.last
+        ? (s.last.richtig ? L('Richtig: ', 'Correct: ') + s.last.rest : L('Falsch: ', 'Wrong: ') + s.last.rest)
+        : L('Frage ', 'Question ') + (s.idx + 1) + '/' + s.fragen.length),
       el('div', { class: 'value num', style: 'font-size:34px' }, String(rest)),
-      s.last ? el('div', { class: 'small muted' }, (s.last.richtig ? 'Richtig, ' : 'Leider falsch, ') + (s.last.route || '') + ' · ' + s.score + ' Punkte') : el('div', { class: 'small muted' }, 'Mit 3 Darts finishbar? Tippe unten.'));
+      s.last
+        ? el('div', { class: 'small muted' }, (s.last.richtig ? L('Richtig, ', 'Correct, ') : L('Leider falsch, ', 'Not quite, ')) + (s.last.route || '') + ' · ' + s.score + L(' Punkte', ' pts'))
+        : el('div', { class: 'small muted' }, L('Mit 3 Darts finishbar? Tippe unten.', 'Finishable in 3 darts? Tap below.')));
   } else if (s.type === 'checkout') {
     const rest = s.rests[s.pos];
     const route = s.route || checkoutTableFull(rest) || [];
     focus = el('div', { class: 'kpi', style: 'width:100%' },
-      el('div', { class: 'label' }, `Rest ${rest} · Route`),
+      el('div', { class: 'label' }, L(`Rest ${rest} · Route`, `Left ${rest} · Route`)),
       el('div', { class: 'value', style: 'font-size:26px' }, route.join('  ')),
-      el('div', { class: 'small muted' }, `${s.done}/${s.rests.length} Reste · ${s.routeHits} Treffer · ${s.misses} Fehler`)
+      el('div', { class: 'small muted' }, L(`${s.done}/${s.rests.length} Reste · ${s.routeHits} Treffer · ${s.misses} Fehler`, `${s.done}/${s.rests.length} finishes · ${s.routeHits} hits · ${s.misses} misses`))
     );
   }
   view.append(el('div', { class: 'grid kpi', style: 'grid-template-columns:1fr' }, focus),
-    el('div', { class: 'small muted center mt' }, `${s.throws.length} Darts`));
+    el('div', { class: 'small muted center mt' }, `${s.throws.length} ${L('Darts', 'darts')}`));
 
   if (s.type === 'bogey') {
     view.append(el('div', { class: 'row', style: 'margin-top:12px' },
@@ -236,13 +325,13 @@ function renderTrainingGame(view) {
         store.save();
         if (ev.type === 'done') { toast(ev.message, 2200); finishTraining(session); return; }
         rerender();
-      } }, 'JA, finishbar'),
+      } }, L('JA, finishbar', 'YES, finishable')),
       el('button', { class: 'btn', style: 'flex:1;min-height:52px;font-size:16px', onclick: () => {
         const ev = applyBogeyAnswer(s, false);
         store.save();
         if (ev.type === 'done') { toast(ev.message, 2200); finishTraining(session); return; }
         rerender();
-      } }, 'NEIN, Bogey')));
+      } }, L('NEIN, Bogey', 'NO, Bogey'))));
   }
 
   const boardwrap = el('div', { class: 'boardwrap' });
@@ -252,7 +341,6 @@ function renderTrainingGame(view) {
       session.snapshots.push(JSON.stringify(s));
       const t = makeThrow(seg.kind, seg.number);
       const ev = applyTrainingDart(s, t);
-      // KAY 04.12.: keine Einzel-Dart-Ansagen mehr im Training (Stille pro Dart).
       if (ev.message) toast(ev.message, 1400);
       if (ev.type === 'done') { finishTraining(session); return; }
       store.save();
@@ -273,18 +361,19 @@ function renderTrainingGame(view) {
     }, icon('i-undo'), 'Undo'),
     el('button', {
       class: 'chip red', onclick: () => {
-        if (s.throws.length && confirm('Training beenden und werten?')) finishTraining(session);
+        if (s.throws.length && confirm(L('Training beenden und werten?', 'End training and save result?'))) finishTraining(session);
         else { store.state.session = null; store.save(); rerender(); }
       }
-    }, icon('i-x'), 'Beenden')
+    }, icon('i-x'), L('Beenden', 'End'))
   ));
 }
 
 function finishTraining(session) {
   const s = session.state;
+  const lbl = trainingLabel(s.type);
   const sum = trainingSummary(s);
   const record = {
-    id: uid(), kind: 'training', mode: s.type, label: s.label,
+    id: uid(), kind: 'training', mode: s.type, label: lbl,
     date: session.date || new Date().toISOString(),
     players: [s.player],
     results: [{ player: s.player, done: s.finished }],
@@ -305,17 +394,17 @@ function finishTraining(session) {
   const view = document.getElementById('view');
   view.innerHTML = '';
   view.append(
-    el('p', { class: 'kicker' }, 'Training beendet'),
+    el('p', { class: 'kicker' }, L('Training beendet', 'Training Complete')),
     el('div', { class: 'panel center' },
-      el('h2', {}, s.label),
+      el('h2', {}, lbl),
       el('div', { class: 'value num', style: 'font-size:40px;font-weight:800;color:#e8dfc8' }, sum.headline),
       sum.detail ? el('div', { class: 'muted' }, sum.detail) : '',
-      el('div', { class: 'muted small mt' }, `${s.throws.length} Darts, Ergebnis zählt für deine Wochen-Statistik`)
+      el('div', { class: 'muted small mt' }, L(`${s.throws.length} Darts, Ergebnis zählt für deine Wochen-Statistik`, `${s.throws.length} darts, result counts toward your weekly stats`))
     ),
     el('div', { class: 'row', style: 'justify-content:center' },
-      el('button', { class: 'btn primary', onclick: () => { startTraining(s.type); } }, 'Nochmal'),
-      el('button', { class: 'btn', onclick: () => { location.hash = '#/stats'; rerender(); } }, 'Zur Statistik'),
-      el('button', { class: 'btn ghost', onclick: () => { location.hash = '#/training'; rerender(); } }, 'Übersicht')
+      el('button', { class: 'btn primary', onclick: () => { startTraining(s.type); } }, L('Nochmal', 'Again')),
+      el('button', { class: 'btn', onclick: () => { location.hash = '#/stats'; rerender(); } }, L('Zur Statistik', 'View Stats')),
+      el('button', { class: 'btn ghost', onclick: () => { location.hash = '#/training'; rerender(); } }, L('Übersicht', 'Overview'))
     )
   );
 }

@@ -25,7 +25,17 @@ window.DARTPRO_CONFIG = ${JSON.stringify({
 }, null, 2)};
 `);
 const mf = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
-writeFileSync(join(out, 'manifest.json'), JSON.stringify({ ...mf, start_url: '/?src=app' }, null, 2));
+writeFileSync(join(out, 'manifest.json'), JSON.stringify({
+  ...mf,
+  name: 'DartPro – Dart Scorer & Caller',
+  description: 'Dart scorer with TV studio caller, checkout routes, weekly stats and practice drills.',
+  start_url: '/?src=app'
+}, null, 2));
+// Index-HTML fuer Store: neutraler Titel & Boot-Hinweis (kein DE-Flash auf EN-Geraeten; app.js setzt DE/EN sofort)
+const idx = readFileSync(join(out, 'index.html'), 'utf8')
+  .replace(/<title>[^<]*<\/title>/, '<title>DartPro – Dart Scorer &amp; Caller</title>')
+  .replace('id="boot-hint">lädt…</div>', 'id="boot-hint">…</div>');
+writeFileSync(join(out, 'index.html'), idx);
 // Stimm-Set: nur Brian (kommerziell freigegeben). Geraetestimme haengt die App selbst an.
 writeFileSync(join(out, 'caller-manifest.json'), JSON.stringify({ sets: [
   { id: 'elevenlabs-brian', label: 'Brian (Deep Caller)', provider: 'elevenlabs', langs: ['en', 'de'], full: true, complete: true }

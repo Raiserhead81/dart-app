@@ -3,10 +3,11 @@
 import { api, getAuth } from '/js/api.js';
 import { store } from '/js/app.js';
 import { toast } from '/js/util.js';
+import { L } from '/js/core/i18n.js';
 
 export async function syncNow() {
   const auth = getAuth();
-  if (!auth?.token) return { ok: false, error: 'nicht eingeloggt' };
+  if (!auth?.token) return { ok: false, error: L('nicht eingeloggt', 'not signed in') };
   try {
     const mine = store.state.games.filter(g => g.id);
     const pushed = await api.syncPush(mine);
@@ -35,7 +36,7 @@ export async function autoSync(reason) {
       store.state.lastAutoSyncOk = new Date().toISOString();
       store.save();
     } else if (erg && erg.error) {
-      toast('Sicherung fehlgeschlagen: ' + erg.error);
+      toast(L('Sicherung fehlgeschlagen: ', 'Backup failed: ') + erg.error);
     }
   } catch (e) { /* nie blockierend */ }
 }

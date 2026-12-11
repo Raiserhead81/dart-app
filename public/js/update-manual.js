@@ -1,4 +1,6 @@
 // Manueller Update-Check (Button in den Einstellungen).
+import { L } from '/js/core/i18n.js';
+
 export async function startManualUpdateCheck() {
   const { default: toast } = { default: (m) => alert(m) };
   try {
@@ -14,8 +16,8 @@ export async function startManualUpdateCheck() {
         return;
       }
     }
-    toast('Alles aktuell (Version ' + v + ')');
+    toast(L('Alles aktuell (Version ' + v + ')', 'Up to date (Version ' + v + ')'));
   } catch (e) {
-    toast('Update-Check fehlgeschlagen');
+    toast(L('Update-Check fehlgeschlagen', 'Update check failed'));
   }
 }

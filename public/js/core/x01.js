@@ -3,9 +3,10 @@
 // 1-4 Spieler lokal, "first to N legs". Reine Logik, State = plain JSON (Server-Sync).
 
 import { makeThrow, isDoubleLike } from './segments.js';
+import { L } from './i18n.js';
 
 export function newX01(opts = {}) {
-  const players = (opts.players && opts.players.length ? opts.players : ['Spieler 1']).map((name, i) => ({ i, name }));
+  const players = (opts.players && opts.players.length ? opts.players : [L('Spieler 1', 'Player 1')]).map((name, i) => ({ i, name }));
   const start = opts.start || 501;
   const n = players.length;
   return {
@@ -109,7 +110,7 @@ export function setsNeeded(state) {
 // Ein Dart anwenden. Liefert Event fuer UI:
 // { type: 'ok'|'noin'|'bust'|'turn'|'leg'|'set'|'match', player, throw, message, darts? }
 export function applyDart(state, thr) {
-  if (state.finished) return { type: 'match', message: 'Spiel beendet' };
+  if (state.finished) return { type: 'match', message: L('Spiel beendet', 'Match finished') };
   const t = thr && thr.k ? thr : makeThrow('miss', 0);
   const p = state.current;
   const leg = state.leg;
@@ -125,9 +126,9 @@ export function applyDart(state, thr) {
       if (leg.visit.length >= 3) {
         pushVisit(state, p, false);
         endVisit(state);
-        return { ...ev, type: 'turn', message: 'Kein Doppel, keine Punkte' };
+        return { ...ev, type: 'turn', message: L('Kein Doppel, keine Punkte', 'No double, no score') };
       }
-      return { ...ev, type: 'noin', message: 'Double-In: kein Score' };
+      return { ...ev, type: 'noin', message: L('Double-In: kein Score', 'Double-In: no score') };
     }
     leg.started[p] = true;
   }
@@ -173,7 +174,7 @@ export function applyDart(state, thr) {
         if (state.setsWon[p] >= needed) {
           state.finished = true;
           state.winner = p;
-          return { ...ev, type: 'match', message: `${state.players[p].name} gewinnt das Spiel ${state.setsWon[0]}-${state.setsWon[1] ?? 0} in Sets!`, darts: dartsUsed, sets: [...state.setsWon] };
+          return { ...ev, type: 'match', message: L(`${state.players[p].name} gewinnt das Spiel ${state.setsWon[0]}-${state.setsWon[1] ?? 0} in Sets!`, `${state.players[p].name} wins the match ${state.setsWon[0]}-${state.setsWon[1] ?? 0} in sets!`), darts: dartsUsed, sets: [...state.setsWon] };
         }
         state.legsWon = state.players.map(() => 0); // neues Set: Legs bei 0
         const starter = nextLegStarter(state);
@@ -182,16 +183,16 @@ export function applyDart(state, thr) {
       }
       const starter = nextLegStarter(state);
       resetLeg(state, starter);
-      return { ...ev, type: 'leg', message: `Leg an ${state.players[p].name} (${dartsUsed} Darts)`, darts: dartsUsed };
+      return { ...ev, type: 'leg', message: L(`Leg an ${state.players[p].name} (${dartsUsed} Darts)`, `Leg to ${state.players[p].name} (${dartsUsed} darts)`), darts: dartsUsed };
     }
     if (state.legsWon[p] >= state.firstTo) {
       state.finished = true;
       state.winner = p;
-      return { ...ev, type: 'match', message: `${state.players[p].name} gewinnt das Spiel!`, darts: dartsUsed };
+      return { ...ev, type: 'match', message: L(`${state.players[p].name} gewinnt das Spiel!`, `${state.players[p].name} wins the match!`), darts: dartsUsed };
     }
     const starter = nextLegStarter(state);
     resetLeg(state, starter);
-    return { ...ev, type: 'leg', message: `Leg an ${state.players[p].name} (${dartsUsed} Darts)`, darts: dartsUsed };
+    return { ...ev, type: 'leg', message: L(`Leg an ${state.players[p].name} (${dartsUsed} Darts)`, `Leg to ${state.players[p].name} (${dartsUsed} darts)`), darts: dartsUsed };
   }
 
   if (leg.visit.length >= 3) {

@@ -5,11 +5,12 @@
 // Einfach + ueblich: T = 3 Marks, D = 2 Marks, S = 1 Mark, Bull = 1 Mark (50), 25 = 0 Marks.
 
 import { KIND_BULL, KIND_DOUBLE, KIND_TRIPLE, KIND_OUTER } from './segments.js';
+import { L } from './i18n.js';
 
 export const CRICKET_NUMBERS = [20, 19, 18, 17, 16, 15, 25]; // 25 = Bull
 
 export function newCricket(opts = {}) {
-  const players = (opts.players && opts.players.length ? opts.players : ['Spieler 1']).map((name, i) => ({ i, name }));
+  const players = (opts.players && opts.players.length ? opts.players : [L('Spieler 1', 'Player 1')]).map((name, i) => ({ i, name }));
   return {
     v: 1,
     mode: opts.cutThroat ? 'cutthroat' : 'cricket',
@@ -46,7 +47,7 @@ function allClosed(state, num, exceptP) {
 
 // Ein Dart im Cricket anwenden.
 export function applyCricketDart(state, thr) {
-  if (state.finished) return { type: 'match', message: 'Spiel beendet' };
+  if (state.finished) return { type: 'match', message: L('Spiel beendet', 'Match finished') };
   const p = state.current;
   state.throws[p].push({ ...thr });
   const num = thr.k === KIND_BULL ? 25 : thr.n;
@@ -83,7 +84,7 @@ export function applyCricketDart(state, thr) {
     if (won) {
       state.finished = true;
       state.winner = p;
-      return { ...ev, type: 'match', message: `${state.players[p].name} gewinnt!` };
+      return { ...ev, type: 'match', message: L(`${state.players[p].name} gewinnt!`, `${state.players[p].name} wins!`) };
     }
   }
 

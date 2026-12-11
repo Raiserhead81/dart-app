@@ -161,7 +161,7 @@ async function png(px, scale, file, withDart = true) {
   await page.setViewportSize({ width: px, height: px });
   await page.setContent(`<style>html,body{margin:0;overflow:hidden}</style>${boardSvg(px, scale, withDart)}`);
   mkdirSync(dirname(file), { recursive: true });
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: file, omitBackground: true });
   console.log("OK", file.replace(root + "/", ""));
 }
 

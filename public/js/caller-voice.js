@@ -15,6 +15,7 @@ import { remainingCallerWords, checkoutCallWords, throwCallerWords, gameShotCall
 import { suggestCheckout } from '/js/core/checkout.js';
 import { visitSequence, endSequence, BUST_PHRASES, BUST_LEAD, MOCK_PHRASES } from '/js/core/caller-sequence.js';
 import { isStore } from '/js/store.js';
+import { L } from '/js/core/i18n.js';
 
 export const DEVICE_SET = 'device'; // Web-Speech — nur manuell wählbar, nie Auto-Mix
 
@@ -39,9 +40,9 @@ export async function loadCallerManifest() {
       const res = await fetch('/caller/manifest.json', { cache: 'no-store' });
       if (res.ok) manifest = await res.json();
     } catch (e) { /* offline */ }
-    manifest = manifest || { sets: [{ id: 'edge', label: 'Caller (Standard)', provider: 'edge', full: true }] };
+    manifest = manifest || { sets: [{ id: 'edge', label: L('Caller (Standard)', 'Caller (Default)'), provider: 'edge', full: true }] };
     if (!manifest.sets.some(s => s.id === DEVICE_SET)) {
-      manifest.sets.push({ id: DEVICE_SET, label: 'Gerätstimme', provider: 'device', full: true });
+      manifest.sets.push({ id: DEVICE_SET, label: L('Gerätstimme', 'Device Voice'), provider: 'device', full: true });
     }
   }
   // STIMM-MIGRATION (Kay-Hard-Stopp): gespeichertes voiceSet zeigt auf ein UNVOLLSTÄNDIGES

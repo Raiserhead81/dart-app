@@ -1,8 +1,9 @@
 // GENERATED aus src/ — nicht hier editieren. Quelle: ../src/ (npm run sync)
+import { L } from './i18n.js';
 export const KILLER_FIELDS = [15, 16, 17, 18, 19, 20, 25];
 
 export function newKiller(opts = {}) {
-  const players = (opts.players && opts.players.length ? opts.players : ['Spieler 1']).map((name, i) => ({ i, name }));
+  const players = (opts.players && opts.players.length ? opts.players : [L('Spieler 1', 'Player 1')]).map((name, i) => ({ i, name }));
   return {
     v: 1,
     mode: 'killer',
@@ -48,13 +49,13 @@ export function applyKillerDart(state, thr) {
   if (getroffen) {
     const istKiller = state.marks[p] >= 3;
     if (feld === state.felder[p]) {
-      if (istKiller) { state.lives[p]--; ev.msg = 'Eigenes Feld, Leben weg'; }
+      if (istKiller) { state.lives[p]--; ev.msg = L('Eigenes Feld, Leben weg', 'Own number, lost a life'); }
       else { state.marks[p]++; if (state.marks[p] === 3) ev.msg = 'KILLER!'; }
     } else if (istKiller) {
       const opfer = state.felder.indexOf(feld);
       if (opfer >= 0 && opfer !== p && state.lives[opfer] > 0) {
         state.lives[opfer]--;
-        ev.msg = 'Treffer auf ' + state.players[opfer].name;
+        ev.msg = L('Treffer auf ', 'Hit on ') + state.players[opfer].name;
       }
     }
   }

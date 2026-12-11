@@ -3,6 +3,7 @@
 
 import { KIND_BULL, KIND_DOUBLE, KIND_TRIPLE, KIND_MISS } from './segments.js';
 import { checkoutTableFull, suggestCheckout } from './checkout.js';
+import { L } from './i18n.js';
 
 export const TRAINING_TYPES = {
   atc: 'Around the Clock',
@@ -14,6 +15,19 @@ export const TRAINING_TYPES = {
   bogey: 'Bogey-Quiz'
 };
 
+export function trainingLabel(type) {
+  switch (type) {
+    case 'atc': return 'Around the Clock';
+    case 'doublesAtc': return 'Doubles Around the Clock';
+    case 'shanghai': return 'Shanghai';
+    case 'bob27': return "Bob's 27";
+    case 't20': return L('25 Darts auf T20', '25 Darts at T20');
+    case 'checkout': return L('Checkout-Training', 'Checkout Training');
+    case 'bogey': return L('Bogey-Quiz', 'Bogey Quiz');
+    default: return TRAINING_TYPES[type] || type;
+  }
+}
+
 export const CHECKOUT_RESTS = [170, 167, 164, 161, 160, 141, 132, 121, 110, 96, 81, 64, 40, 32];
 
 export function newTraining(type, opts = {}) {
@@ -21,11 +35,11 @@ export function newTraining(type, opts = {}) {
     v: 1,
     mode: 'training',
     type,
-    label: TRAINING_TYPES[type] || type,
+    label: trainingLabel(type),
     createdAt: opts.createdAt || new Date().toISOString(),
     throws: [],
     finished: false,
-    player: opts.player || 'Spieler 1'
+    player: opts.player || L('Spieler 1', 'Player 1')
   };
   switch (type) {
     case 'atc':
@@ -50,7 +64,7 @@ export function newTraining(type, opts = {}) {
       return { ...base, fragen, idx: 0, score: 0, last: null, finished: false };
     }
     default:
-      throw new Error('Unbekanntes Training: ' + type);
+      throw new Error(L('Unbekanntes Training: ', 'Unknown drill: ') + type);
   }
 }
 
@@ -66,7 +80,7 @@ function hitsTargetAtc(state, thr) {
 }
 
 export function applyTrainingDart(state, thr) {
-  if (state.finished) return { type: 'done', message: 'Training beendet' };
+  if (state.finished) return { type: 'done', message: L('Training beendet', 'Drill finished') };
   state.throws.push({ ...thr });
   const ev = { type: 'ok', throw: thr };
 
@@ -74,11 +88,11 @@ export function applyTrainingDart(state, thr) {
     if (hitsTargetAtc(state, thr)) {
       state.idx++;
       ev.hit = true;
-      ev.message = 'Treffer! Nächstes Ziel: ' + (state.targets[state.idx] ?? 'Ende');
+      ev.message = L('Treffer! Nächstes Ziel: ', 'Hit! Next target: ') + (state.targets[state.idx] ?? L('Ende', 'Done'));
       if (state.idx >= state.targets.length) {
         state.finished = true;
         ev.type = 'done';
-        ev.message = `Komplett in ${state.throws.length} Darts!`;
+        ev.message = L(`Komplett in ${state.throws.length} Darts!`, `Completed in ${state.throws.length} darts!`);
       }
     }
     return ev;
@@ -91,7 +105,7 @@ export function applyTrainingDart(state, thr) {
     if (state.dartsLeft <= 0) {
       state.finished = true;
       ev.type = 'done';
-      ev.message = `Fertig: ${state.hits}/25 Triple-20 (${state.score} Punkte)`;
+      ev.message = L(`Fertig: ${state.hits}/25 Triple-20 (${state.score} Punkte)`, `Done: ${state.hits}/25 Treble 20 (${state.score} pts)`);
     }
     return ev;
   }
@@ -111,7 +125,7 @@ export function applyTrainingDart(state, thr) {
       state.shanghai = true;
       state.finished = true;
       ev.type = 'done';
-      ev.message = 'SHANGHAI! Automatischer Gesamtsieg!';
+      ev.message = L('SHANGHAI! Automatischer Gesamtsieg!', 'SHANGHAI! Instant win!');
       return ev;
     }
     if (state.visit.length >= 3) {
@@ -119,10 +133,10 @@ export function applyTrainingDart(state, thr) {
       if (state.round >= 7) {
         state.finished = true;
         ev.type = 'done';
-        ev.message = `Shanghai beendet: ${state.score} Punkte`;
+        ev.message = L(`Shanghai beendet: ${state.score} Punkte`, `Shanghai finished: ${state.score} pts`);
       } else {
         state.round++;
-        ev.message = 'Runde ' + state.round;
+        ev.message = L('Runde ', 'Round ') + state.round;
       }
     }
     return ev;
@@ -139,23 +153,23 @@ export function applyTrainingDart(state, thr) {
       state.idx++;
       state.routeHits++;
       ev.hit = true;
-      ev.message = `${want}, weiter!`;
+      ev.message = L(`${want}, weiter!`, `${want}, keep going!`);
       if (state.idx >= state.route.length) {
         state.idx = 0;
         state.route = null;
         state.done++;
         state.pos++;
-        ev.message = `Checkout ${state.done}/${state.rests.length} geschafft!`;
+        ev.message = L(`Checkout ${state.done}/${state.rests.length} geschafft!`, `Checkout ${state.done}/${state.rests.length} nailed!`);
         if (state.pos >= state.rests.length) {
           state.finished = true;
           ev.type = 'done';
-          ev.message = `Checkout-Training fertig: ${state.routeHits} Treffer, ${state.misses} Fehler`;
+          ev.message = L(`Checkout-Training fertig: ${state.routeHits} Treffer, ${state.misses} Fehler`, `Checkout drill done: ${state.routeHits} hits, ${state.misses} misses`);
         }
       }
     } else {
       state.misses++;
       ev.hit = false;
-      ev.message = `Falsch, erwartet: ${want}`;
+      ev.message = L(`Falsch, erwartet: ${want}`, `Missed, target: ${want}`);
     }
     return ev;
   }
@@ -176,13 +190,15 @@ export function applyTrainingDart(state, thr) {
       if (state.round >= state.maxRounds || state.score <= 0) {
         state.finished = true;
         ev.type = 'done';
-        ev.message = state.score <= 0 ? `Aus bei D${state.round <= 20 ? state.round : 'Bull'}, Score ${state.score}` : `Bob's 27 fertig: ${state.score}`;
+        ev.message = state.score <= 0
+          ? L(`Aus bei D${state.round <= 20 ? state.round : 'Bull'}, Score ${state.score}`, `Out on ${state.round <= 20 ? 'D' + state.round : 'Bull'}, score ${state.score}`)
+          : L(`Bob's 27 fertig: ${state.score}`, `Bob's 27 finished: ${state.score}`);
       } else {
         state.round++;
-        ev.message = 'Nächstes Doppel: ' + (state.round <= 20 ? 'D' + state.round : 'Bull');
+        ev.message = L('Nächstes Doppel: ', 'Next double: ') + (state.round <= 20 ? 'D' + state.round : 'Bull');
       }
     } else {
-      ev.message = hits ? 'Treffer!' : 'Daneben';
+      ev.message = hits ? L('Treffer!', 'Hit!') : L('Daneben', 'Miss');
     }
     return ev;
   }
@@ -198,27 +214,27 @@ export function trainingSummary(state) {
     case 'doublesAtc': {
       const done = state.finished;
       return {
-        headline: done ? `${state.throws.length} Darts bis komplett` : `Ziel ${state.idx + 1}/${state.targets.length}`,
-        detail: done ? null : `${state.targets[state.idx]} als nächstes`,
+        headline: done ? L(`${state.throws.length} Darts bis komplett`, `Completed in ${state.throws.length} darts`) : L(`Ziel ${state.idx + 1}/${state.targets.length}`, `Target ${state.idx + 1}/${state.targets.length}`),
+        detail: done ? null : L(`${state.targets[state.idx]} als nächstes`, `Next up: ${state.targets[state.idx]}`),
         darts: t.length,
         progress: state.idx / state.targets.length
       };
     }
     case 't20':
       return {
-        headline: `${state.hits}/25 Triple-20`,
-        detail: `${state.score} Punkte, Quote ${Math.round((state.hits / Math.max(1, 25 - state.dartsLeft)) * 100)}%`,
+        headline: L(`${state.hits}/25 Triple-20`, `${state.hits}/25 Treble 20`),
+        detail: L(`${state.score} Punkte, Quote ${Math.round((state.hits / Math.max(1, 25 - state.dartsLeft)) * 100)}%`, `${state.score} pts, hit rate ${Math.round((state.hits / Math.max(1, 25 - state.dartsLeft)) * 100)}%`),
         darts: t.length,
         progress: 1 - state.dartsLeft / 25
       };
     case 'shanghai':
-      return { headline: `${state.score} Punkte`, detail: `Runde ${state.round}/7`, darts: t.length, progress: (state.round - 1) / 7 };
+      return { headline: L(`${state.score} Punkte`, `${state.score} pts`), detail: L(`Runde ${state.round}/7`, `Round ${state.round}/7`), darts: t.length, progress: (state.round - 1) / 7 };
     case 'bob27':
-      return { headline: `Score ${state.score}`, detail: `Doppel ${state.round <= 20 ? state.round : 'Bull'}`, darts: t.length, progress: state.round / 21 };
+      return { headline: `Score ${state.score}`, detail: L(`Doppel ${state.round <= 20 ? state.round : 'Bull'}`, `Double ${state.round <= 20 ? state.round : 'Bull'}`), darts: t.length, progress: state.round / 21 };
     case 'checkout':
-      return { headline: `${state.done}/${state.rests.length} Reste`, detail: `${state.routeHits} Treffer, ${state.misses} Fehler`, darts: t.length, progress: state.done / state.rests.length, score: state.routeHits, dartsOnTarget: state.routeHits };
+      return { headline: L(`${state.done}/${state.rests.length} Reste`, `${state.done}/${state.rests.length} checkouts`), detail: L(`${state.routeHits} Treffer, ${state.misses} Fehler`, `${state.routeHits} hits, ${state.misses} misses`), darts: t.length, progress: state.done / state.rests.length, score: state.routeHits, dartsOnTarget: state.routeHits };
     case 'bogey':
-      return { headline: state.score + '/' + state.fragen.length + ' richtig', detail: 'Frage ' + Math.min(state.idx + 1, state.fragen.length) + '/' + state.fragen.length, darts: state.fragen.length, progress: state.fragen.length ? state.idx / state.fragen.length : 0, score: state.score, richtig: state.score };
+      return { headline: state.score + '/' + state.fragen.length + L(' richtig', ' correct'), detail: L('Frage ', 'Question ') + Math.min(state.idx + 1, state.fragen.length) + '/' + state.fragen.length, darts: state.fragen.length, progress: state.fragen.length ? state.idx / state.fragen.length : 0, score: state.score, richtig: state.score };
     default:
       return { headline: '-', detail: '', darts: t.length, progress: 0 };
   }
@@ -231,9 +247,12 @@ export function applyBogeyAnswer(state, finishbar) {
   const echt = !BOGEY_IMPOSSIBLE.has(rest);
   const richtig = echt === finishbar;
   if (richtig) state.score++;
-  state.last = { rest, richtig, route: echt ? (suggestCheckout(rest, 3) || []).join(' ') : 'nicht finishbar' };
+  state.last = { rest, richtig, route: echt ? (suggestCheckout(rest, 3) || []).join(' ') : L('nicht finishbar', 'not finishable') };
   state.idx++;
   state.throws.push({ p: state.player, c: 'quiz', k: finishbar ? 'ja' : 'nein', n: rest, v: richtig ? 1 : 0 });
-  if (state.idx >= state.fragen.length) { state.finished = true; return { type: 'done', message: state.score + ' von ' + state.fragen.length + ' richtig' }; }
+  if (state.idx >= state.fragen.length) {
+    state.finished = true;
+    return { type: 'done', message: L(state.score + ' von ' + state.fragen.length + ' richtig', state.score + ' of ' + state.fragen.length + ' correct') };
+  }
   return { type: 'ok' };
 }
