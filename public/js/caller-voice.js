@@ -62,7 +62,7 @@ export function isVoiceSetComplete(id) {
   return !e || e.complete !== false;
 }
 
-const CLIPV = '20261211-180'; // Cache-Bust: Arena-Shout 180er
+const CLIPV = '20261211-180b'; // Cache-Bust: Arena-Roar 180er
 function clipUrlFor(set, kind, a, b, forceLang) {
   if (!set || set === DEVICE_SET) return null;
   const lang = forceLang || (settings.lang === 'de' ? 'de' : 'en');
