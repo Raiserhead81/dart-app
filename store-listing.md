@@ -8,10 +8,10 @@ Preis: kostenlos (In-App-Einmalkauf `dartpro_premium`, 4,99 €) · Werbung: kei
 ## Deutsch (Standard)
 
 **Titel (max. 30 Zeichen)**
-DartPro – Dart Scorer & Caller
+Dart Zähler & Scorer: DartPro
 
 **Kurzbeschreibung (max. 80 Zeichen)**
-Darts zählen wie im TV: Caller-Stimme, Checkout-Anzeige, Statistik und Training.
+Dart Zähler App mit TV-Caller: X01, Cricket, Checkout-Wege, Statistik, Training.
 
 **Beschreibung (max. 4000 Zeichen)**
 DartPro ist dein Dart-Scorer für unterwegs – mit einem Caller, der jeden Wurf ansagt wie im Fernsehen.
@@ -50,10 +50,10 @@ Impressum und Datenschutz: https://dart-store.gemivo.de/impressum · https://dar
 ## Englisch (en-US – Add-on hinzufügen, wenn gewünscht)
 
 **Title**
-DartPro – Dart Scorer & Caller
+Dart Counter & Scorer: DartPro
 
 **Short description**
-Score darts like on TV: caller voice, checkout hints, stats and training.
+Darts score counter with TV caller voice, checkout routes, stats and training.
 
 **Full description**
 DartPro is your dart scorer for on the go – with a caller that announces every dart like on TV.

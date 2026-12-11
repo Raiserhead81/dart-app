@@ -21,7 +21,7 @@ rs --delete --exclude .well-known build/store/www/ "$SERVER:/var/www/dart-store/
 # Landing-Seite fuer Browser + Store-APK (oeffentlich unter /download/)
 rs --exclude .well-known build/store/www/ "$SERVER:/var/www/dart-store/"
 $SSHO "mkdir -p /var/www/dart-store-download"
-rs store-site/landing.html store-site/datenschutz.html store-site/impressum.html "$SERVER:/var/www/dart-store/"
+rs store-site/landing.html store-site/datenschutz.html store-site/impressum.html store-site/robots.txt store-site/sitemap.xml "$SERVER:/var/www/dart-store/"
 [ -f dist-playstore/dartpro-1.0.0-playstore.apk ] && rs dist-playstore/dartpro-1.0.0-playstore.apk "$SERVER:/var/www/dart-store-download/dartpro-1.0.0.apk"
 
 # 1) Zertifikat (einmalig): HTTP-Block nur fuer ACME, dann certbot --redirect
