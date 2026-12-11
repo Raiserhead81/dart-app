@@ -1,7 +1,7 @@
 # Store-Listing DartPro (Play Store)
 
 App: **DartPro** · Paket `de.gemivo.dartpro` · Version 1.0.0 (1) · Typ: App (kein Spiel) · Kategorie: Sport
-Preis: kostenlos (In-App-Einmalkauf `dartpro_premium`, 4,99 €) · Werbung: keine · Konto: keins
+Preis: kostenpflichtig (Kauf im Play Store, kein Abo, keine In-App-Käufe) · Werbung: keine · Konto: keins
 
 ---
 
@@ -41,7 +41,7 @@ TRAINING
 BLEIBT AUF DEINEM GERÄT
 • Kein Konto, keine Werbung, keine Tracker
 • Alle Spiele bleiben lokal auf deinem Handy
-• 7 Tage kostenlos testen, danach einmalig freischalten: kein Abo, keine weiteren Kosten
+• Einmaliger Kauf, alle Funktionen frei: kein Abo, keine In-App-Käufe, keine weiteren Kosten
 
 Impressum und Datenschutz: https://dart-store.gemivo.de/impressum · https://dart-store.gemivo.de/datenschutz
 
@@ -82,7 +82,7 @@ TRAINING
 STAYS ON YOUR DEVICE
 • No account, no ads, no trackers
 • Every match stays local on your phone
-• Try it free for 7 days, then unlock once: no subscription, no further costs
+• One-time purchase, all features unlocked: no subscription, no in-app purchases, no further costs
 
 ---
 

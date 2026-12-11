@@ -399,7 +399,7 @@ export function renderProfile(view) {
           ? L('DartPro ist freigeschaltet ✓', 'DartPro unlocked ✓')
           : L(`Testwoche: noch ${st.daysLeft} Tag${st.daysLeft === 1 ? '' : 'e'} von ${TRIAL_DAYS}`, `Free trial: ${st.daysLeft} of ${TRIAL_DAYS} ${st.daysLeft === 1 ? 'day' : 'days'} left`)),
         el('div', { class: 'small muted', style: 'margin-top:4px' }, st.premium
-          ? L('Einmaliger Kauf, kein Abo.', 'One-time purchase, no subscription.')
+          ? L('Alle Funktionen freigeschaltet, kein Abo.', 'All features unlocked, no subscription.')
           : L('Danach einmalig freischalten, kein Abo.', 'One-time unlock afterwards, no subscription.')),
         ...(st.premium ? [] : [el('button', { class: 'btn wide mt', onclick: () => { location.hash = '#/paywall'; } }, L('Schon jetzt freischalten', 'Unlock Now'))]));
     });

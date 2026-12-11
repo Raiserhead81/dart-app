@@ -33,7 +33,7 @@ const SHOTS = [
   { id: "3-statistik", route: "stats", h: "Statistik, die zählt", p: "3-Dart-Schnitt, Doppel-Quote, Verlauf und Trefferbild – alles lokal." },
   { id: "4-training", route: "training", h: "Gezielt besser werden", p: "Trainingsplan für Doppel, Scoring und sichere Finishes." },
   { id: "5-profil", route: "profile", light: true, h: "Dein Stil, deine Stimme", p: "Hell oder dunkel, eigene Stimme, kein Konto, keine Werbung." },
-  { id: "6-start", route: "home", h: "Sofort am Oche", p: "7 Tage kostenlos testen, danach einmalig 4,99 €. Kein Abo." },
+  { id: "6-start", route: "home", h: "Sofort am Oche", p: "Einmaliger Kauf im Play Store. Alle Funktionen frei, kein Abo." },
 ];
 
 // 390x740 Mobile-Viewport * 1.75 = 683x1295: gestochen scharf, echte Android-Proportionen.
@@ -310,7 +310,7 @@ if (ONLY) { await browser.close(); process.exit(0); }
     <div class="brandrow"><img src="${BASE}/icons/icon-512.png" alt=""><div class="k">DartPro · Android</div></div>
     <h1>Dart-Scorer mit TV-Caller</h1>
     <p>X01, Cricket, Statistik und Training. Deine Daten bleiben lokal, keine Werbung.</p>
-    <span class="chip">7 Tage gratis · einmalig 4,99 €</span>
+    <span class="chip">Einmaliger Kauf · alle Funktionen frei</span>
   </div>
   <div class="ph" id="a"><div class="sc"><iframe src="${BASE}/?theme=dark#/play"></iframe></div></div>
   <div class="ph" id="b"><div class="sc"><iframe src="${BASE}/?theme=dark#/stats"></iframe></div></div>

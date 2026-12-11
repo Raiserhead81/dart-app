@@ -27,8 +27,8 @@ function getDatenschutz() {
     )],
     isStore()
       ? [L('3. Kauf über Google Play', '3. Purchase via Google Play'), L(
-          'Der Kauf und die Testwoche werden über dein Google-Konto abgewickelt. Dafür verbindet sich die App mit Google Play. Wir erhalten von Google weder Zahlungsdaten noch deine Kontodaten.',
-          'The 7-day trial and one-time unlock are handled through your Google account via Google Play. We do not receive your payment details or Google account data.'
+          'Der Kauf der App wird über dein Google-Konto abgewickelt. Die App verbindet sich dafür nicht mit uns; wir erhalten von Google weder Zahlungsdaten noch deine Kontodaten.',
+          'The app purchase is handled through your Google account. The app does not contact us for this; we never receive your payment details or Google account data.'
         )]
       : [L('3. Account / Online-Spiele', '3. Account / Online Matches'), L(
           'Wenn du ein Konto anlegst oder Online-Matches spielst, werden Benutzername, Passwort-Hash, Match-Daten und Zeitstempel auf unserem Server (EU, Deutschland) gespeichert, um den Spielbetrieb zu ermöglichen.',
@@ -53,16 +53,12 @@ function getDatenschutz() {
 function getNutzungs() {
   return [
     [L('1. Vertrag', '1. Agreement'), L(
-      'Mit dem Kauf der Freischaltung (Einmalzahlung) kommt ein Vertrag über die Nutzung der Premium-Funktionen der App mit ' + LEGAL.name + ' zustande. Die Abwicklung des Kaufs und die Zahlung erfolgen über Google Play; dort gelten ergänzend die Nutzungsbedingungen von Google.',
-      'Purchasing the one-time unlock establishes a usage agreement for DartPro with ' + LEGAL.name + '. Purchase and payment are processed via Google Play under Google Play Terms of Service.'
+      'Mit dem Kauf der App im Google Play Store kommt ein Vertrag über die Nutzung der App mit ' + LEGAL.name + ' zustande. Die Abwicklung des Kaufs und die Zahlung erfolgen über Google Play; dort gelten ergänzend die Nutzungsbedingungen von Google.',
+      'Purchasing the app on Google Play establishes a usage agreement for DartPro with ' + LEGAL.name + '. Purchase and payment are processed via Google Play under Google Play Terms of Service.'
     )],
-    [L('2. Testwoche', '2. 7-Day Free Trial'), L(
-      'Nach der Installation sind alle Funktionen 7 Tage kostenlos nutzbar. Die Testwoche endet automatisch, es fallen keine Kosten an und es muss nichts gekündigt werden.',
-      'After installation, all features are free for 7 days. The trial ends automatically with no charges and no cancellation required.'
-    )],
-    [L('3. Einmaliger Kauf', '3. One-Time Purchase'), L(
-      'Die Freischaltung ist ein Einmalkauf. Es gibt kein Abo und keine automatische Verlängerung. Der Kauf ist an dein Google-Konto gebunden und kann dort auf weiteren Geräten wiederhergestellt werden.',
-      'Unlocking DartPro is a single one-time payment, with no subscription and no auto-renewal. The purchase is tied to your Google account and can be restored on your other devices.'
+    [L('2. Einmaliger Kauf', '2. One-Time Purchase'), L(
+      'Der Kauf der App ist eine Einmalzahlung. Alle Funktionen sind dauerhaft freigeschaltet. Es gibt kein Abo, keine automatische Verlängerung und keine weiteren Käufe in der App. Der Kauf ist an dein Google-Konto gebunden und kann dort auf weiteren Geräten installiert werden.',
+      'The app is a single one-time purchase. All features are unlocked permanently. There is no subscription, no auto-renewal and no further in-app purchases. The purchase is tied to your Google account and can be installed on your other devices.'
     )],
     [L('4. Widerruf und Erstattungen', '4. Refunds'), L(
       'Verbraucher haben ein vierzehntägiges Widerrufsrecht. Erstattungen laufen über Google Play (play.google.com → Bestellverlauf).',

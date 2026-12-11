@@ -39,7 +39,7 @@ import org.json.JSONObject
  * DartPro (Play Store): WebView auf die Store-Website (hinter dem Cookie-Tor) plus
  * Google-Play-Billing. Die Seite spricht ueber window.DartProNative mit uns:
  *   getState()      -> {"premium":bool,"trial":bool,"trialEndsAt":ms,"price":"4,99 €"}
- *   purchase()      -> Play-Dialog fuer den Einmalkauf dartpro_premium
+ *   purchase()      -> Play-Dialog fuer den Einmalkauf dartpro_premium (nur in der Gratis-Variante APP_IS_PAID=false)
  *   restore()       -> Kauf wiederherstellen
  *   setTheme(mode)  -> "light" | "dark" fuer Systemleisten & Hintergrund
  *   matchFinished() -> Spiel beendet: sporessamer Play-Review-Prompt (native entscheidet)
@@ -209,8 +209,9 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
     private fun stateJson(): String {
         val first = prefs.getLong(KEY_FIRST_LAUNCH, System.currentTimeMillis())
         val ends = first + TRIAL_DAYS * 86400000L
-        val premium = prefs.getBoolean(KEY_PREMIUM, false)
-        val trial = System.currentTimeMillis() < ends
+        // Kostenpflichtige Play-App: alles dauerhaft frei, keine Testwoche, kein In-App-Kauf.
+        val premium = BuildConfig.APP_IS_PAID || prefs.getBoolean(KEY_PREMIUM, false)
+        val trial = BuildConfig.APP_IS_PAID || System.currentTimeMillis() < ends
         return JSONObject()
             .put("premium", premium)
             .put("trial", trial)
