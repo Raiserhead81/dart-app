@@ -1,6 +1,6 @@
 // DartPro Service Worker: NETWORK-FIRST fuer App-Code/Navigation (nie cache-first!),
 // Caller-Clips + Icons: cache-first, Offline-Fallback: App-Shell.
-const VERSION = '180-Arena-Roar-20261211b';
+const VERSION = '180-Brian-STS-20261211c';
 const SHELL = `dartpro-shell-${VERSION}`;
 const ASSETS = `dartpro-assets-${VERSION}`;
 
