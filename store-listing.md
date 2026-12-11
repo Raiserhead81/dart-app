@@ -50,7 +50,7 @@ Impressum und Datenschutz: https://dart-store.gemivo.de/impressum · https://dar
 ## Englisch (en-US – Add-on hinzufügen, wenn gewünscht)
 
 **Title**
-Dart Counter & Scorer: DartPro
+Darts Scorer & Caller: DartPro
 
 **Short description**
 Darts score counter with TV caller voice, checkout routes, stats and training.
