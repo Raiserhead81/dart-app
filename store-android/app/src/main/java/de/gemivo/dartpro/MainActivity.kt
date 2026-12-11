@@ -268,6 +268,7 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
             val c = existing ?: BillingClient.newBuilder(act)
                 .setListener(this)
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .enableAutoServiceReconnection()
                 .build()
             client = c
             c.startConnection(object : BillingClientStateListener {
@@ -296,7 +297,8 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
                             .build()
                     )
                 ).build()
-            ) { r, list ->
+            ) { r, res ->
+                val list = res.productDetailsList
                 if (r.responseCode != BillingClient.BillingResponseCode.OK || list.isNullOrEmpty()) return@queryProductDetailsAsync
                 product = list[0]
                 act.prefs.edit().putString(KEY_PRICE, list[0].oneTimePurchaseOfferDetails?.formattedPrice).apply()
