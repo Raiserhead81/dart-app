@@ -32,6 +32,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.google.android.play.core.review.ReviewManagerFactory
 import org.json.JSONObject
 
 /**
@@ -41,6 +42,7 @@ import org.json.JSONObject
  *   purchase()      -> Play-Dialog fuer den Einmalkauf dartpro_premium
  *   restore()       -> Kauf wiederherstellen
  *   setTheme(mode)  -> "light" | "dark" fuer Systemleisten & Hintergrund
+ *   matchFinished() -> Spiel beendet: sporessamer Play-Review-Prompt (native entscheidet)
  * und wir schicken jeden neuen Stand per window.__dartproLicense("<json>").
  * Lizenz: 7 Tage Testwoche ab erstem Start, danach freigeschaltet nur mit Kauf.
  */
@@ -244,8 +246,31 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         }
 
         @JavascriptInterface
+        fun matchFinished() {
+            runOnUiThread { maybeAskForReview() }
+        }
+
+        @JavascriptInterface
         fun openUrl(url: String) {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
+        }
+    }
+
+    // ------------------------------------------------------ Play-Review-Prompt
+    // Nur nach dem 2., 6. und 15. beendeten Spiel und fruehestens 90 Tage nach der letzten Frage.
+    // Google drosselt zusaetzlich selbst (etwa 1x pro 120 Tage je Konto).
+    private fun maybeAskForReview() {
+        val played = prefs.getInt(KEY_MATCHES, 0) + 1
+        prefs.edit().putInt(KEY_MATCHES, played).apply()
+        val last = prefs.getLong(KEY_REVIEW_ASKED, 0L)
+        if (played !in REVIEW_AT || System.currentTimeMillis() - last < REVIEW_COOLDOWN_MS) return
+        val manager = ReviewManagerFactory.create(this)
+        manager.requestReviewFlow().addOnCompleteListener { task ->
+            if (!task.isSuccessful) return@addOnCompleteListener
+            prefs.edit().putLong(KEY_REVIEW_ASKED, System.currentTimeMillis()).apply()
+            runOnUiThread {
+                try { manager.launchReviewFlow(this@MainActivity, task.result) } catch (e: Exception) { /* egal */ }
+            }
         }
     }
 
@@ -386,6 +411,10 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
 
     companion object {
         private const val TRIAL_DAYS = 7
+        private const val KEY_MATCHES = "matches_finished"
+        private const val KEY_REVIEW_ASKED = "review_asked_at"
+        private val REVIEW_AT = setOf(2, 6, 15)
+        private const val REVIEW_COOLDOWN_MS = 90L * 86400000L
         private const val KEY_FIRST_LAUNCH = "first_launch"
         private const val KEY_PREMIUM = "premium_owned"
         private const val KEY_PRICE = "price_label"

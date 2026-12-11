@@ -56,6 +56,12 @@ export async function licenseState() {
   return cached;
 }
 
+// Nach jedem beendeten Spiel: nativer Review-Prompt (entscheidet selbst, ob er fragt).
+export function nativeMatchFinished() {
+  const n = window.DartProNative;
+  if (n && isStore()) { try { n.matchFinished && n.matchFinished(); } catch (e) { /* egal */ } }
+}
+
 export function buyPremium() {
   const n = window.DartProNative;
   if (n && isStore()) { try { n.purchase(); } catch (e) { /* egal */ } }

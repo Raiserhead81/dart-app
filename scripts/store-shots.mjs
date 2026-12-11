@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync, existsSync, copyFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join, extname } from "node:path";
+const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
 
 const OUT = process.env.OUT || (process.env.HOME + "/gemma-projekte/dart-app/build/store-assets");
 const PUB_ICONS = new URL("../public/icons/", import.meta.url).pathname;
@@ -27,7 +28,7 @@ await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = "http://127.0.0.1:" + server.address().port;
 
 const SHOTS = [
-  { id: "1-spielen", route: "play", h: "Spielen wie im TV", p: "X01, Cricket, Cut-Throat und mehr – mit echtem Studio-Caller." },
+  { id: "1-spielen", route: "play", h: "One Hundred and Eighty!", p: "Der Caller sagt jeden Wurf an – mit echter Studio-Stimme wie im TV.", live180: true },
   { id: "2-checkout", route: "play", h: "Checkout direkt im Blick", p: "Restpunkte, Finish-Weg und 3-Dart-Average live am Board." },
   { id: "3-statistik", route: "stats", h: "Statistik, die zählt", p: "3-Dart-Schnitt, Doppel-Quote, Verlauf und Trefferbild – alles lokal." },
   { id: "4-training", route: "training", h: "Gezielt besser werden", p: "Trainingsplan für Doppel, Scoring und sichere Finishes." },
@@ -71,6 +72,8 @@ const browser = await chromium.launch({ args: ["--mute-audio"] });
 const ctx = await browser.newContext({ deviceScaleFactor: 1 });
 await ctx.addInitScript(() => {
   window.__DARTPRO_STUMM = true;
+  // Store-Bilder immer Deutsch (App waehlt sonst nach navigator.language)
+  try { Object.defineProperty(navigator, "language", { get: () => "de", configurable: true }); Object.defineProperty(navigator, "languages", { get: () => ["de"], configurable: true }); } catch (e) {}
   try { const m = location.search.match(/[?&]theme=(light|dark)/); if (m) localStorage.setItem("dartpro-theme", m[1]); } catch (e) {}
   try { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel(); } catch (e) {}
 });
@@ -195,6 +198,7 @@ async function tidyCut(f) {
 }
 
 async function shot(s) {
+  if (ONLY && !ONLY.includes(s.id)) return;
   console.log("START", s.id);
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 1080, height: 1920 });
@@ -206,9 +210,25 @@ async function shot(s) {
     await f.waitForSelector("#view, .rail", { timeout: 12000 }).catch(() => {});
     await sleep(600);
     await tidyCut(f).catch(() => {});
+    // 180er-Moment live werfen: 3x T20, Screenshot waehrend der Vollbild-Flash steht
+    if (s.live180 && f) {
+      // Klicks per DOM: das iframe ist per CSS-transform skaliert, Locator-Klicks landen daneben
+      const click = (sel, t) => f.evaluate(([sel, t]) => { const k = [...document.querySelectorAll(sel)].find(e => !t || e.textContent.trim() === t); k && k.click(); return !!k; }, [sel, t]);
+      const pills = () => f.evaluate(() => document.querySelectorAll(".dartpill").length);
+      const active = () => f.evaluate(() => document.querySelector(".pc-row.active")?.innerText.split("\n").filter(Boolean).slice(-1)[0] || "");
+      // sauberer Start: offene Darts zuruecknehmen, bis nichts mehr aussteht
+      for (let i = 0; i < 8 && await pills(); i++) { await click(".padkey", "ZURÜCK"); await sleep(160); }
+      await sleep(1800);
+      // erster Spieler (oben in der Karte) soll den 180er werfen: sonst wirft der andere kurz 60
+      if ((await active()) !== "Leon") { for (let i = 0; i < 3; i++) { await click(".padkey", "20"); await sleep(160); } await sleep(1900); }
+      for (let i = 0; i < 3; i++) { await click(".padkey.trp"); await sleep(120); await click(".padkey", "20"); await sleep(240); }
+      await sleep(350);
+      console.log("DEBUG aktiv:", await active(), "pills:", await pills(), "flash:", await f.evaluate(() => document.querySelector("#bigevent")?.innerText?.replace(/\s+/g, " ").slice(0, 40) || "(leer)"));
+    }
   }
-  await sleep(700);
+  await sleep(200);
   await page.screenshot({ path: `${OUT}/phone-${s.id}.png`, timeout: 30000 });
+  if (s.live180) await page.screenshot({ path: `${OUT}/phone-${s.id}-ohne.png`, timeout: 30000 }).catch(() => {});
   console.log("OK", s.id);
   await page.close();
 }
@@ -233,6 +253,7 @@ console.log("Stand fuer 2-checkout (soll 121 sein):", await restOf());
 await shot(SHOTS.find(x => x.id === "2-checkout"));
 await shot(SHOTS.find(x => x.id === "6-start"));
 
+if (ONLY) { await browser.close(); process.exit(0); }
 // ---------- Freigestelltes Hero-Handy fuer die Landingpage (public/icons/hero-app.png) ----------
 {
   const hp = await ctx.newPage();

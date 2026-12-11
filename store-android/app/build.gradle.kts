@@ -20,7 +20,7 @@ android {
         applicationId = "de.gemivo.dartpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
         versionName = "1.0.0"
         buildConfigField("String", "STORE_HOST", "\"dart-store.gemivo.de\"")
         buildConfigField("String", "STORE_SECRET", "\"" + cookieSecret + "\"")
@@ -57,4 +57,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.android.billingclient:billing-ktx:8.3.0")
+    implementation("com.google.android.play:review-ktx:2.0.2")
 }

@@ -3,7 +3,7 @@
 // 3 Darts. Board nur optional als Overlay ("Scheibe zeigen", Standard aus).
 
 import { newX01, applyDart, averages, setupFromSettings } from '/js/core/x01.js';
-import { isStore } from '/js/store.js';
+import { isStore, nativeMatchFinished } from '/js/store.js';
 import { newCricket, applyCricketDart, cricketNextTurn } from '/js/core/cricket.js';
 import { newHalveIt, applyHalveDart, HALVE_TARGETS } from '/js/core/halveit.js';
 import { newKiller, killerChooseField, applyKillerDart, KILLER_FIELDS } from '/js/core/killer.js';
@@ -775,6 +775,8 @@ function doThrow(session, t, { rerenderView } = {}) {
       : st.players[p].name + L(' holt das Leg in ' + (ev.darts || '?') + ' Darts', ' wins the leg in ' + (ev.darts || '?') + ' darts'));
   }
   if (ev.type === 'match') {
+    // Play-Review: native entscheidet nach einigen Spielen, ob es fragt (nie im Browser).
+    nativeMatchFinished();
     // KAY-NEU: Rekorde pruefen (Avg/Checkout/180er gegen bisherigen Bestand)
     const winnerName = st.players[p].name;
     let broken = [];
