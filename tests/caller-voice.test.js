@@ -63,7 +63,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian', lang: 'en', checkout: true, dartCalls: true });
     m.callVisitEnd({ points: 60 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'sc-60.mp3?v=20261211-180e']);
+    expect(FakeAudio.played).toEqual([BASE + 'sc-60.mp3?v=20261211-180f']);
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
 
@@ -72,7 +72,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian', dartCalls: true });
     m.callVisitEnd({ points: 50 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'sc-50.mp3?v=20261211-180e']);
+    expect(FakeAudio.played).toEqual([BASE + 'sc-50.mp3?v=20261211-180f']);
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
 
@@ -81,7 +81,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian', dartCalls: true });
     m.callVisitEnd({ points: 0 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'sc-0.mp3?v=20261211-180e']);
+    expect(FakeAudio.played).toEqual([BASE + 'sc-0.mp3?v=20261211-180f']);
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
 
@@ -90,7 +90,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
     m.callVisitEnd({ labels: ['t20', 't20', 's20'], points: 66 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'sc-66.mp3?v=20261211-180e']);
+    expect(FakeAudio.played).toEqual([BASE + 'sc-66.mp3?v=20261211-180f']);
     expect(tts.speak).toHaveBeenCalledTimes(0);
   });
 
@@ -99,7 +99,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
     m.callVisitEnd({ labels: ['t20', 't20', 't20'], visit180: true, points: 180 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'ph-180.mp3?v=20261211-180e']);
+    expect(FakeAudio.played).toEqual([BASE + 'ph-180.mp3?v=20261211-180f']);
   });
 
   it('Moment Beleidigung: ph-low bei points<=9', async () => {
@@ -107,7 +107,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
     m.callVisitEnd({ labels: ['s1', 'miss', 'miss'], points: 1 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'ph-low-1.mp3?v=20261211-180e']);
+    expect(FakeAudio.played).toEqual([BASE + 'ph-low-1.mp3?v=20261211-180f']);
   });
 
   it('Gay: ph-gay-Clip', async () => {
@@ -115,7 +115,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     m.configureCaller({ enabled: true, voiceSet: 'elevenlabs-brian' });
     m.callVisitEnd({ labels: ['s1', 's5', 's20'], points: 26 });
     await m.callerIdle();
-    expect(FakeAudio.played).toEqual([BASE + 'ph-gay.mp3?v=20261211-180e']);
+    expect(FakeAudio.played).toEqual([BASE + 'ph-gay.mp3?v=20261211-180f']);
   });
 
   it('FEHLENDER Clip: Stille — kein Auto-Mix mit der Geraetstimme', async () => {
@@ -171,7 +171,7 @@ describe('Caller-Voice: strikt serielle Play-Engine', () => {
     FakeAudio.prototype.play = origPlay;
     // replace verwirft nur WARtende — laufender Clip endet, daher max. so viele Plays wie Calls
     expect(FakeAudio.played.length).toBeLessThanOrEqual(3);
-    for (const url of FakeAudio.played) expect(url).toBe(BASE + 'sc-60.mp3?v=20261211-180e');
+    for (const url of FakeAudio.played) expect(url).toBe(BASE + 'sc-60.mp3?v=20261211-180f');
     expect(FakeAudio.maxActive).toBe(1);
   });
 
@@ -214,7 +214,7 @@ describe('Caller-Voice: strikt serielle Play-Engine', () => {
     m.flushPending(); // verwirft nur fluechtige (prio 0), Laufender endet komplett
     await m.callerIdle();
     const plays = m.callerDebugLog().filter(e => e.ev === 'play').map(e => e.url);
-    expect(plays).toEqual(['sc-60.mp3?v=20261211-180e', 'sc-57.mp3?v=20261211-180e']);
+    expect(plays).toEqual(['sc-60.mp3?v=20261211-180f', 'sc-57.mp3?v=20261211-180f']);
   });
 
   it('PRIO: call180 (replace/hohe Prio) wartet, bis laufender callVisitEnd-Clip fertig ist — kein Parallel', async () => {
@@ -225,8 +225,8 @@ describe('Caller-Voice: strikt serielle Play-Engine', () => {
     await m.callerIdle();
     expect(FakeAudio.maxActive).toBe(1);
     const plays = m.callerDebugLog().filter(e => e.ev === 'play').map(e => e.url);
-    expect(plays[0]).toBe('sc-60.mp3?v=20261211-180e');
-    expect(plays).toContain('ph-180.mp3?v=20261211-180e');
+    expect(plays[0]).toBe('sc-60.mp3?v=20261211-180f');
+    expect(plays).toContain('ph-180.mp3?v=20261211-180f');
   });
 
   it('PRIO: neues Moment ersetzt wartende alte Ansagen (nicht 2x stapeln)', async () => {
@@ -237,7 +237,7 @@ describe('Caller-Voice: strikt serielle Play-Engine', () => {
     await m.callerIdle();
     const plays = m.callerDebugLog().filter(e => e.ev === 'play').map(e => e.url);
     // ph-180 lief schon, No-Score-Clip ersetzt WARTENDE — kein Doppel-Stapeln:
-    expect(plays).toEqual(['ph-180.mp3?v=20261211-180e', 'ph-ns-5.mp3?v=20261211-180e']);
+    expect(plays).toEqual(['ph-180.mp3?v=20261211-180f', 'ph-ns-5.mp3?v=20261211-180f']);
   });
 
   it('callerBusyMs: >0 solange etwas wartet/spielt, 0 wenn idle', async () => {
