@@ -6,15 +6,15 @@ import { el } from '/js/util.js';
 import { LEGAL, isStore } from '/js/store.js';
 
 const IMPRESSUM = [
-  ['Angaben gemäß § 5 TMG', LEGAL.address],
+  ['Angaben gemäß § 5 DDG', LEGAL.address],
   ['Kontakt', 'E-Mail: ' + LEGAL.email],
-  ['Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV', LEGAL.name + ', Anschrift wie oben'],
+  ['Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV', LEGAL.name + ', Anschrift wie oben'],
   ['Streitschlichtung', 'Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.'],
 ];
 
 // STORE: kein Konto, keine Online-Spiele, nichts verlässt das Gerät. Der Kauf laeuft ueber Google.
 const DATENSCHUTZ = [
-  ['1. Verantwortlicher', LEGAL.name + ', ' + LEGAL.address.replace(/\n/g, ', ') + ', E-Mail: ' + LEGAL.email],
+  ['1. Verantwortlicher', (LEGAL.address.startsWith(LEGAL.name) ? LEGAL.address : LEGAL.name + ', ' + LEGAL.address).replace(/\n/g, ', ') + ', E-Mail: ' + LEGAL.email],
   ['2. Daten auf deinem Gerät', 'Alle Spieldaten (Sessions, Statistiken, Einstellungen) werden ausschließlich lokal auf deinem Gerät gespeichert. ' + (isStore() ? 'Es gibt kein Konto und keine Online-Funktion: Spieldaten verlassen dein Gerät nicht.' : 'Ohne Registrierung verlässt kein Datum dein Gerät.')],
   isStore() ? ['3. Kauf über Google Play', 'Der Kauf und die Testwoche werden über dein Google-Konto abgewickelt. Dafür verbindet sich die App mit Google Play. Wir erhalten von Google weder Zahlungsdaten noch deine Kontodaten.'] : ['3. Account / Online-Spiele', 'Wenn du ein Konto anlegst oder Online-Matches spielst, werden Benutzername, Passwort-Hash, Match-Daten und Zeitstempel auf unserem Server (EU, Deutschland) gespeichert, um den Spielbetrieb zu ermöglichen.'],
   ['4. Kein Tracking, keine Werbung', 'Die App verwendet keine Analyse-Tools, keine Werbenetzwerke und keine Third-Party-Tracker.'],
@@ -39,8 +39,8 @@ export function renderLegal(view, arg) {
     el('p', { class: 'kicker' }, 'Rechtliches'),
     el('div', { class: 'panel' },
       el('h2', {}, 'Impressum'),
-      el('p', { style: 'margin:0 0 12px;font-size:14px;white-space:pre-wrap' }, LEGAL.name + '\n' + LEGAL.address),
-      ...IMPRESSUM.filter(([h]) => !/5 TMG/.test(h)).map(([h, t]) => el('div', { class: 'mt' }, el('h3', { style: 'font-size:13px;margin:0 0 4px' }, h), ...t.split('\n').map(l => el('p', { style: 'margin:0;font-size:14px;white-space:pre-wrap' }, l))))
+      el('p', { style: 'margin:0 0 12px;font-size:14px;white-space:pre-wrap' }, LEGAL.address.startsWith(LEGAL.name) ? LEGAL.address : (LEGAL.name + '\n' + LEGAL.address)),
+      ...IMPRESSUM.filter(([h]) => !/5 DDG/.test(h)).map(([h, t]) => el('div', { class: 'mt' }, el('h3', { style: 'font-size:13px;margin:0 0 4px' }, h), ...t.split('\n').map(l => el('p', { style: 'margin:0;font-size:14px;white-space:pre-wrap' }, l))))
     ),
     el('div', { class: 'panel' },
       el('h2', {}, 'Datenschutzerklärung'),

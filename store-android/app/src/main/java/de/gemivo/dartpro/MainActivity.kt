@@ -1,10 +1,10 @@
 package de.gemivo.dartpro
 
-import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.preference.PreferenceManager
 import android.view.View
 import android.view.WindowManager
 import android.webkit.CookieManager
@@ -14,7 +14,13 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -31,34 +37,46 @@ import org.json.JSONObject
 /**
  * DartPro (Play Store): WebView auf die Store-Website (hinter dem Cookie-Tor) plus
  * Google-Play-Billing. Die Seite spricht ueber window.DartProNative mit uns:
- *   getState()  -> {"premium":bool,"trial":bool,"trialEndsAt":ms,"price":"4,99 €"}
- *   purchase()  -> Play-Dialog fuer den Einmalkauf dartpro_premium
- *   restore()   -> Kauf wiederherstellen
+ *   getState()      -> {"premium":bool,"trial":bool,"trialEndsAt":ms,"price":"4,99 €"}
+ *   purchase()      -> Play-Dialog fuer den Einmalkauf dartpro_premium
+ *   restore()       -> Kauf wiederherstellen
+ *   setTheme(mode)  -> "light" | "dark" fuer Systemleisten & Hintergrund
  * und wir schicken jeden neuen Stand per window.__dartproLicense("<json>").
  * Lizenz: 7 Tage Testwoche ab erstem Start, danach freigeschaltet nur mit Kauf.
  */
 class MainActivity : AppCompatActivity() {
+    private lateinit var root: FrameLayout
     private lateinit var web: WebView
     private lateinit var billing: Billing
-    private lateinit var prefs: android.content.SharedPreferences
+    private lateinit var prefs: SharedPreferences
 
     private val host: String get() = BuildConfig.STORE_HOST
     private val startUrl: String get() = "https://$host/?src=app"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        prefs = getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
         if (!prefs.contains(KEY_FIRST_LAUNCH)) {
             // Testwoche beginnt mit der Installation (pro Geraet einmal, Kauf bleibt an das Play-Konto gebunden)
             val first = try { packageManager.getPackageInfo(packageName, 0).firstInstallTime } catch (e: Exception) { System.currentTimeMillis() }
             prefs.edit().putLong(KEY_FIRST_LAUNCH, first).apply()
         }
 
+        // Edge-to-Edge fuer Android 15/16 (targetSdk 36) sauber mit Display-Cutout & System-Insets
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+
         // Tor-Cookie: nur die App kennt das Geheimnis (in der APK, nicht auf dem Server-Web)
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
         cm.setCookie("https://$host", "dartpro_app=${BuildConfig.STORE_SECRET}; Path=/; Secure; Max-Age=315360000; SameSite=Lax")
+        cm.flush()
 
+        root = FrameLayout(this)
         web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true
@@ -71,7 +89,6 @@ class MainActivity : AppCompatActivity() {
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setSupportMultipleWindows(false)
         }
-        web.setBackgroundColor(0xFF0C1712.toInt())
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.isVerticalScrollBarEnabled = false
         web.isHorizontalScrollBarEnabled = false
@@ -82,7 +99,7 @@ class MainActivity : AppCompatActivity() {
                 val u = req.url
                 if (u.scheme == "https" && u.host == host) return false
                 if (u.scheme == "about" && u.host == null && u.path == "blank") return false
-                try { startActivity(Intent(Intent.ACTION_VIEW, u)); } catch (e: Exception) { }
+                try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (e: Exception) { }
                 return true
             }
 
@@ -103,17 +120,57 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setContentView(web)
+        root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+
+        setContentView(root)
+        applyTheme(prefs.getString(KEY_THEME, "dark") == "light")
+        ViewCompat.requestApplyInsets(root)
+
+        // Moderne Zurueck-Steuerung (Android 16 / targetSdk 36): erst Web-Routing fragen, sonst App schliessen
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                web.evaluateJavascript("(function(){try{return !!window.__dartproBack?!!window.__dartproBack():false}catch(e){return false}})()") { r ->
+                    if (r != "true") {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            }
+        })
+
         billing = Billing(this)
         if (savedInstanceState == null) web.loadUrl(startUrl) else web.restoreState(savedInstanceState)
     }
 
+    private fun applyTheme(light: Boolean) {
+        val bg = if (light) COLOR_LIGHT_BG else COLOR_DARK_BG
+        root.setBackgroundColor(bg)
+        web.setBackgroundColor(bg)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = bg
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = bg
+        val ctl = WindowInsetsControllerCompat(window, root)
+        ctl.isAppearanceLightStatusBars = light
+        ctl.isAppearanceLightNavigationBars = light
+    }
+
     /** Kein Netz: eigener Hinweis, keine Browser-Fehlerseite. Ein Tipp startet neu. */
     private fun showOffline() {
-        val html = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport"content="width=device-width,initial-scale=1,viewport-fit=cover">
+        val html = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0;min-height:100vh;background:#0c1712;color:#f3ecd9;font:17px/1.5 -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}
 div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0 24px}button{min-height:48px;padding:0 28px;border:0;border-radius:12px;background:#c9ab72;color:#1c1a12;font:600 17px system-ui}</style></head>
-<body><div><h1>Keine Verbindung</h1><p>DartPro braucht beim Start eine Internetverbindung.</p><button onclick="location.replace('$startUrl')">Erneut versuchen</button></div></body></html>"""
+<body><div><h1>Keine Verbindung</h1><p>DartPro braucht beim Start eine Internetverbindung.</p><button onclick="location.replace()">Erneut versuchen</button></div></body></html>"""
         web.loadDataWithBaseURL("https://$host/offline", html, "text/html", "utf-8", null)
     }
 
@@ -137,20 +194,6 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         super.onDestroy()
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // Die Seite regelt "Zurueck" selbst (Routing/Navi); siehe shouldBack().
-        // Die Seite antwortet mit "true" (JSON-Boolean), wenn sie sich selbst zurueck geblättert hat
-        // (StartLeiste bleibt sichtbar, Spiel -> Start). Auf dem Start: App beenden. Den Webview-Verlauf
-        // bewusst NICHT nutzen, sonst springt Zurueck auf dem Start in alte Tabs zurueck.
-        web.evaluateJavascript("(function(){try{return !!window.__dartproBack?!!window.__dartproBack():false}catch(e){return false}})()") { r ->
-            when {
-                r == "true" -> Unit
-                else -> super.onBackPressed()
-            }
-        }
-    }
-
     // ---------------------------------------------------------------- Lizenz
 
     private fun stateJson(): String {
@@ -168,7 +211,6 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
 
     private fun pushState() {
         if (!::web.isInitialized || web.parent == null) return
-        // JSONObject.quote liefert ein JS-Zeichenfolgen-Literal (escapte JSON als Text)
         web.evaluateJavascript("window.__dartproLicense&&window.__dartproLicense(${JSONObject.quote(stateJson())})", null)
     }
 
@@ -187,6 +229,13 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         }
 
         @JavascriptInterface
+        fun setTheme(mode: String) {
+            val light = mode == "light"
+            prefs.edit().putString(KEY_THEME, if (light) "light" else "dark").apply()
+            runOnUiThread { applyTheme(light) }
+        }
+
+        @JavascriptInterface
         fun openUrl(url: String) {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
         }
@@ -198,25 +247,47 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         private var client: BillingClient? = null
         private var product: ProductDetails? = null
         private var pending = false
+        private var connecting = false
 
-        fun connect() {
-            if (client != null) return
-            val c = BillingClient.newBuilder(act).setListener(this).enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()).build()
+        fun connect(onReady: (() -> Unit)? = null) {
+            val existing = client
+            if (existing != null && existing.isReady) {
+                onReady?.invoke()
+                return
+            }
+            if (connecting) return
+            connecting = true
+            val c = existing ?: BillingClient.newBuilder(act)
+                .setListener(this)
+                .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .build()
             client = c
             c.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(r: BillingResult) {
+                    connecting = false
                     if (r.responseCode != BillingClient.BillingResponseCode.OK) return
                     queryProduct()
                     refresh()
+                    onReady?.invoke()
                 }
-                override fun onBillingServiceDisconnected() { }
+                override fun onBillingServiceDisconnected() {
+                    connecting = false
+                }
             })
         }
 
         private fun queryProduct() {
             val c = client ?: return
+            if (!c.isReady) return
             c.queryProductDetailsAsync(
-                QueryProductDetailsParams.newBuilder().setProductList(listOf(QueryProductDetailsParams.Product.newBuilder().setProductId(BuildConfig.PREMIUM_PRODUCT).setProductType(BillingClient.ProductType.INAPP).build())).build()
+                QueryProductDetailsParams.newBuilder().setProductList(
+                    listOf(
+                        QueryProductDetailsParams.Product.newBuilder()
+                            .setProductId(BuildConfig.PREMIUM_PRODUCT)
+                            .setProductType(BillingClient.ProductType.INAPP)
+                            .build()
+                    )
+                ).build()
             ) { r, list ->
                 if (r.responseCode != BillingClient.BillingResponseCode.OK || list.isNullOrEmpty()) return@queryProductDetailsAsync
                 product = list[0]
@@ -227,12 +298,14 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
 
         /** Kaufstand pruefen (Start, Resume, nach Kauf): der Play-Konto-Stand ist die Wahrheit. */
         fun refresh() {
-            val c = client ?: return
-            if (!c.isReady) return
+            val c = client
+            if (c == null || !c.isReady) {
+                connect()
+                return
+            }
             c.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()) { r, purchases ->
                 if (r.responseCode != BillingClient.BillingResponseCode.OK) return@queryPurchasesAsync
                 val owned = purchases.any { p -> p.purchaseState == Purchase.PurchaseState.PURCHASED && p.products.contains(BuildConfig.PREMIUM_PRODUCT) }
-                // nicht abgeschlossene Kaufs sofort fertigstellen
                 for (p in purchases) {
                     if (p.purchaseState == Purchase.PurchaseState.PURCHASED && !p.isAcknowledged) {
                         c.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(p.purchaseToken).build()) { }
@@ -241,7 +314,6 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
                 val changed = owned != act.prefs.getBoolean(KEY_PREMIUM, false)
                 if (owned && changed) act.prefs.edit().putBoolean(KEY_PREMIUM, true).apply()
                 if (act.prefs.getBoolean(KEY_PREMIUM, false) && !owned) {
-                    // Kauf zurueckerstattet/entfernt: Sperre wieder aktiv
                     act.prefs.edit().putBoolean(KEY_PREMIUM, false).apply()
                 }
                 act.runOnUiThread { act.pushState() }
@@ -249,12 +321,27 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         }
 
         fun purchase() {
-            val p = product ?: run { act.toast("Google Play ist gerade nicht erreichbar. Bitte spaeter noch einmal."); return }
+            val c = client
+            if (c == null || !c.isReady) {
+                connect()
+                act.toast("Google Play wird verbunden. Bitte gleich noch einmal tippen.")
+                return
+            }
+            val p = product ?: run {
+                queryProduct()
+                act.toast("Google Play ist gerade nicht erreichbar. Bitte spaeter noch einmal.")
+                return
+            }
             if (pending) return
             pending = true
-            val res = client?.launchBillingFlow(act, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(p).build())).build())
-            if (res == null || res.responseCode != BillingClient.BillingResponseCode.OK) {
-                // kein Rueckruf vom Play-Dialog -> Sperre wieder loesen, sonst bleibt der Knopf tot
+            val res = c.launchBillingFlow(
+                act,
+                BillingFlowParams.newBuilder()
+                    .setProductDetailsParamsList(
+                        listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(p).build())
+                    ).build()
+            )
+            if (res.responseCode != BillingClient.BillingResponseCode.OK) {
                 pending = false
                 act.toast("Kauf nicht moeglich (Google Play). Bitte spaeter noch einmal.")
             }
@@ -279,6 +366,7 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         fun close() {
             try { client?.endConnection() } catch (e: Exception) { }
             client = null
+            connecting = false
         }
     }
 
@@ -291,5 +379,8 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         private const val KEY_FIRST_LAUNCH = "first_launch"
         private const val KEY_PREMIUM = "premium_owned"
         private const val KEY_PRICE = "price_label"
+        private const val KEY_THEME = "ui_theme"
+        private const val COLOR_DARK_BG = 0xFF0C1712.toInt()
+        private const val COLOR_LIGHT_BG = 0xFFF6F1E4.toInt()
     }
 }

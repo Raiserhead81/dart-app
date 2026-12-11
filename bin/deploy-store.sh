@@ -21,7 +21,7 @@ rs --delete --exclude .well-known build/store/www/ "$SERVER:/var/www/dart-store/
 # Landing-Seite fuer Browser + Store-APK (oeffentlich unter /download/)
 rs --exclude .well-known build/store/www/ "$SERVER:/var/www/dart-store/"
 $SSHO "mkdir -p /var/www/dart-store-download"
-rs store-site/landing.html "$SERVER:/var/www/dart-store/landing.html"
+rs store-site/landing.html store-site/datenschutz.html store-site/impressum.html "$SERVER:/var/www/dart-store/"
 [ -f dist-playstore/dartpro-1.0.0-playstore.apk ] && rs dist-playstore/dartpro-1.0.0-playstore.apk "$SERVER:/var/www/dart-store-download/dartpro-1.0.0.apk"
 
 # 1) Zertifikat (einmalig): HTTP-Block nur fuer ACME, dann certbot --redirect
@@ -46,7 +46,11 @@ set -euo pipefail
 test -s /tmp/dart-store-gate.conf && mv /tmp/dart-store-gate.conf /etc/nginx/conf.d/dart-store-gate.conf
 ln -sf /etc/nginx/sites-available/$HOST.conf /etc/nginx/sites-enabled/$HOST.conf
 nginx -t && systemctl reload nginx
-curl -s -o /dev/null -w "ohne Cookie: %{http_code}\n" https://$HOST/
+curl -s -o /dev/null -w "Landing (/):     %{http_code}\n" https://$HOST/
+curl -s -o /dev/null -w "Datenschutz:     %{http_code}\n" https://$HOST/datenschutz
+curl -s -o /dev/null -w "Privacy (EN):    %{http_code}\n" https://$HOST/privacy
+curl -s -o /dev/null -w "Impressum:       %{http_code}\n" https://$HOST/impressum
+curl -s -o /dev/null -w "App-JS o.Cookie: %{http_code} (soll 404)\n" https://$HOST/js/app.js
 curl -s -o /dev/null -w "mit Cookie:  %{http_code}\n" -H "Cookie: dartpro_app=$SECRET" https://$HOST/
 curl -s -o /dev/null -w "Stimm-Manifest: %{http_code} " -H "Cookie: dartpro_app=$SECRET" https://$HOST/caller/manifest.json; curl -s -H "Cookie: dartpro_app=$SECRET" https://$HOST/caller/manifest.json | head -c 80; echo
 EOF

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DartPro für Android · Dart-Scorer mit TV-Caller</title>
+<meta name="description" content="DartPro für Android: X01, Cricket und mehr mit echtem Caller. 7 Tage kostenlos testen, dann einmalig 4,99 €. Keine Werbung, kein Abo. Eine App aus der gemivo-Welt.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1712">
+<link rel="icon" href="/icons/icon-512.png">
+<link rel="canonical" href="https://dart-store.gemivo.de/">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#0c1712;color:#f3ecd9;font:17px/1.55 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+  a{color:#c9ab72}
+  .wrap{max-width:520px;margin:0 auto;padding:28px 22px 48px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#c9ab72}
+  .brand a{color:#c9ab72;text-decoration:none}
+  .logo{width:84px;height:84px;border-radius:22px;display:block;margin:40px 0 18px}
+  h1{font-size:40px;line-height:1.08;margin:0 0 14px;letter-spacing:-.02em;font-weight:750}
+  .lead{color:#b9b2a0;margin:0 0 28px;font-size:18px}
+  .cta{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border:0;border-radius:14px;background:#c9ab72;color:#1c1a12;font:700 17px system-ui;text-decoration:none}
+  .btn.ghost{background:transparent;color:#f3ecd9;border:1px solid #3a473e}
+  .note{font-size:14px;color:#8f8a7c;text-align:center;margin:0 0 30px}
+  ul{list-style:none;padding:0;margin:0 0 30px}
+  li{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid #1e2a23}
+  li svg{flex:none;width:22px;height:22px;margin-top:2px}
+  li b{display:block;font-size:16px}
+  li span{color:#b9b2a0;font-size:15px}
+  .foot{border-top:1px solid #1e2a23;padding-top:18px;font-size:14px;color:#8f8a7c;display:flex;flex-wrap:wrap;gap:6px 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="https://gemivo.de/store/welt.html">gemivo-Welt</a><span style="color:#5f6a61">/</span><span>DartPro</span></div>
+  <img class="logo" src="/icons/icon-512.png" alt="DartPro" width="84" height="84">
+  <h1>DartPro für Android</h1>
+  <p class="lead">Der Dart-Scorer mit eigenem TV-Caller. Zum Spielen, zum Auswerten, zum Besserwerden.</p>
+
+  <div class="cta">
+    <a class="btn" href="/download/dartpro-1.0.0.apk" download>Android-App laden (APK)</a>
+  </div>
+  <p class="note">7 Tage kostenlos testen, danach einmalig 4,99 €. Kein Abo, keine Werbung.</p>
+
+  <ul>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><div><b>X01, Cricket, Cut-Throat, Halve-It, Killer</b><span>Bis zu 4 Spieler, echte Regeln: der Starter wechselt jedes Leg.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><path d="M4 14c3-6 5 6 8 0s5 6 8 0"/></svg><div><b>Caller wie im Fernsehen</b><span>Jeden Wurf, 180, Game Shot und No Score in echter Studio-Stimme.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><path d="M5 19V9m7 10V5m7 14v-6"/></svg><div><b>Statistik, die was sagt</b><span>Dreierschnitt, Doppel-Quote, Trefferbild und ein Trainingsplan für die Woche.</span></div></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><div><b>Bleibt auf deinem Handy</b><span>Kein Konto, keine Werbung, keine Tracker.</span></div></li>
+  </ul>
+
+  <p style="margin:0 0 30px;color:#b9b2a0">Du spielst lieber am Laptop oder mit Freunden online? <a href="https://dart.gemivo.de">DartPro im Browser</a> ist kostenlos und läuft auf jedem Gerät.</p>
+
+  <div class="foot">
+    <span>Eine App aus der gemivo-Welt, gemacht in Lübeck.</span>
+    <a href="https://gemivo.de/impressum.php">Impressum</a>
+    <a href="https://gemivo.de/datenschutz.php">Datenschutz</a>
+  </div>
+</div>
+</body>
+</html>

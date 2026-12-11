@@ -13,13 +13,13 @@ val cookieSecret: String = Regex("\"cookieSecret\"\\s*:\\s*\"([^\"]+)\"").find(r
 
 android {
     namespace = "de.gemivo.dartpro"
-    compileSdk = 35
+    compileSdk = 36
     buildFeatures { buildConfig = true }
 
     defaultConfig {
         applicationId = "de.gemivo.dartpro"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         buildConfigField("String", "STORE_HOST", "\"dart-store.gemivo.de\"")
