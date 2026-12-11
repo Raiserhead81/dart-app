@@ -62,7 +62,7 @@ export function isVoiceSetComplete(id) {
   return !e || e.complete !== false;
 }
 
-const CLIPV = '20261211-180d'; // Cache-Bust: 180er Ally-Pally Scream (Kay-Freigabe Nr. 7)
+const CLIPV = '20261211-180e'; // Cache-Bust: 180er Stereo WM-Jubel (Kay-Freigabe G1)
 function clipUrlFor(set, kind, a, b, forceLang) {
   if (!set || set === DEVICE_SET) return null;
   const lang = forceLang || (settings.lang === 'de' ? 'de' : 'en');
