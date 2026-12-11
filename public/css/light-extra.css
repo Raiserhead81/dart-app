@@ -33,3 +33,23 @@
 :where(html.light) .view-game .checkout-banner { background: linear-gradient(90deg, rgba(133,98,31,.14), var(--card) 55%); }
 :where(html.light) .view-game .checkout-banner .co-label, :where(html.light) .view-game .checkout-banner .co-main, :where(html.light) .mb-avg b { color: #85621f !important; }
 :where(html.light) .view-game .checkout-banner .co-alt { color: #44503f !important; }
+
+/* ===== DESIGN-CHECK 11.12.: Hell-Design Feinschliff ===== */
+:where(html.light) .view .spinput input {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 10px 0 !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+  color: #15271d !important;
+}
+:where(html.light) .rail {
+  background: #fbf6ea !important;
+  border-top: 1px solid #dfd3b8 !important;
+}
+:where(html.light) .rail a { color: #475443 !important; }
+:where(html.light) .rail a .ic { color: #475443 !important; }
+:where(html.light) .rail a.active { color: #1a160c !important; }
+:where(html.light) .rail a.active .ic, :where(html.light) .rail a.active span { color: #1a160c !important; }
+:where(html.light) .tile-sub { color: #546251 !important; }

@@ -5,125 +5,383 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Datenschutzerklärung &amp; Privacy Policy · DartPro</title>
 <meta name="description" content="Datenschutzerklärung und Privacy Policy für die Android-App DartPro (de.gemivo.dartpro). Alle Spieldaten bleiben lokal auf dem Gerät. Keine Werbung, keine Tracker.">
-<meta name="theme-color" content="#0c1712">
+<meta name="theme-color" content="#0b1611">
 <link rel="icon" href="/icons/icon-512.png">
 <link rel="canonical" href="https://dart-store.gemivo.de/datenschutz">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:#0c1712;color:#f3ecd9;font:16px/1.62 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-  a{color:#c9ab72;text-underline-offset:3px}
-  .wrap{max-width:720px;margin:0 auto;padding:28px 22px 56px}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#c9ab72;text-decoration:none}
-  .brand img{width:28px;height:28px;border-radius:7px}
-  .lang{display:flex;gap:8px}
-  .lang a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid #2b3a31;color:#f3ecd9;text-decoration:none;font-size:14px;font-weight:600}
-  .lang a:hover{border-color:#c9ab72;color:#c9ab72}
-  h1{font-size:32px;line-height:1.15;margin:0 0 8px;letter-spacing:-.015em}
-  .meta{color:#9ca195;font-size:14px;margin:0 0 24px}
-  .summary{background:#13231b;border:1px solid #283a30;border-radius:16px;padding:18px 20px;margin:0 0 28px}
-  .summary strong{color:#c9ab72;display:block;margin-bottom:6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
-  .summary p{margin:0;color:#e5decb}
-  .card{background:#111f18;border:1px solid #223229;border-radius:16px;padding:22px 22px 10px;margin-bottom:24px}
-  h2{font-size:21px;margin:0 0 14px;color:#f3ecd9}
-  h3{font-size:15px;margin:18px 0 6px;color:#c9ab72}
-  p{margin:0 0 12px;color:#d8d1be}
-  ul{margin:0 0 14px;padding-left:20px;color:#d8d1be}
-  li{margin-bottom:6px}
-  hr{border:0;border-top:1px solid #223229;margin:34px 0}
-  .foot{border-top:1px solid #1e2a23;padding-top:18px;font-size:14px;color:#8f8a7c;display:flex;flex-wrap:wrap;gap:8px 18px}
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0b1611;
+    --card: #12221a;
+    --card-hi: #162920;
+    --line: #23382c;
+    --line-gold: rgba(214, 182, 118, 0.36);
+    --ink: #faf4e4;
+    --ink-2: #e6dfd0;
+    --muted: #aab2a1;
+    --gold: #d6b676;
+    --gold-hi: #f1d99f;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 65% 38% at 80% 0%, rgba(28, 60, 44, 0.55), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font: 16.5px/1.68 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold-hi); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 6px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+    background: rgba(214, 182, 118, 0.12);
+    border: 1px solid rgba(214, 182, 118, 0.24);
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--gold-hi);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Topbar */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand img {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+  .brand-name {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--gold-hi);
+  }
+  .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .pill.active, .pill:hover { border-color: var(--gold); color: var(--gold-hi); }
+
+  /* Header */
+  .page-head {
+    padding: 40px 0 32px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 36px;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(32px, 4.2vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.025em;
+    font-weight: 800;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .meta { color: var(--muted); font-size: 15px; margin: 0; }
+
+  /* 2-Spalten Editorial Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    padding-bottom: 48px;
+  }
+  .aside { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .summary-card {
+    background: linear-gradient(180deg, var(--card-hi), var(--card));
+    border: 1px solid var(--line-gold);
+    border-radius: 18px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .summary-card::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold-hi), var(--gold));
+  }
+  .summary-card strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--gold-hi);
+    margin-bottom: 10px;
+  }
+  .summary-card p { margin: 0 0 16px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .checks { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 9px; }
+  .checks li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14.5px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .checks svg { width: 17px; height: 17px; color: var(--gold-hi); flex: none; }
+
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 20px;
+  }
+  .toc-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .toc a {
+    display: block;
+    padding: 6px 0;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .toc a:last-child { border-bottom: 0; }
+  .toc a:hover { color: var(--gold-hi); }
+
+  /* Hauptspalte */
+  .doc { display: flex; flex-direction: column; gap: 22px; }
+  .block {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px 28px;
+  }
+  .sec-num {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .block h2 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .block h3 {
+    font-size: 16px;
+    margin: 20px 0 8px;
+    color: var(--gold-hi);
+    font-weight: 750;
+  }
+  .block p { margin: 0 0 12px; color: var(--ink-2); }
+  .block p:last-child { margin-bottom: 0; }
+  .block ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
+  .block li { margin-bottom: 8px; }
+
+  .en-divider {
+    margin: 14px 0 4px;
+    padding: 20px 28px;
+    border-radius: 16px;
+    background: rgba(214, 182, 118, 0.08);
+    border: 1px solid var(--line-gold);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .en-divider h2 { margin: 0; font-size: 24px; color: var(--ink); }
+  .en-divider span { font-size: 14px; color: var(--gold-hi); font-weight: 650; }
+
+  /* Footer */
+  .foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 24px 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+  .foot-links a { color: var(--ink-2); text-decoration: none; }
+  .foot-links a:hover { color: var(--gold-hi); }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; gap: 24px; }
+    .aside { position: static; }
+    .block { padding: 22px 20px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <a class="brand" href="/"><img src="/icons/icon-512.png" alt="DartPro">DartPro</a>
-    <nav class="lang" aria-label="Sprache / Language">
-      <a href="#de">Deutsch</a>
-      <a href="#en">English</a>
+  <header class="nav">
+    <a class="brand" href="/">
+      <img src="/icons/icon-512.png" alt="DartPro Logo" width="42" height="42">
+      <span class="brand-name">DartPro</span>
+    </a>
+    <nav class="nav-right" aria-label="Sprache und Navigation">
+      <a class="pill active" href="#de">Deutsch</a>
+      <a class="pill" href="#en">English</a>
+      <a class="pill" href="/">← Zur App</a>
     </nav>
+  </header>
+
+  <section class="page-head" id="de">
+    <span class="kicker">Rechtliches · DSGVO &amp; Google Play</span>
+    <h1>Datenschutzerklärung</h1>
+    <p class="meta">App: DartPro (Paketname <code>de.gemivo.dartpro</code>) · Stand: Dezember 2026</p>
+  </section>
+
+  <div class="layout">
+    <aside class="aside">
+      <div class="summary-card">
+        <strong>Kurzfassung</strong>
+        <p>DartPro sammelt keine persönlichen Daten, zeigt keine Werbung und nutzt keine Tracking-Dienste. Alle Spiele, Profile und Statistiken bleiben lokal auf deinem Gerät.</p>
+        <ul class="checks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Keine Datenerhebung</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Keine Werbung &amp; kein Tracking</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Kein Benutzerkonto nötig</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>100 % lokal auf dem Handy</li>
+        </ul>
+      </div>
+
+      <nav class="toc" aria-label="Inhalt">
+        <div class="toc-title">Inhalt</div>
+        <a href="#de-1">01 · Verantwortlicher</a>
+        <a href="#de-2">02 · Datenverarbeitung in DartPro</a>
+        <a href="#de-3">03 · Keine Werbung, kein Tracking</a>
+        <a href="#de-4">04 · Speicherdauer &amp; Löschung</a>
+        <a href="#de-5">05 · Deine Rechte nach DSGVO</a>
+        <a href="#en">English Privacy Policy →</a>
+      </nav>
+    </aside>
+
+    <main class="doc">
+      <section class="block" id="de-1">
+        <span class="sec-num">Abschnitt 01</span>
+        <h2>Verantwortlicher</h2>
+        <p><strong>Kay Conrad</strong><br>Fleischhauerstraße 2<br>23552 Lübeck, Deutschland<br>E-Mail: <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a></p>
+      </section>
+
+      <section class="block" id="de-2">
+        <span class="sec-num">Abschnitt 02</span>
+        <h2>Welche Daten verarbeitet DartPro?</h2>
+
+        <h3>2.1 Lokale Spieldaten auf deinem Gerät</h3>
+        <p>Alle Eingaben in der App – etwa Spielernamen, Spielstände, Statistiken, Trainingsfortschritte sowie Design- und Stimm-Einstellungen – werden ausschließlich lokal auf deinem Endgerät gespeichert (WebView-Speicher / Android SharedPreferences). Es gibt kein Benutzerkonto, keinen Cloud-Sync und keine Übertragung dieser Daten an uns oder Dritte.</p>
+
+        <h3>2.2 Technische Auslieferung der App-Oberfläche &amp; Sprachansagen</h3>
+        <p>Die Android-App lädt ihre Oberfläche und die Studio-Sprachclips des Callers verschlüsselt (HTTPS) von unserem Server <code>dart-store.gemivo.de</code> (Serverstandort: Deutschland, EU). Dabei fallen technisch bedingt kurzfristig Server-Zugriffsdaten (IP-Adresse, Zeitstempel, angefragte Datei, Statuscode) an, die ausschließlich zur technischen Auslieferung und Absicherung des Betriebs dienen (Art. 6 Abs. 1 lit. f DSGVO) und nicht mit Personen oder Spieldaten zusammengeführt werden.</p>
+
+        <h3>2.3 Testwoche &amp; Einmalkauf über Google Play</h3>
+        <p>DartPro bietet eine kostenlose 7-tägige Testwoche und danach eine einmalige Freischaltung (<code>dartpro_premium</code>, kein Abo). Die Zahlungs- und Lizenzabwicklung erfolgt ausschließlich über Google Play Billing (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Dabei prüft die App über die Google Play Billing-Schnittstelle lediglich, ob die Freischaltung für dein Google-Konto vorliegt. Wir erhalten weder Zahlungsdaten noch deinen Namen oder deine E-Mail-Adresse von Google. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Datenschutzhinweise von Google: <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p>
+      </section>
+
+      <section class="block" id="de-3">
+        <span class="sec-num">Abschnitt 03</span>
+        <h2>Keine Werbung, kein Tracking, keine Weitergabe</h2>
+        <ul>
+          <li>Keine Werbenetzwerke und keine personalisierte Werbung</li>
+          <li>Keine Analyse-, Telemetrie- oder Crash-Tracking-SDKs von Drittanbietern</li>
+          <li>Keine Standort-, Kamera-, Mikrofon-, Kontakt- oder Telefonbuch-Berechtigungen</li>
+          <li>Kein Verkauf und keine Weitergabe von Daten an Dritte</li>
+        </ul>
+      </section>
+
+      <section class="block" id="de-4">
+        <span class="sec-num">Abschnitt 04</span>
+        <h2>Speicherdauer &amp; Datenlöschung</h2>
+        <p>Da alle Spieldaten ausschließlich lokal auf deinem Gerät liegen, hast du jederzeit die volle Kontrolle. Du kannst sämtliche lokalen Daten in der App unter <em>Profil → Daten löschen</em> entfernen, den App-Speicher in den Android-Einstellungen leeren oder die App deinstallieren. Da wir serverseitig kein Konto und keine Spieldaten speichern, müssen keine Serverdaten gelöscht werden. Anfragen per E-Mail löschen wir, sobald dein Anliegen erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
+      </section>
+
+      <section class="block" id="de-5">
+        <span class="sec-num">Abschnitt 05</span>
+        <h2>Deine Rechte nach DSGVO</h2>
+        <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z. B. ULD Schleswig-Holstein). Schreib uns dazu einfach an <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a>.</p>
+      </section>
+
+      <div class="en-divider" id="en" lang="en">
+        <h2>Privacy Policy – DartPro</h2>
+        <span>Package: de.gemivo.dartpro · December 2026</span>
+      </div>
+
+      <section class="block" lang="en">
+        <span class="sec-num">English Version</span>
+        <h2>In Short &amp; Data Processing</h2>
+        <p>DartPro does not collect personal data, does not display ads, and uses no third-party analytics or tracking SDKs. All match scores, player names, statistics, and preferences stay strictly local on your device.</p>
+
+        <h3>1. Data Controller</h3>
+        <p>Kay Conrad · Fleischhauerstraße 2 · 23552 Lübeck, Germany · Email: <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a></p>
+
+        <h3>2. Local Game Data</h3>
+        <p>All scores, player names, training history, statistics, and settings are stored exclusively on your device. DartPro requires no account and never transmits your game data to our servers or any third party.</p>
+
+        <h3>3. App Assets &amp; Voice Clips</h3>
+        <p>The Android app loads its UI assets and studio caller voice clips over HTTPS from our EU server <code>dart-store.gemivo.de</code> (hosted in Germany). Standard technical web server access logs (IP address, timestamp, requested resource, HTTP status) are processed solely to deliver the content and protect server security (GDPR Art. 6(1)(f)) and are never linked to user profiles or game data.</p>
+
+        <h3>4. Free Trial &amp; One-Time Purchase via Google Play</h3>
+        <p>DartPro includes a 7-day free trial followed by an optional one-time in-app unlock (<code>dartpro_premium</code>, no subscription). Billing and purchase verification are handled solely by Google Play Billing (Google Ireland Limited / Google LLC). The app only checks purchase status via the Play Billing API; we never receive your payment details, name, or Google account email. See Google&apos;s Privacy Policy at <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p>
+
+        <h3>5. Data Deletion &amp; GDPR Rights</h3>
+        <p>You can delete all local data at any time via <em>Profile → Delete data</em> inside the app, by clearing app storage in Android settings, or by uninstalling DartPro. Under the GDPR you have the right to access, rectify, erase, or restrict processing of your personal data and to lodge a complaint with a supervisory authority. Contact: <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a>.</p>
+      </section>
+    </main>
   </div>
 
-  <section id="de">
-    <h1>Datenschutzerklärung – DartPro</h1>
-    <p class="meta">App: DartPro (Paketname: <code>de.gemivo.dartpro</code>) · Stand: Dezember 2026</p>
-
-    <div class="summary">
-      <strong>Kurzfassung</strong>
-      <p>DartPro sammelt keine persönlichen Daten, zeigt keine Werbung und verwendet keine Analyse- oder Tracking-Dienste. Alle Spiele, Spielerprofile, Statistiken und Einstellungen bleiben ausschließlich lokal auf deinem Gerät.</p>
+  <footer class="foot">
+    <div class="foot-links">
+      <a href="/">← Zurück zu DartPro</a>
+      <a href="/impressum">Impressum</a>
     </div>
-
-    <div class="card">
-      <h2>1. Verantwortlicher</h2>
-      <p>Kay Conrad<br>Fleischhauerstraße 2<br>23552 Lübeck, Deutschland<br>E-Mail: <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a></p>
-
-      <h2>2. Welche Daten verarbeitet DartPro?</h2>
-      <h3>2.1 Lokale Spieldaten auf deinem Gerät</h3>
-      <p>Alle Eingaben in der App – etwa Spielernamen, Spielstände, Statistiken, Trainingsfortschritte sowie Design- und Stimm-Einstellungen – werden ausschließlich lokal auf deinem Endgerät gespeichert (WebView-Speicher / Android SharedPreferences). Es gibt kein Benutzerkonto, keinen Cloud-Sync und keine Übertragung dieser Daten an uns oder Dritte.</p>
-
-      <h3>2.2 Technische Auslieferung der App-Oberfläche &amp; Sprachansagen</h3>
-      <p>Die Android-App lädt ihre Oberfläche und die Studio-Sprachclips des Callers verschlüsselt (HTTPS) von unserem Server <code>dart-store.gemivo.de</code> (Serverstandort: Deutschland, EU). Dabei fallen technisch bedingt kurzfristig Server-Zugriffsdaten (IP-Adresse, Zeitstempel, angefragte Datei, Statuscode) an, die ausschließlich zur technischen Auslieferung und Absicherung des Betriebs dienen (Art. 6 Abs. 1 lit. f DSGVO) und nicht mit Personen oder Spieldaten zusammengeführt werden.</p>
-
-      <h3>2.3 Testwoche &amp; Einmalkauf über Google Play</h3>
-      <p>DartPro bietet eine kostenlose 7-tägige Testwoche und danach eine einmalige Freischaltung (<code>dartpro_premium</code>, kein Abo). Die Zahlungs- und Lizenzabwicklung erfolgt ausschließlich über Google Play Billing (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Dabei prüft die App über die Google Play Billing-Schnittstelle lediglich, ob die Freischaltung für dein Google-Konto vorliegt. Wir erhalten weder Zahlungsdaten noch deinen Namen oder deine E-Mail-Adresse von Google. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Datenschutzhinweise von Google: <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p>
-
-      <h2>3. Keine Werbung, kein Tracking, keine Weitergabe</h2>
-      <ul>
-        <li>Keine Werbenetzwerke und keine personalisierte Werbung</li>
-        <li>Keine Analyse-, Telemetrie- oder Crash-Tracking-SDKs von Drittanbietern</li>
-        <li>Keine Standort-, Kamera-, Mikrofon-, Kontakt- oder Telefonbuch-Berechtigungen</li>
-        <li>Kein Verkauf und keine Weitergabe von Daten an Dritte</li>
-      </ul>
-
-      <h2>4. Speicherdauer &amp; Datenlöschung</h2>
-      <p>Da alle Spieldaten ausschließlich lokal auf deinem Gerät liegen, hast du jederzeit die volle Kontrolle. Du kannst sämtliche lokalen Daten in der App unter <em>Profil → Daten löschen</em> entfernen, den App-Speicher in den Android-Einstellungen leeren oder die App deinstallieren. Da wir serverseitig kein Konto und keine Spieldaten speichern, müssen keine Serverdaten gelöscht werden. Anfragen per E-Mail löschen wir, sobald dein Anliegen erledigt ist und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.</p>
-
-      <h2>5. Deine Rechte nach DSGVO</h2>
-      <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde (z. B. ULD Schleswig-Holstein). Schreib uns dazu einfach an <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a>.</p>
-    </div>
-  </section>
-
-  <hr>
-
-  <section id="en" lang="en">
-    <h1>Privacy Policy – DartPro</h1>
-    <p class="meta">App: DartPro (Package: <code>de.gemivo.dartpro</code>) · Effective: December 2026</p>
-
-    <div class="summary">
-      <strong>In Short</strong>
-      <p>DartPro does not collect personal data, does not display ads, and uses no third-party analytics or tracking SDKs. All match scores, player names, statistics, and preferences stay strictly local on your device.</p>
-    </div>
-
-    <div class="card">
-      <h2>1. Data Controller</h2>
-      <p>Kay Conrad<br>Fleischhauerstraße 2<br>23552 Lübeck, Germany<br>Email: <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a></p>
-
-      <h2>2. Data Processing in DartPro</h2>
-      <h3>2.1 Local Game Data</h3>
-      <p>All scores, player names, training history, statistics, and settings are stored exclusively on your device. DartPro requires no account and never transmits your game data to our servers or any third party.</p>
-
-      <h3>2.2 App Assets &amp; Voice Clips</h3>
-      <p>The Android app loads its UI assets and studio caller voice clips over HTTPS from our EU server <code>dart-store.gemivo.de</code> (hosted in Germany). Standard technical web server access logs (IP address, timestamp, requested resource, HTTP status) are processed solely to deliver the content and protect server security (GDPR Art. 6(1)(f)) and are never linked to user profiles or game data.</p>
-
-      <h3>2.3 Free Trial &amp; One-Time Purchase via Google Play</h3>
-      <p>DartPro includes a 7-day free trial followed by an optional one-time in-app unlock (<code>dartpro_premium</code>, no subscription). Billing and purchase verification are handled solely by Google Play Billing (Google Ireland Limited / Google LLC). The app only checks purchase status via the Play Billing API; we never receive your payment details, name, or Google account email. See Google&apos;s Privacy Policy at <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>.</p>
-
-      <h2>3. No Ads, No Tracking, No Data Sharing</h2>
-      <p>DartPro contains no advertising SDKs, no third-party analytics, and requests no permissions for camera, microphone, contacts, or location. No user data is sold or shared with third parties.</p>
-
-      <h2>4. Data Deletion</h2>
-      <p>You can delete all local data at any time via <em>Profile → Delete data</em> inside the app, by clearing app storage in Android settings, or by uninstalling DartPro. Because we store no account or game data on our servers, uninstalling completely removes your data.</p>
-
-      <h2>5. Contact &amp; Rights</h2>
-      <p>Under the GDPR you have the right to access, rectify, erase, or restrict processing of your personal data and to lodge a complaint with a supervisory authority. Contact: <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a>.</p>
-    </div>
-  </section>
-
-  <div class="foot">
-    <a href="/">Zurück zu DartPro</a>
-    <a href="/impressum">Impressum</a>
     <span>© 2026 Kay Conrad · Lübeck</span>
-  </div>
+  </footer>
 </div>
 </body>
 </html>

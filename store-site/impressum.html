@@ -5,49 +5,275 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Impressum · DartPro</title>
 <meta name="description" content="Impressum und rechtliche Angaben für die Android-App DartPro (de.gemivo.dartpro).">
-<meta name="theme-color" content="#0c1712">
+<meta name="theme-color" content="#0b1611">
 <link rel="icon" href="/icons/icon-512.png">
 <link rel="canonical" href="https://dart-store.gemivo.de/impressum">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:#0c1712;color:#f3ecd9;font:16px/1.62 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-  a{color:#c9ab72;text-underline-offset:3px}
-  .wrap{max-width:720px;margin:0 auto;padding:28px 22px 56px}
-  .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#c9ab72;text-decoration:none;margin-bottom:28px}
-  .brand img{width:28px;height:28px;border-radius:7px}
-  h1{font-size:32px;line-height:1.15;margin:0 0 18px;letter-spacing:-.015em}
-  .card{background:#111f18;border:1px solid #223229;border-radius:16px;padding:22px 22px 10px;margin-bottom:24px}
-  h2{font-size:16px;margin:18px 0 6px;color:#c9ab72}
-  h2:first-child{margin-top:0}
-  p{margin:0 0 12px;color:#d8d1be}
-  .foot{border-top:1px solid #1e2a23;padding-top:18px;font-size:14px;color:#8f8a7c;display:flex;flex-wrap:wrap;gap:8px 18px}
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0b1611;
+    --card: #12221a;
+    --card-hi: #162920;
+    --line: #23382c;
+    --line-gold: rgba(214, 182, 118, 0.36);
+    --ink: #faf4e4;
+    --ink-2: #e6dfd0;
+    --muted: #aab2a1;
+    --gold: #d6b676;
+    --gold-hi: #f1d99f;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 65% 42% at 82% 4%, rgba(28, 60, 44, 0.58), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font: 16.5px/1.68 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--gold-hi); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1120px; width: 100%; margin: 0 auto; padding: 0 24px; flex: 1; display: flex; flex-direction: column; }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand img {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  }
+  .brand-name {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--gold-hi);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 15px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .pill:hover { border-color: var(--gold); color: var(--gold-hi); }
+
+  .page-head {
+    padding: 26px 0 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 26px;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: clamp(32px, 4.2vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.025em;
+    font-weight: 800;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .meta { color: var(--muted); font-size: 15px; margin: 0; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    padding-bottom: 32px;
+    flex: 1;
+  }
+  .provider-card {
+    background: linear-gradient(180deg, var(--card-hi), var(--card));
+    border: 1px solid var(--line-gold);
+    border-radius: 20px;
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .provider-card::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold-hi), var(--gold));
+  }
+  .sec-num {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .provider-card h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .addr {
+    margin: 0 0 22px;
+    color: var(--ink-2);
+    font-style: normal;
+    line-height: 1.7;
+  }
+  .contact-list {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .contact-row span {
+    display: block;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .contact-row a, .contact-row strong {
+    font-size: 15.5px;
+    font-weight: 650;
+    color: var(--gold-hi);
+  }
+  .contact-row strong { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+
+  .details { display: flex; flex-direction: column; gap: 20px; }
+  .block {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px 26px;
+  }
+  .block h2 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    color: var(--ink);
+  }
+  .block p { margin: 0; color: var(--ink-2); }
+
+  .foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 20px 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+  .foot-links a { color: var(--ink-2); text-decoration: none; }
+  .foot-links a:hover { color: var(--gold-hi); }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 22px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="brand" href="/"><img src="/icons/icon-512.png" alt="DartPro">DartPro</a>
-  <h1>Impressum</h1>
-  <div class="card">
-    <h2>Angaben gemäß § 5 DDG</h2>
-    <p>Kay Conrad<br>Fleischhauerstraße 2<br>23552 Lübeck<br>Deutschland</p>
+  <header class="nav">
+    <a class="brand" href="/">
+      <img src="/icons/icon-512.png" alt="DartPro Logo" width="42" height="42">
+      <span class="brand-name">DartPro</span>
+    </a>
+    <a class="pill" href="/">← Zurück zu DartPro</a>
+  </header>
 
-    <h2>Kontakt</h2>
-    <p>E-Mail: <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a><br>Website: <a href="https://dart-store.gemivo.de/">https://dart-store.gemivo.de/</a></p>
+  <section class="page-head">
+    <span class="kicker">Rechtliche Angaben</span>
+    <h1>Impressum</h1>
+    <p class="meta">Anbieterkennzeichnung für die Android-App DartPro und die Website dart-store.gemivo.de</p>
+  </section>
 
-    <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
-    <p>Kay Conrad, Fleischhauerstraße 2, 23552 Lübeck</p>
+  <main class="layout">
+    <section class="provider-card">
+      <span class="sec-num">Angaben gemäß § 5 DDG</span>
+      <h2>Kay Conrad</h2>
+      <address class="addr">
+        Fleischhauerstraße 2<br>
+        23552 Lübeck<br>
+        Deutschland
+      </address>
+      <div class="contact-list">
+        <div class="contact-row">
+          <span>E-Mail</span>
+          <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a>
+        </div>
+        <div class="contact-row">
+          <span>Website</span>
+          <a href="https://dart-store.gemivo.de/">https://dart-store.gemivo.de/</a>
+        </div>
+        <div class="contact-row">
+          <span>App-Paketname</span>
+          <strong>de.gemivo.dartpro</strong>
+        </div>
+      </div>
+    </section>
 
-    <h2>Verbraucherstreitbeilegung</h2>
-    <p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+    <div class="details">
+      <section class="block">
+        <span class="sec-num">01 · Redaktionelle Verantwortung</span>
+        <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+        <p>Kay Conrad, Fleischhauerstraße 2, 23552 Lübeck</p>
+      </section>
 
-    <h2>Urheberrecht</h2>
-    <p>Die Inhalte, Grafiken und Sprachaufnahmen der App DartPro unterliegen dem deutschen Urheberrecht. Eine private Nutzung im Rahmen der App-Lizenz ist gestattet; eine gewerbliche Weiterverbreitung ohne Zustimmung ist nicht zulässig.</p>
-  </div>
-  <div class="foot">
-    <a href="/">Zurück zu DartPro</a>
-    <a href="/datenschutz">Datenschutzerklärung</a>
+      <section class="block">
+        <span class="sec-num">02 · Streitschlichtung</span>
+        <h2>Verbraucherstreitbeilegung</h2>
+        <p>Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+      </section>
+
+      <section class="block">
+        <span class="sec-num">03 · Nutzungsrechte</span>
+        <h2>Urheberrecht</h2>
+        <p>Die Inhalte, Grafiken und Sprachaufnahmen der App DartPro unterliegen dem deutschen Urheberrecht. Eine private Nutzung im Rahmen der App-Lizenz ist gestattet; eine gewerbliche Weiterverbreitung ohne Zustimmung ist nicht zulässig.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-links">
+      <a href="/">← Zurück zu DartPro</a>
+      <a href="/datenschutz">Datenschutzerklärung</a>
+    </div>
     <span>© 2026 Kay Conrad · Lübeck</span>
-  </div>
+  </footer>
 </div>
 </body>
 </html>

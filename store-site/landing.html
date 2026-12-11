@@ -4,59 +4,445 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DartPro für Android · Dart-Scorer mit TV-Caller</title>
-<meta name="description" content="DartPro für Android: X01, Cricket und mehr mit echtem Caller. 7 Tage kostenlos testen, dann einmalig 4,99 €. Keine Werbung, kein Abo. Eine App aus der gemivo-Welt.">
+<meta name="description" content="DartPro für Android: X01, Cricket und mehr mit echtem TV-Caller. 7 Tage kostenlos testen, danach einmalig 4,99 €. Keine Werbung, kein Abo.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c1712">
 <link rel="icon" href="/icons/icon-512.png">
 <link rel="canonical" href="https://dart-store.gemivo.de/">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:#0c1712;color:#f3ecd9;font:17px/1.55 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-  a{color:#c9ab72}
-  .wrap{max-width:520px;margin:0 auto;padding:28px 22px 48px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#c9ab72}
-  .brand a{color:#c9ab72;text-decoration:none}
-  .logo{width:84px;height:84px;border-radius:22px;display:block;margin:40px 0 18px}
-  h1{font-size:40px;line-height:1.08;margin:0 0 14px;letter-spacing:-.02em;font-weight:750}
-  .lead{color:#b9b2a0;margin:0 0 28px;font-size:18px}
-  .cta{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
-  .btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border:0;border-radius:14px;background:#c9ab72;color:#1c1a12;font:700 17px system-ui;text-decoration:none}
-  .btn.ghost{background:transparent;color:#f3ecd9;border:1px solid #3a473e}
-  .note{font-size:14px;color:#8f8a7c;text-align:center;margin:0 0 30px}
-  ul{list-style:none;padding:0;margin:0 0 30px}
-  li{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid #1e2a23}
-  li svg{flex:none;width:22px;height:22px;margin-top:2px}
-  li b{display:block;font-size:16px}
-  li span{color:#b9b2a0;font-size:15px}
-  .foot{border-top:1px solid #1e2a23;padding-top:18px;font-size:14px;color:#8f8a7c;display:flex;flex-wrap:wrap;gap:6px 16px}
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0b1611;
+    --card: #12221a;
+    --card-hi: #162a20;
+    --line: #23382c;
+    --line-gold: rgba(212, 180, 116, 0.34);
+    --ink: #faf4e4;
+    --ink-2: #ded7c4;
+    --muted: #a6ae9d;
+    --gold: #d6b676;
+    --gold-hi: #f1d99f;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 75% 48% at 72% 16%, rgba(28, 60, 44, 0.65), transparent 72%),
+      radial-gradient(ellipse 55% 40% at 15% 8%, rgba(214, 182, 118, 0.08), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold-hi); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Top Navigation */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand img {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold-hi);
+  }
+  .brand-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .04em;
+    font-weight: 600;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .nav-links a { color: var(--ink-2); text-decoration: none; }
+  .nav-links a:hover { color: var(--gold-hi); }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(290px, 380px);
+    gap: 48px;
+    align-items: center;
+    padding: 64px 0 76px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(214, 182, 118, 0.12);
+    border: 1px solid var(--line-gold);
+    color: var(--gold-hi);
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: clamp(38px, 5vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -.028em;
+    font-weight: 800;
+    margin: 0 0 18px;
+    color: var(--ink);
+  }
+  h1 span { color: var(--gold-hi); }
+  .lead {
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    margin: 0 0 28px;
+    max-width: 520px;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 28px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+    color: #17140b;
+    font-size: 17px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 12px 28px rgba(214, 182, 118, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 34px rgba(214, 182, 118, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .price-note {
+    margin: 0 0 26px;
+    font-size: 15.5px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .price-note strong { color: var(--gold-hi); font-weight: 750; }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .fact {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 650;
+    color: var(--ink-2);
+  }
+  .fact svg { width: 17px; height: 17px; color: var(--gold); flex: none; }
+
+  /* Hero Phone Stage */
+  .stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 6% -6%;
+    background: radial-gradient(circle, rgba(214, 182, 118, 0.22), rgba(214, 182, 118, 0) 68%);
+    pointer-events: none;
+  }
+  .hero-phone {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.65));
+  }
+
+  /* Features */
+  .section {
+    padding: 12px 0 56px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .sec-kicker {
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  h2 {
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.15;
+    margin: 0;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: linear-gradient(180deg, var(--card-hi), var(--card));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 26px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(214, 182, 118, 0.55), transparent 65%);
+  }
+  .ic-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: rgba(214, 182, 118, 0.12);
+    border: 1px solid var(--line-gold);
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: var(--gold-hi);
+  }
+  .ic-badge svg { width: 24px; height: 24px; }
+  .card h3 {
+    margin: 2px 0 8px;
+    font-size: 18px;
+    font-weight: 750;
+    color: var(--ink);
+  }
+  .card p {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.52;
+    color: var(--ink-2);
+  }
+
+  /* Browser Hinweis */
+  .web-bar {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 44px;
+  }
+  .web-bar b { display: block; font-size: 16.5px; color: var(--ink); margin-bottom: 4px; }
+  .web-bar span { font-size: 15px; color: var(--ink-2); }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 12px;
+    border: 1px solid var(--line-gold);
+    color: var(--gold-hi);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { background: rgba(214, 182, 118, 0.1); }
+
+  /* Footer */
+  .foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 24px 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+  .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+  .foot-links a { color: var(--ink-2); text-decoration: none; }
+  .foot-links a:hover { color: var(--gold-hi); }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding: 30px 0 36px; gap: 32px; }
+    .stage { order: 2; }
+    .hero-phone { max-width: 280px; }
+    .grid { grid-template-columns: 1fr; }
+    .btn { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .wrap { padding: 0 18px; }
+    .nav { padding: 16px 0; gap: 10px; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    .brand-sub { display: none; }
+    .nav-links { gap: 14px; font-size: 13.5px; }
+    .nav-links .hide-sm { display: none; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><a href="https://gemivo.de/store/welt.html">gemivo-Welt</a><span style="color:#5f6a61">/</span><span>DartPro</span></div>
-  <img class="logo" src="/icons/icon-512.png" alt="DartPro" width="84" height="84">
-  <h1>DartPro für Android</h1>
-  <p class="lead">Der Dart-Scorer mit eigenem TV-Caller. Zum Spielen, zum Auswerten, zum Besserwerden.</p>
+  <header class="nav">
+    <a class="brand" href="/">
+      <img src="/icons/icon-512.png" alt="DartPro Logo" width="44" height="44">
+      <div>
+        <span class="brand-name">DartPro</span>
+        <span class="brand-sub">Eine App aus der gemivo-Welt</span>
+      </div>
+    </a>
+    <nav class="nav-links" aria-label="Navigation">
+      <a class="hide-sm" href="https://gemivo.de/store/welt.html">gemivo-Welt</a>
+      <a href="/datenschutz">Datenschutz</a>
+      <a href="/impressum">Impressum</a>
+    </nav>
+  </header>
 
-  <div class="cta">
-    <a class="btn" href="/download/dartpro-1.0.0.apk" download>Android-App laden (APK)</a>
-  </div>
-  <p class="note">7 Tage kostenlos testen, danach einmalig 4,99 €. Kein Abo, keine Werbung.</p>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Android · Turnier-Scorer</div>
+        <h1>DartPro <span>für Android</span></h1>
+        <p class="lead">Der präzise Dart-Scorer mit eigenem TV-Caller, Live-Checkout-Wegen und Trainingsplan. Zum Spielen, Auswerten und Besserwerden.</p>
 
-  <ul>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><div><b>X01, Cricket, Cut-Throat, Halve-It, Killer</b><span>Bis zu 4 Spieler, echte Regeln: der Starter wechselt jedes Leg.</span></div></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><path d="M4 14c3-6 5 6 8 0s5 6 8 0"/></svg><div><b>Caller wie im Fernsehen</b><span>Jeden Wurf, 180, Game Shot und No Score in echter Studio-Stimme.</span></div></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><path d="M5 19V9m7 10V5m7 14v-6"/></svg><div><b>Statistik, die was sagt</b><span>Dreierschnitt, Doppel-Quote, Trefferbild und ein Trainingsplan für die Woche.</span></div></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="#c9ab72" stroke-width="2"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><div><b>Bleibt auf deinem Handy</b><span>Kein Konto, keine Werbung, keine Tracker.</span></div></li>
-  </ul>
+        <div class="cta-row">
+          <a class="btn" href="/download/dartpro-1.0.0.apk" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5"/><path d="M4 19h16"/></svg>
+            Android-App laden (APK)
+          </a>
+        </div>
+        <p class="price-note"><strong>7 Tage kostenlos testen</strong> · danach einmalig <strong>4,99&nbsp;€</strong>. Kein Abo, keine Werbung.</p>
 
-  <p style="margin:0 0 30px;color:#b9b2a0">Du spielst lieber am Laptop oder mit Freunden online? <a href="https://dart.gemivo.de">DartPro im Browser</a> ist kostenlos und läuft auf jedem Gerät.</p>
+        <div class="facts">
+          <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Kein Benutzerkonto</span>
+          <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>100 % lokal auf dem Gerät</span>
+          <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Keine Tracker</span>
+        </div>
+      </div>
 
-  <div class="foot">
-    <span>Eine App aus der gemivo-Welt, gemacht in Lübeck.</span>
-    <a href="/impressum">Impressum</a>
-    <a href="/datenschutz">Datenschutz</a>
-  </div>
+      <div class="stage">
+        <img class="hero-phone" src="/icons/hero-app.png" alt="DartPro Android-App mit 501 Live-Spielstand und Checkout-Anzeige" width="460" height="870">
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Was drin steckt</div>
+          <h2>Alles am Oche — ohne Schnickschnack</h2>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></div>
+          <div>
+            <h3>X01, Cricket, Cut-Throat, Halve-It, Killer</h3>
+            <p>Bis zu 4 Spieler mit echten Turnier-Regeln: wechselnder Anwurf pro Leg, Live-Checkout-Wege ab Rest 170 und schnelles Ziffernfeld.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h2m3-5v10m4-13v16m4-11v6m3-4v2"/></svg></div>
+          <div>
+            <h3>Caller wie im Fernsehen</h3>
+            <p>Jede Aufnahme, 180, Checkout-Ansage, Game Shot und No Score in klarer Studio-Stimme — auf Englisch oder Deutsch.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V11m7 8V5m7 14v-7"/></svg></div>
+          <div>
+            <h3>Statistik &amp; Wochenplan</h3>
+            <p>3-Dart-Average, First-9, Doppel-Quote, Trefferbild und persönliche Trainings-Drills für konstante Finishes.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <div>
+            <h3>Privat &amp; ohne Werbung</h3>
+            <p>Spielerprofile, Matches und Statistiken bleiben auf deinem Smartphone. Keine Werbebanner, kein Tracking, kein Abo.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="web-bar">
+      <div>
+        <b>Lieber am Laptop oder online mit Freunden?</b>
+        <span>DartPro im Browser ist kostenlos und läuft direkt auf jedem Gerät.</span>
+      </div>
+      <a class="btn-ghost" href="https://dart.gemivo.de">DartPro im Browser öffnen →</a>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>Eine App aus der gemivo-Welt · gemacht in Lübeck</span>
+    <div class="foot-links">
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </div>
+  </footer>
 </div>
 </body>
 </html>

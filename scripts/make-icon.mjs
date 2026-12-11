@@ -1,78 +1,215 @@
-// App-Symbol DartPro: Vektor-Dartboard -> PNG in allen Groessen (Web + Android-Launcher).
-// Run: node scripts/make-icon.mjs   (schreibt public/icons/, store-android/app/src/main/res/mipmap-*/)
+// App-Symbol DartPro: Turnier-Dartboard (20 exakt auf 12 Uhr) mit goldenem Dart im Bullseye -> PNG (Web + Android).
+// Run: node scripts/make-icon.mjs
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync, copyFileSync, existsSync } from "node:fs";
+import { mkdirSync, copyFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const CREAM = "#efe6d0", BLACK = "#161c18", RED = "#c8462f", GREEN = "#2f7d4f", WIRE = "#0b110d", BULL = "#b8352a";
+const CREAM = "#f3ead1";
+const BLACK = "#131915";
+const RED = "#cc3b28";
+const GREEN = "#1f8048";
+const BULL_RED = "#c92b20";
+const WIRE = "#090e0b";
+const WIRE_HI = "rgba(240,218,162,0.32)";
 
-// Massstabsgetreu (Doppelring 162-170 von 225,5): Radien relativ zur Board-Grundfläche R=170.
-const R = { board: 170, dblOut: 170, dblIn: 162, tplOut: 107, tplIn: 99, outerBull: 15.9, bull: 6.35 };
-const rad = (d) => ((d - 90) * Math.PI) / 180;
-const pt = (r, deg) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
-// Keil von a bis b zwischen r0 und r1
-const wedge = (r0, r1, a, b) => {
-  const [x0, y0] = pt(r1, a), [x1, y1] = pt(r1, b), [x2, y2] = pt(r0, b), [x3, y3] = pt(r0, a);
-  const large = b - a > 180 ? 1 : 0;
-  return `M${x0} ${y0}A${r1} ${r1} 0 ${large} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${large} 0 ${x3} ${y3}Z`;
+const R = {
+  outerRing: 214,
+  goldRim: 207,
+  numRadius: 185,
+  dblOut: 162,
+  dblIn: 145,
+  tplOut: 103,
+  tplIn: 88,
+  outerBull: 22,
+  bull: 10.5,
 };
-const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 
-function board(size, fill) {
-  // size: Kantenlaenge, fill: Anteil der Fläche fuer das Board (maskable 0.6, sonst 0.92)
-  const R0 = 256 * fill;
-  const k = R0 / R.board;
-  const c = 256;
-  let inner = "", outer = "", numbers = "", wires = "";
+const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const rad = (d) => ((d - 90) * Math.PI) / 180;
+const pt = (r, deg) => [+(r * Math.cos(rad(deg))).toFixed(2), +(r * Math.sin(rad(deg))).toFixed(2)];
+const wedge = (r0, r1, a, b) => {
+  const [x0, y0] = pt(r1, a), [x1, y1] = pt(r1, b);
+  const [x2, y2] = pt(r0, b), [x3, y3] = pt(r0, a);
+  return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`;
+};
+
+function boardSvg(px, scale = 1, withDart = true) {
+  let segs = "", rings = "", wires = "", wireHi = "", numbers = "";
   ORDER.forEach((n, i) => {
-    const a = i * 18 - 99, b = a + 18, dark = n % 2 === 0;
-    const col = dark ? BLACK : CREAM, ring = n % 2 === 0 ? RED : GREEN;
-    inner += `<path d="${wedge(R.tplIn * k, R.tplOut * k, a, b)}" fill="${ring}"/>`;
-    inner += `<path d="${wedge(R.outerBull * k, R.tplIn * k, a, b)}" fill="${col}"/>`;
-    inner += `<path d="${wedge(R.tplOut * k, R.dblIn * k, a, b)}" fill="${col}"/>`;
-    outer += `<path d="${wedge(R.dblIn * k, R.dblOut * k, a, b)}" fill="${ring}"/>`;
-    const [x1, y1] = pt(R.outerBull * k, a), [x2, y2] = pt(R.dblIn * k, a);
-    wires += `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${WIRE}" stroke-width="${1.7 * k}" stroke-linecap="round"/>`;
-    // Ziffern im Rand (Draht-Silhouette, wie beim echten Board)
-    const [nx, ny] = pt(R.dblOut * k + 24 * k, a + 9);
-    numbers += `<text x="${nx}" y="${ny}" font-family="Helvetica,Arial,sans-serif" font-weight="600" font-size="${22 * k}" fill="#c9ab72" text-anchor="middle" dominant-baseline="central" transform="rotate(${a + 99} ${nx} ${ny})">${n}</text>`;
+    const a = i * 18 - 9;
+    const b = a + 18;
+    const isEven = i % 2 === 0;
+    const bodyCol = isEven ? BLACK : CREAM;
+    const ringCol = isEven ? RED : GREEN;
+
+    segs += `<path d="${wedge(R.outerBull, R.tplIn, a, b)}" fill="${bodyCol}"/>`;
+    segs += `<path d="${wedge(R.tplOut, R.dblIn, a, b)}" fill="${bodyCol}"/>`;
+    rings += `<path d="${wedge(R.tplIn, R.tplOut, a, b)}" fill="${ringCol}"/>`;
+    rings += `<path d="${wedge(R.dblIn, R.dblOut, a, b)}" fill="${ringCol}"/>`;
+
+    const [x1, y1] = pt(R.outerBull, a), [x2, y2] = pt(R.dblOut, a);
+    wires += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${WIRE}" stroke-width="2.0"/>`;
+    wireHi += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${WIRE_HI}" stroke-width="0.65"/>`;
+
+    const [nx, ny] = pt(R.numRadius, i * 18);
+    const numCol = n === 20 ? "#fff0c8" : "#e3c88d";
+    numbers += `<text x="${nx}" y="${ny}" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-weight="800" font-size="22.5" fill="${numCol}" text-anchor="middle" dominant-baseline="central">${n}</text>`;
   });
-  for (const r of [R.dblIn, R.tplOut, R.tplIn, R.outerBull]) wires += `<circle r="${r * k}" fill="none" stroke="${WIRE}" stroke-width="${1.7 * k}"/>`;
-  return `<g transform="translate(${c} ${c})">
-    <circle r="${R0 + 27 * k}" fill="#0a100c"/>
-    <circle r="${R0 + 12 * k}" fill="none" stroke="#c9ab72" stroke-width="${2 * k}" opacity=".55"/>
-    ${inner}${outer}
-    <circle r="${R.outerBull * k}" fill="${GREEN}"/><circle r="${R.bull * k}" fill="${BULL}"/>${wires}
-    <circle r="${R.bull * k}" fill="none" stroke="${WIRE}" stroke-width="${1.4 * k}"/>
-    <circle r="${R0}" fill="none" stroke="${WIRE}" stroke-width="${9 * k}"/>
-    <circle r="${R0 + 16 * k}" fill="none" stroke="${WIRE}" stroke-width="${4 * k}"/>
+
+  for (const r of [R.dblOut, R.dblIn, R.tplOut, R.tplIn, R.outerBull]) {
+    wires += `<circle r="${r}" fill="none" stroke="${WIRE}" stroke-width="${r === R.dblOut ? 2.8 : 2.0}"/>`;
+    wireHi += `<circle r="${r}" fill="none" stroke="${WIRE_HI}" stroke-width="0.65"/>`;
+  }
+
+  // Skulpturaler goldener Dartpfeil von rechts oben (-40°) exakt ins Bullseye (0,0)
+  const dart = withDart ? `
+    <g filter="url(#dartShadow)">
+      <!-- Schatten auf dem Board -->
+      <ellipse cx="46" cy="24" rx="52" ry="8" transform="rotate(10 46 24)" fill="#000" opacity="0.30" filter="url(#softBlur)"/>
+      <g transform="rotate(-45)">
+        <!-- Stahlspitze im Bull -->
+        <polygon points="0,0 22,-2.2 22,2.2" fill="url(#steel)"/>
+        <!-- Goldener Barrel (geriffelt) -->
+        <path d="M20,-3.2 L38,-7.4 L84,-5.4 L92,-3.2 L92,3.2 L84,5.4 L38,7.4 L20,3.2 Z" fill="url(#goldBarrel)" stroke="#5b4620" stroke-width="0.9"/>
+        <!-- Grip-Ringe auf dem Barrel -->
+        <g stroke="#6b5225" stroke-width="1.3" opacity="0.72">
+          <line x1="44" y1="-6.8" x2="44" y2="6.8"/>
+          <line x1="52" y1="-6.5" x2="52" y2="6.5"/>
+          <line x1="60" y1="-6.2" x2="60" y2="6.2"/>
+          <line x1="68" y1="-5.9" x2="68" y2="5.9"/>
+          <line x1="76" y1="-5.6" x2="76" y2="5.6"/>
+        </g>
+        <!-- Glanzkante oben auf Barrel -->
+        <line x1="26" y1="-2.2" x2="86" y2="-2.2" stroke="#fff6dc" stroke-width="1.4" opacity="0.78" stroke-linecap="round"/>
+        <!-- Dunkler Schaft -->
+        <polygon points="91,-3.0 124,-2.2 124,2.2 91,3.0" fill="#18271f" stroke="#c9ab72" stroke-width="0.8"/>
+        <!-- Flight oben (Gold-Creme) & unten (Sattgold), endet sauber vor dem Zahlenring -->
+        <path d="M114,-2.2 L134,-24 L172,-20 L160,-2.2 Z" fill="url(#flightTop)" stroke="#6e5322" stroke-width="1.1"/>
+        <path d="M114,2.2 L134,24 L172,20 L160,2.2 Z" fill="url(#flightBot)" stroke="#5b4319" stroke-width="1.1"/>
+        <!-- Mittelrippe des Flights -->
+        <line x1="112" y1="0" x2="167" y2="0" stroke="#fff2cc" stroke-width="2.0" stroke-linecap="round"/>
+      </g>
+      <!-- Kleiner Lichtreflex am Einstich im Bull -->
+      <circle cx="0" cy="0" r="3.2" fill="#fff2cc" opacity="0.85"/>
+    </g>` : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="42%" cy="32%" r="76%">
+      <stop offset="0%" stop-color="#28503c"/>
+      <stop offset="52%" stop-color="#12271d"/>
+      <stop offset="100%" stop-color="#08130d"/>
+    </radialGradient>
+    <radialGradient id="goldAura" cx="50%" cy="50%" r="50%">
+      <stop offset="68%" stop-color="#ebd094" stop-opacity="0.28"/>
+      <stop offset="86%" stop-color="#c9ab72" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#c9ab72" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rimGrad" cx="30%" cy="20%" r="82%">
+      <stop offset="0%" stop-color="#262f28"/>
+      <stop offset="56%" stop-color="#0e1410"/>
+      <stop offset="100%" stop-color="#060a08"/>
+    </radialGradient>
+    <linearGradient id="goldRingOuter" x1="10%" y1="6%" x2="90%" y2="94%">
+      <stop offset="0%" stop-color="#fff1c7"/>
+      <stop offset="28%" stop-color="#e4c583"/>
+      <stop offset="62%" stop-color="#b59049"/>
+      <stop offset="100%" stop-color="#7c5e2b"/>
+    </linearGradient>
+    <linearGradient id="goldRingInner" x1="88%" y1="92%" x2="12%" y2="8%">
+      <stop offset="0%" stop-color="#f7dfa5"/>
+      <stop offset="50%" stop-color="#9b793b"/>
+      <stop offset="100%" stop-color="#5d461d"/>
+    </linearGradient>
+    <radialGradient id="studioLight" cx="34%" cy="24%" r="78%">
+      <stop offset="0%" stop-color="#fff8e6" stop-opacity="0.22"/>
+      <stop offset="44%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.34"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0f2f0"/>
+      <stop offset="50%" stop-color="#9ca39d"/>
+      <stop offset="100%" stop-color="#4e5650"/>
+    </linearGradient>
+    <linearGradient id="goldBarrel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff3ce"/>
+      <stop offset="35%" stop-color="#e5c57e"/>
+      <stop offset="72%" stop-color="#b38c43"/>
+      <stop offset="100%" stop-color="#745722"/>
+    </linearGradient>
+    <linearGradient id="flightTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d2"/>
+      <stop offset="55%" stop-color="#e3c37f"/>
+      <stop offset="100%" stop-color="#c09b52"/>
+    </linearGradient>
+    <linearGradient id="flightBot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4b16a"/>
+      <stop offset="100%" stop-color="#8b692d"/>
+    </linearGradient>
+    <filter id="drop" x="-18%" y="-18%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.68"/>
+    </filter>
+    <filter id="dartShadow" x="-25%" y="-25%" width="160%" height="160%">
+      <feDropShadow dx="6" dy="12" stdDeviation="6" flood-color="#000000" flood-opacity="0.58"/>
+    </filter>
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="${Math.round(248 * scale)}" fill="url(#goldAura)"/>
+  <g transform="translate(256 256) scale(${scale})">
+    <circle r="${R.outerRing}" fill="url(#rimGrad)" filter="url(#drop)"/>
+    <circle r="${R.goldRim + 2}" fill="none" stroke="url(#goldRingOuter)" stroke-width="5.5"/>
+    <circle r="${R.goldRim - 2.5}" fill="none" stroke="url(#goldRingInner)" stroke-width="2.0" opacity="0.85"/>
+    <circle r="${R.dblOut + 4}" fill="none" stroke="#e0c383" stroke-width="1.4" opacity="0.55"/>
+    ${segs}
+    ${rings}
+    <circle r="${R.outerBull}" fill="${GREEN}"/>
+    <circle r="${R.bull}" fill="${BULL_RED}"/>
+    ${wires}
+    ${wireHi}
+    <circle r="${R.outerBull}" fill="none" stroke="url(#goldRingOuter)" stroke-width="1.6" opacity="0.85"/>
+    <circle r="${R.bull}" fill="none" stroke="${WIRE}" stroke-width="1.8"/>
+    <circle r="${R.bull}" fill="none" stroke="#fff1c7" stroke-width="1.2" opacity="0.8"/>
+    <circle r="${R.dblOut}" fill="url(#studioLight)"/>
     ${numbers}
-    <circle r="${R0}" fill="url(#shade)"/>
-  </g>`;
+    ${dart}
+  </g>
+</svg>`;
 }
-const svg = (px, fill) => `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 512 512">
-<defs><radialGradient id="shade" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient></defs>
-<rect width="512" height="512" fill="#0c1712"/>${board(px, fill)}</svg>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
-async function png(px, fill, file) {
+async function png(px, scale, file, withDart = true) {
   await page.setViewportSize({ width: px, height: px });
-  await page.setContent(`<style>html,body{margin:0}</style>${svg(px, fill)}`);
+  await page.setContent(`<style>html,body{margin:0;overflow:hidden}</style>${boardSvg(px, scale, withDart)}`);
   mkdirSync(dirname(file), { recursive: true });
   await page.screenshot({ path: file });
   console.log("OK", file.replace(root + "/", ""));
 }
+
 const pub = (f) => join(root, "public", "icons", f);
-await png(512, 0.86, pub("icon-512.png"));
-await png(192, 0.86, pub("icon-192.png"));
-await png(180, 0.86, pub("apple-touch-icon.png"));
-await png(512, 0.58, pub("maskable-512.png"));
+await png(512, 1.0, pub("icon-512.png"), true);
+await png(192, 1.0, pub("icon-192.png"), true);
+await png(180, 1.0, pub("apple-touch-icon.png"), true);
+await png(512, 0.78, pub("maskable-512.png"), true);
+// Reines Board ohne Pfeil fuer subtile Store-Buehnen-Hintergruende
+await png(512, 1.0, pub("board-stage.png"), false);
+
 const res = (d, f) => join(root, "store-android", "app", "src", "main", "res", d, f);
-for (const [d, px] of [["mipmap-mdpi", 48], ["mipmap-hdpi", 72], ["mipmap-xhdpi", 96], ["mipmap-xxhdpi", 144], ["mipmap-xxxhdpi", 192]]) {
-  await png(px, 0.86, res(d, "ic_launcher.png"));
-  if (existsSync(res(d, "ic_launcher_round.png"))) copyFileSync(res(d, "ic_launcher.png"), res(d, "ic_launcher_round.png"));
+for (const [d, px] of [
+  ["mipmap-mdpi", 48],
+  ["mipmap-hdpi", 72],
+  ["mipmap-xhdpi", 96],
+  ["mipmap-xxhdpi", 144],
+  ["mipmap-xxxhdpi", 192],
+]) {
+  await png(px, 0.98, res(d, "ic_launcher.png"), true);
+  if (existsSync(res(d, "ic_launcher_round.png"))) {
+    copyFileSync(res(d, "ic_launcher.png"), res(d, "ic_launcher_round.png"));
+  }
 }
 await browser.close();

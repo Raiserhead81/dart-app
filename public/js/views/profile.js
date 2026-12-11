@@ -209,7 +209,7 @@ export function renderProfile(view) {
   const tempoLabel = el('span', {}, `Tempo: ${(caller.rate ?? 1).toFixed(2).replace('.', ',')}×`);
   card.append(
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Caller'),
-    desc('Echte Stimm-Clips vom Server, fehlt ein Clip, bleibt es still.'),
+    desc('Echte Studio-Stimme für Punkte, Checkouts und 180er.'),
     el('div', { class: 'list' },
       tgl('enabled', 'Caller aktiv', 'Punkte und Momente nach jeder Aufnahme, wie im TV'),
       tgl('checkout', 'Checkout-Ansage', '„Double twenty for the match“ / Route ab Rest 170'),

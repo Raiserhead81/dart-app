@@ -1,7 +1,6 @@
-// PLAY-STORE-Bilder (1080x1920) + Feature Graphic (1024x500) + Icon (512x512) aus dem Store-Bau.
+// PLAY-STORE-Bilder (1080x1920) + Feature Graphic (1024x500) + Icon (512x512) + Landing-Hero-Phone.
 // Jedes Bild: tiefgruener Grund (#0c1712), Gold-Akzent (#c9ab72), klare Headline + 1 Zeile Text,
-// darunter die echte laufende App im Handy-Rahmen mit Tiefe (Rim, Kamera, Tasten, Licht, Boden-Schatten).
-// Der Bildausschnitt sucht sich pro Screen eineScroll-Position, bei der keine Karte durchgeschnitten wird.
+// darunter die echte laufende App im Android-Rahmen mit Tiefe (Rim, Punch-Hole, Tasten, Schatten).
 // Run: node bin/build-store.mjs && node scripts/store-shots.mjs
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync, existsSync, copyFileSync } from "node:fs";
@@ -9,6 +8,7 @@ import { createServer } from "node:http";
 import { join, extname } from "node:path";
 
 const OUT = process.env.OUT || (process.env.HOME + "/gemma-projekte/dart-app/build/store-assets");
+const PUB_ICONS = new URL("../public/icons/", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
 const ROOT = new URL("../build/store/www/", import.meta.url).pathname;
@@ -27,43 +27,42 @@ await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = "http://127.0.0.1:" + server.address().port;
 
 const SHOTS = [
-  { id: "1-spielen", route: "play", h: "Spielen wie im TV", p: "X01, Cricket, Cut-Throat und mehr – mit echtem Studio-Caller.", setup: "game" },
-  { id: "2-checkout", route: "play", h: "Checkout direkt im Blick", p: "Restpunkte, Finish-Weg und 3-Dart-Average live am Board.", setup: "checkout" },
-  { id: "3-statistik", route: "stats", h: "Statistik, die zählt", p: "3-Dart-Schnitt, Doppel-Quote, Verlauf und Trefferbild – alles bleibt lokal.", setup: "stats" },
-  { id: "4-training", route: "training", h: "Gezielt besser werden", p: "Trainingsplan für Doppel, Scoring und sichere Finishes.", setup: "none" },
-  { id: "5-profil", route: "profile", light: true, h: "Dein Stil, deine Stimme", p: "Hell oder dunkel, eigene Stimme, kein Konto, keine Werbung.", setup: "none" },
-  { id: "6-start", route: "home", h: "Sofort am Oche", p: "7 Tage kostenlos testen, danach einmalig 4,99 €. Kein Abo.", setup: "none" },
+  { id: "1-spielen", route: "play", h: "Spielen wie im TV", p: "X01, Cricket, Cut-Throat und mehr – mit echtem Studio-Caller." },
+  { id: "2-checkout", route: "play", h: "Checkout direkt im Blick", p: "Restpunkte, Finish-Weg und 3-Dart-Average live am Board." },
+  { id: "3-statistik", route: "stats", h: "Statistik, die zählt", p: "3-Dart-Schnitt, Doppel-Quote, Verlauf und Trefferbild – alles lokal." },
+  { id: "4-training", route: "training", h: "Gezielt besser werden", p: "Trainingsplan für Doppel, Scoring und sichere Finishes." },
+  { id: "5-profil", route: "profile", light: true, h: "Dein Stil, deine Stimme", p: "Hell oder dunkel, eigene Stimme, kein Konto, keine Werbung." },
+  { id: "6-start", route: "home", h: "Sofort am Oche", p: "7 Tage kostenlos testen, danach einmalig 4,99 €. Kein Abo." },
 ];
 
-// 390x780 Mobile-Viewport, mit 1.7 vergroessert -> 663x1326: gestochen scharf, richtige Proportionen.
+// 390x740 Mobile-Viewport * 1.75 = 683x1295: gestochen scharf, echte Android-Proportionen.
 const wrap = (s) => `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
 *{box-sizing:border-box}
 body{margin:0;width:1080px;height:1920px;background:#0c1712;color:#f3ecd9;overflow:hidden;position:relative;
 font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-.bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 48% at 50% 46%,#16261e 0%,#0c1712 72%)}
-.glow{position:absolute;inset:0;background:radial-gradient(ellipse 46% 34% at 50% 54%,rgba(201,171,114,.2),rgba(201,171,114,0) 70%)}
-.head{position:absolute;left:72px;right:72px;top:104px;text-align:center}
-.kicker{display:inline-flex;align-items:center;gap:14px;font-size:22px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#e2c78e;margin-bottom:22px}
-.kicker:before,.kicker:after{content:"";width:44px;height:2px;background:#c9ab72;opacity:.7}
-h1{font-size:70px;line-height:1.06;font-weight:780;margin:0 0 22px;letter-spacing:-.022em;color:#f8f2e1;text-wrap:balance}
-p{font-size:31px;line-height:1.4;color:#e2dbc8;margin:0 auto;max-width:800px;text-wrap:balance}
-.stage{position:absolute;left:50%;transform:translateX(-50%);top:560px;width:1500px;height:1500px;opacity:.1;filter:saturate(.85)}
-.floor{position:absolute;left:50%;transform:translateX(-50%);top:1770px;width:900px;height:150px;border-radius:50%;
-background:radial-gradient(ellipse at center,rgba(0,0,0,.75),rgba(0,0,0,0) 68%)}
-.phone{position:absolute;left:50%;transform:translateX(-50%);top:452px;width:707px;height:1372px;border-radius:64px;padding:8px;
-background:linear-gradient(150deg,#6b6456 0%,#2a2b26 28%,#4a4740 52%,#15171a 78%,#3d3a33 100%);
-box-shadow:0 60px 120px rgba(0,0,0,.78),0 0 0 2.5px rgba(226,199,142,.75),inset 0 2px 2px rgba(255,255,255,.28),inset 0 -2px 3px rgba(0,0,0,.6)}
-.phone:before,.phone:after{content:"";position:absolute;right:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#8d8575,#3a3830)}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 72% 48% at 50% 46%,#182c22 0%,#0c1712 74%)}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 48% 36% at 50% 55%,rgba(201,171,114,.22),rgba(201,171,114,0) 70%)}
+.head{position:absolute;left:72px;right:72px;top:100px;text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:14px;font-size:22px;font-weight:750;letter-spacing:.28em;text-transform:uppercase;color:#e6cc93;margin-bottom:20px}
+.kicker:before,.kicker:after{content:"";width:44px;height:2px;background:#c9ab72;opacity:.75}
+h1{font-size:70px;line-height:1.06;font-weight:800;margin:0 0 20px;letter-spacing:-.022em;color:#faf4e4;text-wrap:balance}
+p{font-size:31px;line-height:1.38;color:#e5decb;margin:0 auto;max-width:820px;text-wrap:balance}
+.stage{position:absolute;left:50%;transform:translateX(-50%);top:510px;width:1460px;height:1460px;opacity:.14;filter:saturate(.85)}
+.floor{position:absolute;left:50%;transform:translateX(-50%);top:1765px;width:860px;height:140px;border-radius:50%;
+background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,0) 68%)}
+.phone{position:absolute;left:50%;transform:translateX(-50%);top:434px;width:699px;height:1311px;border-radius:60px;padding:8px;
+background:linear-gradient(150deg,#7a705e 0%,#2a2c27 28%,#4e4a41 52%,#15181a 78%,#454036 100%);
+box-shadow:0 60px 120px rgba(0,0,0,.8),0 0 0 2.5px rgba(230,204,147,.75),inset 0 2px 2px rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.6)}
+.phone:before,.phone:after{content:"";position:absolute;right:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#958b78,#3a3830)}
 .phone:before{top:250px;height:74px}.phone:after{top:350px;height:74px}
-.btn{position:absolute;left:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#3a3830,#8d8575);top:210px;height:120px}
-.screen{width:691px;height:1356px;border-radius:57px;overflow:hidden;background:#0c1712;position:relative}
-.screen:before{content:"";position:absolute;left:50%;top:18px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;
-background:#000;box-shadow:inset 0 0 0 3px#14181a,0 0 0 1px rgba(255,255,255,.08);z-index:5}
-.glass{position:absolute;inset:0;border-radius:57px;pointer-events:none;
-background:linear-gradient(118deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 30%)}
-iframe{display:block;width:390px;height:793px;border:0;transform:scale(1.7718);transform-origin:0 0;background:#0c1712}
+.btn{position:absolute;left:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#3a3830,#958b78);top:210px;height:120px}
+.screen{width:683px;height:1295px;border-radius:53px;overflow:hidden;background:${s.light ? "#f4efe2" : "#0c1712"};position:relative}
+.screen:before{content:"";position:absolute;left:50%;top:16px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;
+background:#000;box-shadow:inset 0 0 0 3px #14181a,0 0 0 1px rgba(255,255,255,.1);z-index:5}
+.glass{position:absolute;inset:0;border-radius:53px;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 28%)}
+iframe{display:block;width:390px;height:740px;border:0;transform:scale(1.75);transform-origin:0 0;background:${s.light ? "#f4efe2" : "#0c1712"}}
 </style></head><body>
-<div class="bg"></div><img class="stage" src="${BASE}/icons/icon-512.png" alt=""><div class="glow"></div><div class="floor"></div>
+<div class="bg"></div><img class="stage" src="${BASE}/icons/board-stage.png" alt=""><div class="glow"></div><div class="floor"></div>
 <div class="head"><div class="kicker">DartPro</div><h1>${s.h}</h1><p>${s.p}</p></div>
 <div class="phone"><div class="btn"></div><div class="screen"><iframe src="${BASE}/?theme=${s.light ? "light" : "dark"}#/${s.route}"></iframe><div class="glass"></div></div></div>
 </body></html>`;
@@ -79,28 +78,49 @@ const errors = [];
 ctx.on("page", p => p.on("pageerror", e => errors.push(String(e))));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// ---------- Vorbereitungs-Tab: echte Spiele fuer realistische Daten ----------
+// ---------- Vorbereitungs-Tab: Profile + echte 501-Partien ----------
 const prep = await ctx.newPage();
 await prep.setViewportSize({ width: 390, height: 844 });
 await prep.goto(BASE + "/#/", { waitUntil: "domcontentloaded" });
-await prep.waitForTimeout(800);
-await prep.evaluate(() => { Element.prototype.requestFullscreen = function () { return Promise.resolve(); }; });
-await prep.evaluate(() => localStorage.setItem("dartpro-onboarded", "1"));
+await sleep(700);
+await prep.evaluate(() => {
+  Element.prototype.requestFullscreen = function () { return Promise.resolve(); };
+  localStorage.setItem("dartpro-onboarded", "1");
+});
 await prep.reload({ waitUntil: "domcontentloaded" });
-await sleep(800);
+await sleep(600);
+prep.on("dialog", d => d.accept().catch(() => {}));
 
-const startGame = async (names, mode = "101") => {
+// Profile anlegen: Leon (aktiv) + Mara
+await prep.goto(BASE + "/#/profile", { waitUntil: "domcontentloaded" });
+await sleep(600);
+for (const name of ["Leon", "Mara"]) {
+  const inp = prep.locator(".spinput input").first();
+  await inp.fill(name);
+  await prep.getByRole("button", { name: /Profil anlegen/ }).click();
+  await sleep(300);
+}
+// Leon aktiv setzen (falls Mara aktiv wurde)
+const leonCard = prep.locator(".listitem", { hasText: "Leon" }).first();
+if (await leonCard.getByRole("button", { name: "aktiv setzen" }).count()) {
+  await leonCard.getByRole("button", { name: "aktiv setzen" }).click();
+  await sleep(300);
+}
+console.log("Profile angelegt: Leon (aktiv), Mara");
+
+const startGame = async (names, mode = "501", firstTo = 1) => {
   await prep.goto(BASE + "/#/play", { waitUntil: "domcontentloaded" });
-  await sleep(800);
+  await sleep(650);
   if (!(await prep.locator("input[data-pi]:visible").count())) {
     await prep.getByRole("button", { name: "Neues Spiel" }).first().click().catch(() => {});
-    await sleep(500);
+    await sleep(450);
   }
   await prep.waitForSelector("input[data-pi]:visible", { timeout: 15000 });
   await prep.locator(".chip", { hasText: new RegExp("^" + mode + "$") }).first().click();
+  await prep.locator(".chip", { hasText: new RegExp("^First to " + firstTo + "$") }).first().click().catch(() => {});
   if (names.length > 1 && (await prep.locator("input[data-pi]:visible").count()) < names.length) {
     await prep.locator(".chip", { hasText: /^2$/ }).first().click().catch(() => {});
-    await sleep(300);
+    await sleep(250);
   }
   await prep.evaluate((ns) => {
     document.querySelectorAll("input[data-pi]").forEach((i, k) => {
@@ -109,67 +129,68 @@ const startGame = async (names, mode = "101") => {
   }, names);
   await prep.getByRole("button", { name: "Spiel starten" }).click();
   await prep.waitForSelector(".padkey", { timeout: 15000 });
-  await sleep(500);
+  await sleep(450);
 };
-const key = async (re) => { await prep.locator(".padkey.num", { hasText: re }).first().click(); await sleep(120); };
-const tapMod = async (cls) => { await prep.locator(".padkey." + cls).first().click().catch(() => {}); await sleep(100); };
-// Ein Visit: bis zu 3 Darts, mod = "trp" | "dbl" | null (bleibt an bis zum Visit-Ende)
-const darts = async (list) => {
+
+// Wichtig: TRIPLE / DOUBLE gilt pro Dart -> fuer jeden Triple/Double-Dart explizit angeben!
+const tapKey = async (n) => {
+  await prep.locator(".padkey", { hasText: new RegExp("^" + n + "$") }).first().click();
+  await sleep(110);
+};
+const tapMod = async (cls) => {
+  await prep.locator(".padkey." + cls).first().click();
+  await sleep(90);
+};
+const visit = async (list) => {
   for (const [n, mod] of list) {
     if (mod) await tapMod(mod);
-    await key(new RegExp("^" + n + "$"));
+    await tapKey(n);
   }
-  await sleep(1700);
+  await sleep(1550);
 };
-const simple = async (n = 20, mod = null) => { for (let d = 0; d < 3; d++) { if (d === 0 && mod) await tapMod(mod); await key(new RegExp("^" + n + "$")); } await sleep(1700); };
-const restOf = () => prep.evaluate(() => Number(document.querySelector(".pc-row .sb-circle-num, .pc-row .num")?.textContent) || 0);
+const restOf = () => prep.evaluate(() => Number(document.querySelector(".pc-row.active .sb-circle-num, .pc-row .sb-circle-num")?.textContent) || 0);
 
-async function finishGame() {
-  for (let guard = 0; guard < 40; guard++) {
-    let r = await restOf();
-    if (!r) break;
-    if (r > 120) { await simple(20, "trp"); continue; }   // T20-Block -> Trefferbild & T20-Quote
-    if (r > 60) { await simple(19, "trp"); continue; }
-    for (let d = 0; d < 3 && r > 1; d++) {
-      r = await restOf();
-      if (r === 50) { await darts([[25, "dbl"]]); break; }
-      if (r <= 40 && r % 2 === 0) { await darts([[r / 2, "dbl"]]); break; }
-      await key(/^1$/).catch(() => {}); await sleep(200);   // ungerade Reste glätten
-    }
-    await sleep(2200);
-    const over = await prep.evaluate(() => /Match|Sieger|gewonnen|Gewinner|Game Shot/.test(document.querySelector("#view")?.textContent || "") && !document.querySelector(".padkey"));
-    if (over) return true;
-  }
-  return false;
-}
+// ---------- 3 realistische 501 Double Out Partien fuer glaubwuerdige Statistik ----------
+// Spiel 1: 18 Darts, 1x 180, 83.5 Schnitt, 1/4 Doppel (25%)
+await startGame(["Leon"], "501", 1);
+await visit([[20, "trp"], [20, "trp"], [20, "trp"]]); // 180 -> 321
+await visit([[20, null], [20, null], [5, null]]);      //  45 -> 276
+await visit([[20, "trp"], [20, null], [20, null]]);    // 100 -> 176
+await visit([[20, "trp"], [20, null], [20, null]]);    // 100 ->  76
+await visit([[20, null], [16, null], [0, null]]);      //  36 ->  40 (Miss auf D20)
+await visit([[0, null], [0, null], [20, "dbl"]]);      //  40 ->   0 Checkout!
+await sleep(800);
 
-prep.on("dialog", d => d.accept().catch(() => {}));
-const results = [];
-for (let g = 0; g < 3; g++) { await startGame(["Leon"], "101"); results.push(await finishGame()); }
-await startGame(["Leon"], "501"); results.push(await finishGame());
-console.log("Spiele beendet:", results.join(","));
+// Spiel 2: 17 Darts, 140er, 88.4 Schnitt, 1/2 Doppel (50%)
+await startGame(["Leon"], "501", 1);
+await visit([[20, "trp"], [20, "trp"], [20, null]]);   // 140 -> 361
+await visit([[20, "trp"], [20, null], [5, null]]);     //  85 -> 276
+await visit([[20, null], [20, null], [20, null]]);     //  60 -> 216
+await visit([[20, "trp"], [20, null], [20, null]]);    // 100 -> 116
+await visit([[20, "trp"], [20, null], [4, null]]);     //  84 ->  32
+await visit([[0, null], [16, "dbl"]]);                 //  32 ->   0 Checkout!
+await sleep(800);
 
-// ---------- Schnitt ohne durchgeschnittene Karte ----------
+// Spiel 3: 20 Darts, 75.2 Schnitt, 1/3 Doppel (33%) -> Gesamtschnitt ~82, ~18 Darts/Leg, ~33% Doppel!
+await startGame(["Leon"], "501", 1);
+await visit([[20, "trp"], [20, null], [20, null]]);    // 100 -> 401
+await visit([[20, null], [20, null], [20, null]]);     //  60 -> 341
+await visit([[19, "trp"], [19, null], [19, null]]);    //  95 -> 246
+await visit([[20, "trp"], [20, null], [5, null]]);     //  85 -> 161
+await visit([[20, "trp"], [20, null], [1, null]]);     //  81 ->  80
+await visit([[20, null], [20, null], [0, null]]);      //  40 ->  40 (Miss auf D20)
+await visit([[0, null], [20, "dbl"]]);                 //  40 ->   0 Checkout!
+await sleep(800);
+console.log("3 echte 501-Spiele beendet");
+
 async function tidyCut(f) {
   await f.evaluate(() => {
     const vh = innerHeight, nav = 64;
     const all = [...document.querySelectorAll("#view, #view *")].filter((e) => e.scrollHeight > e.clientHeight + 20 && getComputedStyle(e).overflowY.match(/auto|scroll/));
     if (!all.length) return;
     const sc = all[0];
-    const cards = [...document.querySelectorAll("#view [class*='panel'], #view [class*='card']")].filter((c) => c.getBoundingClientRect().width > innerWidth * 0.6);
-    if (!cards.length) return;
-    const max = sc.scrollHeight - sc.clientHeight, top0 = sc.getBoundingClientRect().top - sc.scrollTop;
-    const edges = cards.map((c) => c.getBoundingClientRect().top - top0 + c.offsetHeight + 14);   // Unterkante + Rand
-    let best = 0, bestScore = -1;
-    for (let s = 0; s <= Math.min(max, 900); s += 8) {
-      let score = 999;
-      for (const e of edges) {
-        score = Math.min(score, Math.abs(e - s - (vh - nav)), Math.abs(e - s));   // neither unten noch oben geschnitten
-        if (score <= bestScore) break;
-      }
-      if (score > bestScore) { bestScore = score; best = s; }
-    }
-    sc.scrollTo({ top: best });
+    // Bei Statistik/Profil/Training ganz oben bleiben wenn die oberen Bloecke sauber sitzen
+    sc.scrollTo({ top: 0 });
   });
 }
 
@@ -183,70 +204,101 @@ async function shot(s) {
   const f = page.frames().find(fr => fr.url().startsWith(BASE)) || page.frames().find(fr => fr !== page.mainFrame());
   if (f) {
     await f.waitForSelector("#view, .rail", { timeout: 12000 }).catch(() => {});
-    await sleep(700);
+    await sleep(600);
     await tidyCut(f).catch(() => {});
   }
-  await sleep(900);
+  await sleep(700);
   await page.screenshot({ path: `${OUT}/phone-${s.id}.png`, timeout: 30000 });
   console.log("OK", s.id);
   await page.close();
 }
 
-for (const s of SHOTS.filter(x => x.id === "3-statistik" || x.id === "4-training" || x.id === "5-profil")) await shot(s);
+for (const s of SHOTS.filter(x => ["3-statistik", "4-training", "5-profil"].includes(x.id))) {
+  await shot(s);
+}
 
-// 501-Partie Leon vs Mara: volle Visit-Anzeige, 180, Doppel, danach Checkout
-await startGame(["Leon", "Mara"], "501");
-await darts([[20, "trp"], [20, null], [20, null]]);            // Leon 180 -> 321
-await darts([[20, "trp"], [20, null], [19, null]]);            // Mara 139 -> 362
-await darts([[20, "trp"], [19, null], [19, null]]);            // Leon 116 -> 205
-await shot(SHOTS.find(x => x.id === "1-spielen"));              // (Bild zeigt den Spielstand nach dem Visit)
-await darts([[20, "trp"], [20, null], [20, null]]);            // Mara 180 -> 182
-await darts([[20, "dbl"], [12, null], [1, null]]);             // Leon 53 -> 152 (T20 T20 D16)
-console.log("Rest fuer Checkout-Shot:", await restOf());
+// ---------- Live 501-Match Leon vs Mara (FT3) ----------
+await startGame(["Leon", "Mara"], "501", 3);
+await visit([[20, "trp"], [20, "trp"], [20, "trp"]]);  // Leon 180 -> 321
+await visit([[20, "trp"], [20, "trp"], [19, null]]);   // Mara 139 -> 362
+await visit([[20, "trp"], [20, null], [20, null]]);    // Leon 100 -> 221
+console.log("Stand fuer 1-spielen (aktiver Spieler Rest):", await restOf());
+await shot(SHOTS.find(x => x.id === "1-spielen"));
+
+// Weiter bis Leon auf Checkout 121 steht (und DRAN ist!)
+await visit([[20, "trp"], [20, "trp"], [20, null]]);   // Mara 140 -> 222
+await visit([[20, "trp"], [20, null], [20, null]]);    // Leon 100 -> 121
+await visit([[20, null], [20, null], [20, null]]);     // Mara  60 -> 162 -> Leon (121) ist dran!
+console.log("Stand fuer 2-checkout (soll 121 sein):", await restOf());
 await shot(SHOTS.find(x => x.id === "2-checkout"));
 await shot(SHOTS.find(x => x.id === "6-start"));
 
-// Feature Graphic 1024x500: Claim links, zwei scharfe Screens rechts auf Licht-Buehne
-const page = await ctx.newPage();
-await page.setViewportSize({ width: 1024, height: 500 });
-await page.setContent(`<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
-*{box-sizing:border-box}
-body{margin:0;width:1024px;height:500px;overflow:hidden;background:#0c1712;color:#f3ecd9;
-font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;position:relative}
-.bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 90% at 78% 40%,#1a2d23 0%,#0c1712 70%)}
-.board{position:absolute;right:-150px;top:-150px;width:700px;height:700px;opacity:.13;filter:saturate(.9)}
-.dart{position:absolute;right:232px;top:402px;width:210px;height:42px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
-.b{position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#9e7f47,#e2c78e,#9e7f47)}
-.l{position:absolute;left:56px;top:92px;width:440px}
-.k{font-size:17px;font-weight:750;letter-spacing:.26em;color:#e2c78e;text-transform:uppercase;margin-bottom:16px}
-h1{font-size:60px;line-height:1.02;margin:0 0 16px;font-weight:800;letter-spacing:-.025em;color:#fbf6e7}
-p{font-size:20px;line-height:1.42;color:#cdc6b5;margin:0 0 22px}
-.chip{display:inline-block;padding:7px 15px;border-radius:999px;background:#c9ab72;color:#1c1a12;font-size:14.5px;font-weight:750}
-.soft{margin-left:8px;background:rgba(201,171,114,.14);border:1px solid rgba(201,171,114,.45);color:#e8d3a6}
-.ph{position:absolute;width:250px;height:520px;border-radius:32px;padding:7px;
-background:linear-gradient(150deg,#6b6456,#2a2b26 30%,#15171a 75%,#3d3a33);
-box-shadow:0 30px 60px rgba(0,0,0,.75),0 0 0 1px rgba(226,199,142,.45),inset 0 1px 1px rgba(255,255,255,.3)}
-.sc{width:236px;height:506px;border-radius:26px;overflow:hidden;background:#0c1712;position:relative}
-.sc:before{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#000;z-index:5}
-iframe{display:block;width:390px;height:836px;border:0;transform:scale(.605);transform-origin:0 0;background:#0c1712}
-#a{right:276px;top:-14px;transform:rotate(-5deg);z-index:2}
-#b{right:20px;top:6px;transform:rotate(5deg);z-index:1}
-</style></head><body>
-<div class="bg"></div><div class="b"></div>
-<img class="board" src="${BASE}/icons/icon-512.png" alt="">
-<svg class="dart" viewBox="0 0 206 40"><g transform="rotate(-18 100 20)"><path d="M0 20 L26 12 L26 28Z M14 20 L36 13 L36 27Z M28 20 L48 12 L48 28Z" fill="#c8462f"/><rect x="46" y="16.5" width="96" height="7" rx="3.5" fill="#c9ab72"/><path d="M142 20 L196 20 L178 11 L160 20 L178 29Z" fill="#efe6d0"/><path d="M196 20 L204 20" stroke="#e8e3d6" stroke-width="3" stroke-linecap="round"/></g></svg>
-<div class="l">
-  <div class="k">DartPro · Android</div>
-  <h1>Dart-Scorer mit TV-Caller</h1>
-  <p>X01, Cricket, Statistik und Training – die Daten bleiben auf deinem Gerät. Keine Werbung.</p>
-  <span class="chip">7 Tage gratis testen</span><span class="chip soft">danach einmalig 4,99 €</span>
-</div>
-<div class="ph" id="a"><div class="sc"><iframe src="${BASE}/?theme=dark#/play"></iframe></div></div>
-<div class="ph" id="b"><div class="sc"><iframe src="${BASE}/?theme=dark#/stats"></iframe></div></div>
-</body></html>`, { waitUntil: "domcontentloaded" });
-await sleep(2600);
-await page.screenshot({ path: OUT + "/feature-graphic.png", timeout: 30000 });
-console.log("OK feature-graphic");
+// ---------- Freigestelltes Hero-Handy fuer die Landingpage (public/icons/hero-app.png) ----------
+{
+  const hp = await ctx.newPage();
+  await hp.setViewportSize({ width: 460, height: 870 });
+  await hp.setContent(`<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:460px;height:870px;background:transparent;overflow:hidden;display:grid;place-items:center}
+  .phone{width:410px;height:820px;border-radius:46px;padding:7px;position:relative;
+  background:linear-gradient(150deg,#7a705e 0%,#2a2c27 28%,#4e4a41 52%,#15181a 78%,#454036 100%);
+  box-shadow:0 24px 44px rgba(0,0,0,.65),0 0 0 2px rgba(230,204,147,.7),inset 0 2px 2px rgba(255,255,255,.3)}
+  .sc{width:396px;height:806px;border-radius:40px;overflow:hidden;background:#0c1712;position:relative}
+  .sc:before{content:"";position:absolute;left:50%;top:11px;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#000;z-index:5}
+  iframe{display:block;width:390px;height:794px;border:0;transform:scale(1.015);transform-origin:0 0;background:#0c1712}
+  </style></head><body>
+  <div class="phone"><div class="sc"><iframe src="${BASE}/?theme=dark#/play"></iframe></div></div>
+  </body></html>`, { waitUntil: "domcontentloaded" });
+  await sleep(1600);
+  await hp.screenshot({ path: join(PUB_ICONS, "hero-app.png"), omitBackground: true, timeout: 30000 });
+  console.log("OK hero-app.png");
+  await hp.close();
+}
+
+// ---------- Feature Graphic 1024x500: Claim links, zwei vollstaendige Handys rechts ----------
+{
+  const page = await ctx.newPage();
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.setContent(`<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+  *{box-sizing:border-box}
+  body{margin:0;width:1024px;height:500px;overflow:hidden;background:#0c1712;color:#f3ecd9;
+  font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;position:relative}
+  .bg{position:absolute;inset:0;background:radial-gradient(ellipse 64% 105% at 75% 50%,#1d372a 0%,#0c1712 72%)}
+  .glow{position:absolute;inset:0;background:radial-gradient(circle 280px at 74% 52%,rgba(201,171,114,.18),rgba(201,171,114,0) 72%)}
+  .board{position:absolute;right:-170px;top:-115px;width:730px;height:730px;opacity:.14;filter:saturate(.9)}
+  .b{position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#9e7f47,#f0d79d,#9e7f47)}
+  .l{position:absolute;left:54px;top:66px;width:438px}
+  .brandrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .brandrow img{width:40px;height:40px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+  .k{font-size:16px;font-weight:800;letter-spacing:.24em;color:#e6cc93;text-transform:uppercase}
+  h1{font-size:54px;line-height:1.04;margin:0 0 16px;font-weight:800;letter-spacing:-.025em;color:#fbf6e7}
+  p{font-size:20px;line-height:1.42;color:#dfd8c5;margin:0 0 26px}
+  .chip{display:inline-block;padding:11px 18px;border-radius:999px;background:linear-gradient(180deg,#ebd094,#c9ab72);color:#19160e;font-size:15.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  /* Zwei vollstaendige Handys mit echtem 390x740 Viewport (scale 0.54 -> 211x400 + 12px Rahmen = 223x412) */
+  .ph{position:absolute;width:225px;height:414px;border-radius:28px;padding:7px;
+  background:linear-gradient(150deg,#7a705e,#2a2c27 30%,#15181a 75%,#454036);
+  box-shadow:0 24px 50px rgba(0,0,0,.78),0 0 0 1.5px rgba(230,204,147,.6),inset 0 1px 1px rgba(255,255,255,.3)}
+  .sc{width:211px;height:400px;border-radius:22px;overflow:hidden;background:#0c1712;position:relative}
+  .sc:before{content:"";position:absolute;left:50%;top:6px;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#000;z-index:5}
+  iframe{display:block;width:390px;height:740px;border:0;transform:scale(.541);transform-origin:0 0;background:#0c1712}
+  #a{right:262px;top:36px;transform:rotate(-3.5deg);z-index:2}
+  #b{right:34px;top:52px;transform:rotate(3.5deg);z-index:1}
+  </style></head><body>
+  <div class="bg"></div><img class="board" src="${BASE}/icons/board-stage.png" alt=""><div class="glow"></div><div class="b"></div>
+  <div class="l">
+    <div class="brandrow"><img src="${BASE}/icons/icon-512.png" alt=""><div class="k">DartPro · Android</div></div>
+    <h1>Dart-Scorer mit TV-Caller</h1>
+    <p>X01, Cricket, Statistik und Training. Deine Daten bleiben lokal, keine Werbung.</p>
+    <span class="chip">7 Tage gratis · einmalig 4,99 €</span>
+  </div>
+  <div class="ph" id="a"><div class="sc"><iframe src="${BASE}/?theme=dark#/play"></iframe></div></div>
+  <div class="ph" id="b"><div class="sc"><iframe src="${BASE}/?theme=dark#/stats"></iframe></div></div>
+  </body></html>`, { waitUntil: "domcontentloaded" });
+  await sleep(2200);
+  await page.screenshot({ path: OUT + "/feature-graphic.png", timeout: 30000 });
+  console.log("OK feature-graphic");
+  await page.close();
+}
 
 copyFileSync(join(ROOT, "icons", "icon-512.png"), join(OUT, "icon-512.png"));
 console.log("OK icon-512");

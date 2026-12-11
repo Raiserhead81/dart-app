@@ -271,6 +271,7 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .pw-fact b{color: #15271d}
 :where(html.light) .pw-fact span{color: #5c6858}
 :where(html.light) .pw-legal{color: #5f6857}
+:where(html.light) .rail{background: #f4efe2 !important;border-top: 1px solid rgba(163,125,54,.18) !important}
 /* ---- Handgemachte Hell-Feinheiten (werden an light.css angehaengt) ---- */
 :where(html.light) .pc-row.active { box-shadow: 0 0 0 1px #a37d36 inset, 0 6px 16px rgba(80,60,20,.12) !important; }
 :where(html.light) .pc-row, html.light .statusline, html.light .card, html.light .setup-card { box-shadow: 0 1px 3px rgba(80,60,20,.08); }
@@ -306,3 +307,23 @@ html.light,:where(html.light) body{background: #f4efe2}
 :where(html.light) .view-game .checkout-banner { background: linear-gradient(90deg, rgba(133,98,31,.14), var(--card) 55%); }
 :where(html.light) .view-game .checkout-banner .co-label, :where(html.light) .view-game .checkout-banner .co-main, :where(html.light) .mb-avg b { color: #85621f !important; }
 :where(html.light) .view-game .checkout-banner .co-alt { color: #44503f !important; }
+
+/* ===== DESIGN-CHECK 11.12.: Hell-Design Feinschliff ===== */
+:where(html.light) .view .spinput input {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 10px 0 !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+  color: #15271d !important;
+}
+:where(html.light) .rail {
+  background: #fbf6ea !important;
+  border-top: 1px solid #dfd3b8 !important;
+}
+:where(html.light) .rail a { color: #475443 !important; }
+:where(html.light) .rail a .ic { color: #475443 !important; }
+:where(html.light) .rail a.active { color: #1a160c !important; }
+:where(html.light) .rail a.active .ic, :where(html.light) .rail a.active span { color: #1a160c !important; }
+:where(html.light) .tile-sub { color: #546251 !important; }

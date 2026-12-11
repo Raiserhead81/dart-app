@@ -1078,3 +1078,32 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .pw-legal a { color: #e2c78f; }
 :where(html.light) .paywall h1.pw-h, :where(html.light) .pw-fact b { color: #15271d; }
 :where(html.light) .pw-lead, :where(html.light) .pw-fact span { color: #44503f; }
+
+/* ===== DESIGN-CHECK 11.12.: Input-Fix, Startscreen-Symmetrie, deckende Rail ===== */
+.view .spinput input {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 10px 0 !important;
+  min-height: 0 !important;
+  box-shadow: none !important;
+}
+.tile-meta { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tile-sub { font-size: 10.5px; letter-spacing: .02em; color: #9ea695; font-weight: 700; text-transform: none; }
+.tile-grid > .tile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 14px 18px;
+}
+.tile-grid > .tile:last-child:nth-child(odd) .tile-meta {
+  align-items: flex-start;
+}
+.rail {
+  background: #0c1712 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-top: 1px solid rgba(201,171,114,.18) !important;
+}
