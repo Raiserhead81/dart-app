@@ -200,6 +200,11 @@ async function renderFriends(view) {
           el('div', { class: 'title' }, f.name),
           el('div', { class: 'sub num' }, r ? `Avg ${r.avg3 ?? '-'} · Checkout ${r.checkoutPct ?? '-'}% · 180er ${r.max180}` : 'keine Stats synchronisiert')),
         el('button', {
+          class: 'btn small', onclick: () => {
+            location.hash = '#/stats/compare/' + encodeURIComponent(f.name);
+          }
+        }, 'Vergleich'),
+        el('button', {
           class: 'btn small primary', onclick: async () => {
             try {
               const m = await api.createMatch(f.userId, { start: 501, doubleOut: true, firstTo: 3 });

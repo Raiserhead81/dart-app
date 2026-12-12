@@ -56,3 +56,35 @@
 :where(html.light) .lang-pill { background: #f2ead8; border-color: #d5c7a7; }
 :where(html.light) .lang-pill-btn { color: #546251; }
 :where(html.light) .lang-pill-btn.on { background: linear-gradient(#e2c78f, #c9ab72); color: #1a160c; }
+
+/* ===== DIREKTVERGLEICH HELL ===== */
+:where(html.light) .cmp-refresh { border-color: #d5c7a7; color: #85621f; }
+:where(html.light) .cmp-chip { background: #f6f0e1; border-color: #dfd3b8; color: #2b3a2e; }
+:where(html.light) .cmp-chip.on { background: linear-gradient(180deg, #e2c78f, #c9ab72); border-color: #c9ab72; color: #1a160c; }
+:where(html.light) .cmp-muted { color: #546251; }
+:where(html.light) .cmp-hero { background: linear-gradient(180deg, #fffdf7, #f7f0df); border-color: #e2d5b8; }
+:where(html.light) .cmp-pname { color: #15271d; }
+:where(html.light) .cmp-psub { color: #546251; }
+:where(html.light) .cmp-palias { color: #85621f; }
+:where(html.light) .cmp-score { color: #85621f; }
+:where(html.light) .cmp-score-lbl { color: #5f6d5c; }
+:where(html.light) .cmp-legs { color: #2a3c2f; }
+:where(html.light) .cmp-lead { border-top-color: #e6dac0; }
+:where(html.light) .cmp-lead-txt { color: #1c3124; }
+:where(html.light) .cmp-lead-bar { background: #e8dec8; }
+:where(html.light) .cmp-lead-b { background: #6b8f77; }
+:where(html.light) .cmp-row { border-bottom-color: #ece2cc; }
+:where(html.light) .cmp-val { color: #2d3d31; }
+:where(html.light) .cmp-val.win { color: #85621f; }
+:where(html.light) .cmp-lbl { color: #475443; }
+:where(html.light) .cmp-hint { color: #6c7868; }
+:where(html.light) .cmp-diff { background: #efe6d2; color: #475443; }
+:where(html.light) .cmp-diff.pos { background: rgba(163, 125, 54, .18); color: #7a5819; }
+:where(html.light) .cmp-diff.neg { background: rgba(178, 52, 68, .13); color: #a32a3a; }
+:where(html.light) .cmp-track { background: #ede4cf; }
+:where(html.light) .cmp-fill { background: #9db0a0; }
+:where(html.light) .cmp-fill.win { background: linear-gradient(90deg, #c9ab72, #a8843b); }
+:where(html.light) .cmp-mscore { color: #3c4c3f; }
+:where(html.light) .cmp-mscore .win { color: #85621f; }
+:where(html.light) .cmp-mtitle { color: #15271d; }
+:where(html.light) .cmp-empty-h { color: #15271d; }

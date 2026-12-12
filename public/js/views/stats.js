@@ -11,10 +11,42 @@ import { bestRecords } from '/js/core/records.js';
 import { countFormat, trendProjection } from '/js/core/statsfx.js';
 import { store, navigate, rerender } from '/js/app.js';
 import { L, fmtDec, fmtDateMed, fmtDateTime } from '/js/core/i18n.js';
+import { isStore } from '/js/store.js';
+import { getAuth } from '/js/api.js';
+import { renderCompareTab, getCachedFriendCompare } from '/js/views/compare.js';
 
 export function renderStats(view, arg) {
   const games = store.state.games.filter(g => !g.online || g.synced !== false);
   const players = knownPlayers(games);
+  const isCompare = arg === 'compare' || (typeof arg === 'string' && arg.startsWith('compare/'));
+  const targetOpponent = (typeof arg === 'string' && arg.startsWith('compare/')) ? arg.slice('compare/'.length) : null;
+
+  const statsTabs = () => el('div', { class: 'theme-seg stats-tabs', role: 'tablist', 'aria-label': L('Statistik-Ansicht', 'Stats view') },
+    el('button', {
+      type: 'button',
+      role: 'tab',
+      'aria-selected': String(!isCompare),
+      class: 'theme-opt' + (!isCompare ? ' on' : ''),
+      onclick: () => { if (isCompare) navigate('#/stats'); }
+    }, L('Meine Statistik', 'My Stats')),
+    el('button', {
+      type: 'button',
+      role: 'tab',
+      'aria-selected': String(isCompare),
+      class: 'theme-opt' + (isCompare ? ' on' : ''),
+      onclick: () => { if (!isCompare) navigate('#/stats/compare'); }
+    }, L('Direktvergleich', 'Head-to-Head'))
+  );
+
+  if (isCompare) {
+    view.append(
+      el('p', { class: 'kicker', style: 'margin:0' }, L('Statistik', 'Stats')),
+      el('h1', { style: 'margin:2px 0 10px' }, L('Direktvergleich', 'Head-to-Head')),
+      statsTabs()
+    );
+    renderCompareTab(view, { games, players, targetOpponent, showReplay });
+    return;
+  }
   const ZWEIT = 'font-size:12.5px;line-height:1.5;color:#bfc5ce';
   const PILL = 'appearance:none;-webkit-appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:10px;background:#1a2d22 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 11px center;color:#f3ecdb;border:1.5px solid #3f5e49;font-weight:700;max-width:180px';
 
@@ -28,7 +60,8 @@ export function renderStats(view, arg) {
       el('div', { style: 'font-size:11px;line-height:1.35;color:#aab09f;min-height:' + (gross ? '0' : '30px') }, erklaerung));
     view.append(
       el('p', { class: 'kicker', style: 'margin:0' }, L('Statistik', 'Stats')),
-      el('h1', { style: 'margin:2px 0 14px' }, L('Noch keine Spiele', 'No matches yet')),
+      el('h1', { style: 'margin:2px 0 10px' }, L('Noch keine Spiele', 'No matches yet')),
+      statsTabs(),
       el('div', { class: 'setup-card', style: 'min-height:calc(100dvh - var(--nav-h) - 136px);display:flex;flex-direction:column;padding:28px 16px 18px' },
         el('div', { style: 'text-align:center' },
           tgt,
@@ -288,7 +321,23 @@ export function renderStats(view, arg) {
           row(L('Checkout-Quote', 'Checkout %'), pct(stats.checkout.pct), pct(sb.checkout.pct), stats.checkout.pct, sb.checkout.pct),
           row(L('180er', '180s'), String(stats.counts.c180), String(sb.counts.c180), stats.counts.c180, sb.counts.c180),
           row('100+', String(stats.counts.c100), String(sb.counts.c100), stats.counts.c100, sb.counts.c100),
-          row(L('Gewonnene Legs', 'Legs Won'), String(stats.legsWon), String(sb.legsWon), stats.legsWon, sb.legsWon))));
+          row(L('Gewonnene Legs', 'Legs Won'), String(stats.legsWon), String(sb.legsWon), stats.legsWon, sb.legsWon)),
+        el('button', {
+          type: 'button',
+          class: 'btn wide mt',
+          onclick: () => navigate('#/stats/compare/' + encodeURIComponent(bName))
+        }, L('Vollständigen Direktvergleich öffnen', 'Open Full Head-to-Head'))));
+  } else if (!isStore() && (getAuth() || (store.state.friends && store.state.friends.length))) {
+    const cached = getCachedFriendCompare();
+    const firstFriend = cached?.friends?.[0]?.name || store.state.friends?.[0]?.name || '';
+    card.append(sect(L('Gegeneinander', 'Head-to-Head'), 4),
+      el('div', { id: 'compare' },
+        el('p', { style: ZWEIT + ';margin:0 0 10px' }, L('Vergleiche dich direkt mit deinen Online-Freunden.', 'Compare yourself directly with your online friends.')),
+        el('button', {
+          type: 'button',
+          class: 'btn wide',
+          onclick: () => navigate(firstFriend ? '#/stats/compare/' + encodeURIComponent(firstFriend) : '#/stats/compare')
+        }, firstFriend ? L('Direktvergleich mit ' + firstFriend, 'Compare with ' + firstFriend) : L('Freunde-Direktvergleich öffnen', 'Open Friend Comparison'))));
   }
 
   // G SEKTION 5 Analyse & Tipps
@@ -458,7 +507,8 @@ export function renderStats(view, arg) {
     card.append(el('div', { style: ZWEIT + ';margin-top:4px' }, L('Treffer je Rest-Bereich beim Doppel-Versuch, Balkenlänge = Anzahl Versuche.', 'Hits per remaining range on double attempts, bar length = attempts.')));
   }
 
-  view.append(kicker, h1, card);
+  h1.style.margin = '2px 0 10px';
+  view.append(kicker, h1, statsTabs(), card);
   animateStatsFx(view);
 }
 

@@ -46,6 +46,7 @@ export const api = {
   addFriend: (code) => req('/friends', { method: 'POST', body: { code } }),
   removeFriend: (userId) => req('/friends/' + userId, { method: 'DELETE' }),
   ranking: () => req('/ranking'),
+  compareFriends: () => req('/friends/compare'),
   createMatch: (friendId, config) => req('/matches', { method: 'POST', body: { friendId, config } }),
   matches: () => req('/matches'),
   getMatch: (id) => req('/matches/' + id),

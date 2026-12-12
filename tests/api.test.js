@@ -205,3 +205,55 @@ describe('Passwort vergessen (05.12.)', () => {
     expect(me.data.hasEmail).toBe(true);
   });
 });
+
+describe('Freunde-Direktvergleich (/api/friends/compare)', () => {
+  it('liefert volle Stats inkl. lokalem Alias und dedupliziertem Head-to-Head', async () => {
+    const u1 = await call('/auth/register', { method: 'POST', body: { name: 'KayCmp', password: 'passwort1234', email: 'kaycmp@test.de' } });
+    const u2 = await call('/auth/register', { method: 'POST', body: { name: 'MarcelCmp', password: 'passwort1234', email: 'marcelcmp@test.de' } });
+    expect(u1.status).toBe(200);
+    expect(u2.status).toBe(200);
+    const f = await call('/friends', { method: 'POST', token: u1.data.token, body: { code: u2.data.friendCode } });
+    expect(f.status).toBe(200);
+
+    // KayCmp spielt 1 Solo-Spiel unter lokalem Profilnamen "KayLokal" + 1 Duell gegen MarcelCmp
+    const shared = {
+      id: 'g-duell-1', kind: 'x01', date: '2026-12-10T18:30:00Z', label: '501 Double Out',
+      players: ['KayCmp', 'MarcelCmp'],
+      results: [
+        { player: 'KayCmp', points: 1800, darts: 120, legsWon: 1, legsPlayed: 4, won: false, counts: { c100: 2, c140: 1, c180: 0 }, bestVisit: 140, checkouts: { hits: 1, attempts: 4 }, doubles: { hits: 1, attempts: 5 }, first9: { points: 180, darts: 9 } },
+        { player: 'MarcelCmp', points: 1950, darts: 120, legsWon: 3, legsPlayed: 4, won: true, counts: { c100: 3, c140: 0, c180: 1 }, bestVisit: 180, checkouts: { hits: 3, attempts: 6 }, doubles: { hits: 3, attempts: 7 }, first9: { points: 210, darts: 9 } }
+      ]
+    };
+    await call('/sync/games', {
+      method: 'POST', token: u1.data.token,
+      body: { games: [
+        { id: 'g-solo-kay', kind: 'x01', date: '2026-12-09T18:00:00Z', label: '501', players: ['KayLokal'], results: [{ player: 'KayLokal', points: 501, darts: 27, legsWon: 1, legsPlayed: 1, won: true, bestVisit: 120, counts: { c100: 1, c140: 0, c180: 0 } }] },
+        shared
+      ] }
+    });
+    // MarcelCmp hat dasselbe Duell mit :uid-Suffix plus eigenes Solo-Spiel
+    await call('/sync/games', {
+      method: 'POST', token: u2.data.token,
+      body: { games: [
+        { ...shared, id: 'g-duell-1:99' },
+        { id: 'g-solo-marcel', kind: 'x01', date: '2026-12-11T19:00:00Z', label: '501', players: ['MarcelCmp'], results: [{ player: 'MarcelCmp', points: 501, darts: 30, legsWon: 1, legsPlayed: 1, won: true, bestVisit: 100, counts: { c100: 1, c140: 0, c180: 0 } }] }
+      ] }
+    });
+
+    const cmp = await call('/friends/compare', { token: u1.data.token });
+    expect(cmp.status).toBe(200);
+    expect(cmp.data.me.aliases).toEqual(expect.arrayContaining(['KayCmp', 'KayLokal']));
+    expect(cmp.data.me.stats.games).toBe(2);
+    expect(cmp.data.friends).toHaveLength(1);
+    const mc = cmp.data.friends[0];
+    expect(mc.name).toBe('MarcelCmp');
+    expect(mc.stats.games).toBe(2);
+    expect(mc.stats.counts.c180).toBe(1);
+    expect(mc.h2h.games).toBe(1); // dedupliziert trotz :99 Suffix!
+    expect(mc.h2h.winsA).toBe(0);
+    expect(mc.h2h.winsB).toBe(1);
+    expect(mc.h2h.legsA).toBe(1);
+    expect(mc.h2h.legsB).toBe(3);
+    expect(mc.h2h.matches).toHaveLength(1);
+  });
+});

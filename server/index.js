@@ -9,6 +9,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { newX01, applyDart } from '../src/x01.js';
 import { buildX01GameRecord } from '../src/result.js';
 import { makeThrow } from '../src/segments.js';
+import { accountAliases, computeMultiStats, compactStats, computeHeadToHead } from '../src/compare.js';
 
 const PORT = process.env.PORT || 3121;
 const db = openDb();
@@ -228,34 +229,75 @@ app.delete('/api/friends/:userId', auth, (req, res) => {
   res.json({ ok: true });
 });
 
-// ---------- Rangliste (ich + Freunde) ----------
+// ---------- Rangliste & Direktvergleich (ich + Freunde) ----------
+function loadUserBundle(userId, excludeNames) {
+  const u = db.prepare('SELECT id, name FROM users WHERE id=?').get(userId);
+  if (!u) return null;
+  const games = db.prepare('SELECT game FROM synced_games WHERE owner_id=?').all(userId)
+    .map(r => { try { return JSON.parse(r.game); } catch { return null; } })
+    .filter(Boolean);
+  const aliases = accountAliases(games, u.name, excludeNames);
+  const stats = compactStats(computeMultiStats(games, aliases));
+  return { user: u, games, aliases, stats };
+}
+
 app.get('/api/ranking', auth, (req, res) => {
   const ids = [req.user.id, ...db.prepare('SELECT friend_id id FROM friendships WHERE user_id=?').all(req.user.id).map(r => r.id)];
+  const users = ids.map(id => db.prepare('SELECT id, name FROM users WHERE id=?').get(id)).filter(Boolean);
   const out = [];
-  for (const id of ids) {
-    const u = db.prepare('SELECT id, name FROM users WHERE id=?').get(id);
-    if (!u) continue;
-    const games = db.prepare('SELECT game FROM synced_games WHERE owner_id=?').all(id)
-      .map(r => JSON.parse(r.game)).filter(g => g.kind === 'x01');
-    let points = 0, darts = 0, coH = 0, coA = 0, wins = 0, max180 = 0, legs = 0, legsWon = 0;
-    for (const g of games) {
-      const r = (g.results || []).find(x => x.player === u.name);
-      if (!r) continue;
-      points += r.points || 0; darts += r.darts || 0;
-      coH += r.checkouts?.hits || 0; coA += r.checkouts?.attempts || 0;
-      legsWon += r.legsWon || 0; legs += r.legsPlayed || 0;
-      if (r.won) wins++;
-      max180 = Math.max(max180, r.counts?.c180 || 0);
-    }
+  for (const u of users) {
+    const others = users.filter(x => x.id !== u.id).map(x => x.name);
+    const b = loadUserBundle(u.id, others);
+    if (!b) continue;
     out.push({
-      userId: u.id, name: u.name,
-      avg3: darts > 0 ? Math.round(points / darts * 3 * 10) / 10 : null,
-      checkoutPct: coA > 0 ? Math.round(coH / coA * 100) : null,
-      max180, wins, legs, legsWon
+      userId: u.id,
+      name: u.name,
+      avg3: b.stats.avg3,
+      avg7d: b.stats.avg7d,
+      first9: b.stats.first9,
+      doublesPct: b.stats.doubles.pct,
+      checkoutPct: b.stats.checkout.pct,
+      max180: b.stats.counts.c180,
+      c180: b.stats.counts.c180,
+      bestVisit: b.stats.bestVisit,
+      wins: b.stats.wins,
+      games: b.stats.games,
+      legs: b.stats.legsPlayed,
+      legsWon: b.stats.legsWon
     });
   }
   out.sort((a, b) => (b.avg3 ?? -1) - (a.avg3 ?? -1));
   res.json(out);
+});
+
+app.get('/api/friends/compare', auth, apiLimit, (req, res) => {
+  const friendIds = db.prepare('SELECT friend_id id FROM friendships WHERE user_id=?').all(req.user.id).map(r => r.id);
+  const friendUsers = friendIds.map(id => db.prepare('SELECT id, name FROM users WHERE id=?').get(id)).filter(Boolean);
+  const allNames = [req.user.name, ...friendUsers.map(u => u.name)];
+
+  const me = loadUserBundle(req.user.id, friendUsers.map(u => u.name));
+  if (!me) return res.status(404).json({ error: 'Nutzer nicht gefunden' });
+
+  const friends = [];
+  for (const fu of friendUsers) {
+    const others = allNames.filter(n => n.toLowerCase() !== fu.name.toLowerCase());
+    const fb = loadUserBundle(fu.id, others);
+    if (!fb) continue;
+    const h2h = computeHeadToHead([...me.games, ...fb.games], me.aliases, fb.aliases, { includeRaw: false, maxMatches: 15 });
+    friends.push({
+      userId: fu.id,
+      name: fu.name,
+      aliases: fb.aliases,
+      stats: fb.stats,
+      h2h
+    });
+  }
+  friends.sort((a, b) => (b.h2h.games - a.h2h.games) || ((b.stats.avg3 ?? -1) - (a.stats.avg3 ?? -1)));
+
+  res.json({
+    me: { userId: me.user.id, name: me.user.name, aliases: me.aliases, stats: me.stats },
+    friends
+  });
 });
 
 // ---------- Online-Matches ----------
