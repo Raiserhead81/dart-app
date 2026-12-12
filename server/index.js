@@ -9,7 +9,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { newX01, applyDart } from '../src/x01.js';
 import { buildX01GameRecord } from '../src/result.js';
 import { makeThrow } from '../src/segments.js';
-import { accountAliases, computeMultiStats, compactStats, computeHeadToHead } from '../src/compare.js';
+import { accountAliases, isGenericName, computeMultiStats, compactStats, computeHeadToHead } from '../src/compare.js';
 
 const PORT = process.env.PORT || 3121;
 const db = openDb();
@@ -230,13 +230,22 @@ app.delete('/api/friends/:userId', auth, (req, res) => {
 });
 
 // ---------- Rangliste & Direktvergleich (ich + Freunde) ----------
-function loadUserBundle(userId, excludeNames) {
+function loadUserBundle(userId, excludeNames, extraAliases = []) {
   const u = db.prepare('SELECT id, name FROM users WHERE id=?').get(userId);
   if (!u) return null;
   const games = db.prepare('SELECT game FROM synced_games WHERE owner_id=?').all(userId)
     .map(r => { try { return JSON.parse(r.game); } catch { return null; } })
     .filter(Boolean);
   const aliases = accountAliases(games, u.name, excludeNames);
+  // Eigenes lokales Profil (z.B. "Kay"), das der Client mitschickt, zaehlt immer zum Konto.
+  for (const n of extraAliases) {
+    const k = String(n || '').trim();
+    if (!k || k.length > 24 || isGenericName(k)) continue;
+    const lk = k.toLowerCase();
+    if (aliases.some(a => a.toLowerCase() === lk)) continue;
+    if ((excludeNames || []).some(e => String(e || '').toLowerCase() === lk)) continue;
+    aliases.push(k);
+  }
   const stats = compactStats(computeMultiStats(games, aliases));
   return { user: u, games, aliases, stats };
 }
@@ -275,7 +284,7 @@ app.get('/api/friends/compare', auth, apiLimit, (req, res) => {
   const friendUsers = friendIds.map(id => db.prepare('SELECT id, name FROM users WHERE id=?').get(id)).filter(Boolean);
   const allNames = [req.user.name, ...friendUsers.map(u => u.name)];
 
-  const me = loadUserBundle(req.user.id, friendUsers.map(u => u.name));
+  const me = loadUserBundle(req.user.id, friendUsers.map(u => u.name), [String(req.query.me || '')]);
   if (!me) return res.status(404).json({ error: 'Nutzer nicht gefunden' });
 
   const friends = [];
@@ -398,6 +407,8 @@ app.post('/api/sync/games', auth, apiLimit, (req, res) => {
   const games = Array.isArray(req.body?.games) ? req.body.games.slice(0, 500) : [];
   const now = new Date().toISOString();
   let saved = 0;
+  const removed = [];
+  const isDeleted = db.prepare('SELECT 1 FROM deleted_games WHERE owner_id=? AND id=?');
   const ins = db.prepare(`
     INSERT INTO synced_games (id, owner_id, game, date, created_at, updated_at)
     VALUES (?,?,?,?,?,?)
@@ -406,16 +417,34 @@ app.post('/api/sync/games', auth, apiLimit, (req, res) => {
   for (const g of games) {
     if (!g || !g.id || !g.kind) continue;
     const gid = String(g.id).slice(0, 64);
+    if (isDeleted.get(req.user.id, gid)) { removed.push(String(g.id)); continue; } // geloescht bleibt geloescht
     const body = JSON.stringify(g);
     ins.run(gid, req.user.id, body, g.date || now, now, now);
     saved++;
     // KAY 11.11.: lokale Spiele auch den BETEILIGTEN Spielern zustellen,
     // damit Statistik + Vergleich lokal UND im Netzwerk identisch sind.
     for (const uid of participantIds(g, req.user.id)) {
+      if (isDeleted.get(uid, gid)) continue; // Empfaenger hat dieses Spiel geloescht
       ins.run(gid.slice(0, 48) + ':' + uid, uid, body, g.date || now, now, now);
     }
   }
-  res.json({ ok: true, saved });
+  res.json({ ok: true, saved, removed });
+});
+
+// Eigene Spiele loeschen. Das Geraet uebernimmt die Loeschung beim naechsten Sync
+// (Push antwortet mit "removed"), damit nichts zurueckgespuehlt wird.
+app.post('/api/sync/games/delete', auth, apiLimit, (req, res) => {
+  const ids = [...new Set((Array.isArray(req.body?.ids) ? req.body.ids : []).map(x => String(x || '').slice(0, 64)))].slice(0, 500);
+  const now = new Date().toISOString();
+  const del = db.prepare('DELETE FROM synced_games WHERE owner_id=? AND id=?');
+  const mark = db.prepare('INSERT OR IGNORE INTO deleted_games (owner_id, id, deleted_at) VALUES (?,?,?)');
+  let removed = 0;
+  for (const id of ids) {
+    if (!id) continue;
+    removed += Number(del.run(req.user.id, id).changes);
+    mark.run(req.user.id, id, now);
+  }
+  res.json({ ok: true, removed });
 });
 
 // Beteiligte Accounts eines Games: accountIds (falls bekannt) + Namen, die zu

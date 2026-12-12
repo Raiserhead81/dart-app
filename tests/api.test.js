@@ -257,3 +257,40 @@ describe('Freunde-Direktvergleich (/api/friends/compare)', () => {
     expect(mc.h2h.matches).toHaveLength(1);
   });
 });
+
+
+describe('Geloeschte Spiele bleiben geloescht', () => {
+  const reg = (name) => call('/auth/register', { method: 'POST', body: { name, password: 'passwort1234', email: name.toLowerCase() + '@test.de' } });
+  const game = (id, player = 'DelX', darts = 12) => ({ id, kind: 'x01', date: '2026-12-01T10:00:00Z', players: [player], results: [{ player, points: 100, darts, legsWon: 0, legsPlayed: 1 }] });
+
+  it('Delete-Endpoint: Pull frei, alter Push kommt nicht zurueck, fremde unberuehrt', async () => {
+    const u = await reg('DelKay');
+    const u2 = await reg('DelFremd');
+    const t = u.data.token;
+    await call('/sync/games', { method: 'POST', token: t, body: { games: [game('del-a'), game('del-b')] } });
+    await call('/sync/games', { method: 'POST', token: u2.data.token, body: { games: [game('del-c', 'DelFremd')] } });
+
+    const del = await call('/sync/games/delete', { method: 'POST', token: t, body: { ids: ['del-a', 'del-c'] } });
+    expect(del.status).toBe(200);
+    expect(del.data.removed).toBe(1); // nur eigenes
+
+    let pull = await call('/sync/games', { token: t });
+    expect(pull.data.games.map(g => g.id)).toEqual(['del-b']);
+
+    // Altes Geraet pusht alle lokalen Spiele wieder
+    const push = await call('/sync/games', { method: 'POST', token: t, body: { games: [game('del-a'), game('del-b')] } });
+    expect(push.data.removed).toEqual(['del-a']);
+    pull = await call('/sync/games', { token: t });
+    expect(pull.data.games.map(g => g.id)).toEqual(['del-b']);
+
+    const fremd = await call('/sync/games', { token: u2.data.token });
+    expect(fremd.data.games.map(g => g.id)).toEqual(['del-c']);
+  });
+
+  it('?me= nimmt das eigene lokale Profil als Alias mit', async () => {
+    const u = await reg('MeKay');
+    const cmp = await call('/friends/compare?me=KayLokal', { token: u.data.token });
+    expect(cmp.status).toBe(200);
+    expect(cmp.data.me.aliases).toEqual(expect.arrayContaining(['MeKay', 'KayLokal']));
+  });
+});

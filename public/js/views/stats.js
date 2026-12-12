@@ -1,6 +1,7 @@
 // Statistik: KPIs, Wochen-Trend, Heatmap, Stärken/Schwächen, Tipps.
 
-import { computePlayerStats, knownPlayers, headToHead } from '/js/core/stats.js';
+import { computePlayerStats, knownPlayers, headToHead, gamesAsAlias } from '/js/core/stats.js';
+import { accountAliases } from '/js/core/compare.js';
 import { weeklyTrend, weekSummaryText, isoWeekKey, weekLabel, fmt } from '/js/core/weeks.js';
 import { analysePlayer, headlineFinding } from '/js/core/analysis.js';
 import { tipsFor } from '/js/core/tips.js';
@@ -16,8 +17,16 @@ import { getAuth } from '/js/api.js';
 import { renderCompareTab, getCachedFriendCompare } from '/js/views/compare.js';
 
 export function renderStats(view, arg) {
-  const games = store.state.games.filter(g => !g.online || g.synced !== false);
-  const players = knownPlayers(games);
+  const allGames = store.state.games.filter(g => !g.online || g.synced !== false);
+  let games = allGames;
+  const players = knownPlayers(allGames);
+  // Konto mit mehreren Profilen (z.B. lokales "Kay" + Account "Raiserhead"):
+  // eigener Alias, damit Tab 1 dieselben Zahlen zeigt wie der Direktvergleich.
+  const MERGED = '@alle-profile';
+  const accountNames = (!isStore() && getAuth())
+    ? accountAliases(allGames, getAuth()?.name, (store.state.friends || []).map(f => f.name)).filter(a => players.some(p => p.player === a))
+    : [];
+  const mergedLabel = accountNames.length >= 2 ? accountNames.join(' + ') : null;
   const isCompare = arg === 'compare' || (typeof arg === 'string' && arg.startsWith('compare/'));
   const targetOpponent = (typeof arg === 'string' && arg.startsWith('compare/')) ? arg.slice('compare/'.length) : null;
 
@@ -80,14 +89,18 @@ export function renderStats(view, arg) {
     return;
   }
 
-  const current = arg || store.state.statsPlayer || players[0].player;
+  let current = arg || store.state.statsPlayer || players[0].player;
+  if (current === MERGED && !mergedLabel) current = players[0].player;
   store.state.statsPlayer = current;
+  if (mergedLabel && current === MERGED) games = gamesAsAlias(allGames, accountNames, MERGED);
 
   const sel = el('select', {
     'aria-label': L('Spieler wählen', 'Select player'),
     style: PILL,
     onchange: (e) => { store.state.statsPlayer = e.target.value; store.save(); rerender(); }
-  }, ...players.map(p => el('option', { value: p.player, selected: p.player === current ? '' : null }, p.player)));
+  },
+    ...(mergedLabel ? [el('option', { value: MERGED, selected: current === MERGED ? '' : null }, L('Alle Profile', 'All profiles'))] : []),
+    ...players.map(p => el('option', { value: p.player, selected: p.player === current ? '' : null }, p.player)));
 
   const stats = computePlayerStats(games, current);
   const trend = weeklyTrend(games, current, 12);
@@ -95,7 +108,7 @@ export function renderStats(view, arg) {
   const tips = tipsFor(analysis);
 
   const kicker = el('p', { class: 'kicker', style: 'margin:0' }, L('Statistik', 'Stats'));
-  const h1 = el('h1', { style: 'margin:2px 0 14px' }, current);
+  const h1 = el('h1', { style: 'margin:2px 0 14px' }, current === MERGED ? mergedLabel : current);
   const card = el('div', { class: 'setup-card' });
   const sect = (t, n) => el('div', { class: 'sect-head', style: 'font-size:13px;font-weight:800;letter-spacing:.06em;color:#d5dae1 !important;margin-top:14px;padding-top:14px' },
     el('span', { class: 'snr', style: 'margin-right:9px' }, String(n)), ' ' + t);
@@ -279,7 +292,7 @@ export function renderStats(view, arg) {
       : el('p', { style: ZWEIT + ';margin:0' }, L('Noch keine Rekorde, dein erstes X01-Spiel schreibt die ersten.', 'No records yet, your first X01 match sets them.')));
 
   // F SEKTION 4 Gegeneinander
-  const others = players.filter(p => p.player !== current);
+  const others = players.filter(p => p.player !== current && !(current === MERGED && accountNames.includes(p.player)));
   if (others.length) {
     const cmpState = { b: store.state.statsCompare || others[0].player };
     if (!others.some(o => o.player === cmpState.b)) cmpState.b = others[0].player;

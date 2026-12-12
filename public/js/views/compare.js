@@ -22,6 +22,9 @@ let serverFetchedAt = 0;
 let serverLoading = false;
 let serverError = null;
 
+const MERGED = '@alle-profile';
+const authName0 = (() => { try { return getAuth()?.name || null; } catch { return null; } })();
+
 export function getCachedFriendCompare() {
   return serverCache || store.state.friendCompare || null;
 }
@@ -34,7 +37,9 @@ export async function refreshFriendCompare(force = false) {
   serverLoading = true;
   serverError = null;
   try {
-    const data = await api.compareFriends();
+    // Interne Auswahl "Alle Profile" nie als Name schicken
+    const meName = store.state.statsPlayer === MERGED ? '' : store.state.statsPlayer;
+    const data = await api.compareFriends(meName);
     serverCache = data;
     serverFetchedAt = Date.now();
     store.state.friendCompare = data;
@@ -141,13 +146,16 @@ export function renderCompareTab(view, { games, players, targetOpponent, showRep
   // Spieler A bestimmen: bei eingeloggtem Konto alle eigenen Aliases (z.B. Raiserhead + Kay)
   const localNames = (players || []).map(p => p.player);
   const friendNames = (serverData?.friends || store.state.friends || []).map(f => f.name);
-  const defaultSelf = store.state.statsPlayer || localNames[0] || serverData?.me?.name || L('Du', 'You');
+  // "Alle Profile" (Tab Meine Statistik) ist kein Spielername: dann den Konto-Namen nehmen.
+  const defaultSelf = (!store.state.statsPlayer || store.state.statsPlayer === MERGED)
+    ? (serverData?.me?.name || authName0 || localNames[0] || L('Du', 'You'))
+    : store.state.statsPlayer;
   const authName = getAuth()?.name || serverData?.me?.name || null;
 
   const autoAliases = loggedIn
     ? (serverData?.me?.aliases?.length
         ? serverData.me.aliases
-        : accountAliases(games, authName || defaultSelf, friendNames))
+        : [...new Set([...accountAliases(games, authName || defaultSelf, friendNames), defaultSelf].map(n => String(n || '').trim()).filter(Boolean))])
     : [defaultSelf];
 
   // Wenn man lokal mehrere Profile hat (z.B. Store-App), kann Spieler A frei gewechselt werden.

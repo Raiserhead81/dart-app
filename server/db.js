@@ -53,6 +53,13 @@ export function openDb(path) {
       updated_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_synced_owner ON synced_games(owner_id, date);
+    -- Loeschmarkierung: verhindert, dass ein Geraet geloeschte Spiele per Sync zurueckpusht.
+    CREATE TABLE IF NOT EXISTS deleted_games (
+      owner_id INTEGER NOT NULL,
+      id TEXT NOT NULL,
+      deleted_at TEXT NOT NULL,
+      PRIMARY KEY (owner_id, id)
+    );
     CREATE INDEX IF NOT EXISTS idx_matches_owner ON matches(owner_id, status);
     CREATE INDEX IF NOT EXISTS idx_matches_guest ON matches(guest_id, status);
     CREATE TABLE IF NOT EXISTS diag (

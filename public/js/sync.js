@@ -9,8 +9,14 @@ export async function syncNow() {
   const auth = getAuth();
   if (!auth?.token) return { ok: false, error: L('nicht eingeloggt', 'not signed in') };
   try {
-    const mine = store.state.games.filter(g => g.id);
+    let mine = store.state.games.filter(g => g.id);
     const pushed = await api.syncPush(mine);
+    // Auf dem Server geloeschte Spiele (z.B. Testwuerfe) verschwinden auch vom Geraet.
+    if (pushed.removed && pushed.removed.length) {
+      const gone = new Set(pushed.removed);
+      store.state.games = store.state.games.filter(g => !gone.has(g.id));
+      mine = mine.filter(g => !gone.has(g.id));
+    }
     const since = store.state.lastSyncAt || '';
     const pulled = await api.syncPull(since);
     const byId = new Map(store.state.games.map(g => [g.id, g]));

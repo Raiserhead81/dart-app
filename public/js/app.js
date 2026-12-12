@@ -89,6 +89,8 @@ export async function rerender() {
   // STORE: nach der Testwoche nur noch die Paywall (kein Durchklicken auf andere Seiten)
   const locked = isStore() && (await licenseState()).locked;
   if (locked) for (const a of document.querySelectorAll('.rail a')) a.classList.remove('active');
+  // Waehrend des await kann ein zweiter rerender gestartet sein: nur der neueste rendert.
+  if (seq !== renderSeq) return;
   const render = locked ? renderPaywall : routes[name];
   Promise.resolve(render(view, arg)).catch(err => {
     view.innerHTML = '';

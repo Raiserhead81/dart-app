@@ -80,7 +80,7 @@ export function computeMultiStats(games, playerNames, opts = {}) {
     if (g.kind !== 'x01') continue;
     const r = (g.results || []).find(x => aliases.has(normName(x.player)));
     if (!r) continue;
-    mergeStats(total, statsFromResult(r));
+    mergeStats(total, statsFromResult(r, g));
     if (r.won) total.wins++;
     if (r.first9) { f9p += r.first9.points || 0; f9d += r.first9.darts || 0; }
     const ts = g.date ? new Date(g.date).getTime() : 0;
@@ -137,6 +137,7 @@ export function computeHeadToHead(games, aliasesA, aliasesB, opts = {}) {
     const idxB = rs.findIndex((r, i) => i !== idxA && setB.has(normName(r.player)));
     if (idxB < 0) continue;
     const ra = rs[idxA], rb = rs[idxB];
+    if (!(ra.legsWon || rb.legsWon || ra.won || rb.won)) continue; // weder Leg noch Match beendet: kein Duell
     shared.push(g);
     if (ra.won && !rb.won) winsA++;
     else if (rb.won && !ra.won) winsB++;

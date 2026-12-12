@@ -17,6 +17,9 @@ export const emptyStats = () => ({
   legsWon: 0,
   legsPlayed: 0,
   dartsPerLeg: null,
+  legDarts: 0,         // Darts in real beendeten Legs
+  legsDone: 0,         // beendete Legs
+  legDetail: false,    // Leg-Details lagen vor (alte Records haben keine)
   bestVisit: 0,
   visits: 0,
   board: {},            // Code -> Treffer (Heatmap)
@@ -38,6 +41,9 @@ export function mergeStats(target, add) {
   target.counts.c180 += add.counts.c180;
   target.legsWon += add.legsWon;
   target.legsPlayed += add.legsPlayed;
+  target.legDarts += add.legDarts || 0;
+  target.legsDone += add.legsDone || 0;
+  if (add.legDetail) target.legDetail = true;
   target.bestVisit = Math.max(target.bestVisit, add.bestVisit || 0);
   target.visits += add.visits || 0;
   for (const [code, n] of Object.entries(add.board || {})) {
@@ -53,16 +59,20 @@ export function finalizeStats(s) {
   s.checkout.pct = s.checkout.attempts > 0 ? Math.round(s.checkout.hits / s.checkout.attempts * 100) : null;
   s.doubles.pct = s.doubles.attempts > 0 ? Math.round(s.doubles.hits / s.doubles.attempts * 100) : null;
   s.t20.pct = s.t20.darts > 0 ? round1(s.t20.hits / s.t20.darts * 100) : null;
-  s.dartsPerLeg = s.legsPlayed > 0 ? round1(s.darts / s.legsPlayed) : null;
+  // Darts pro Leg NUR aus real beendeten Legs (mit Checkout). Abgebrochene Spiele
+  // verfaelschen den Wert sonst massiv. Alte Records ohne Leg-Details: Gesamtquotient.
+  if (s.legsDone > 0) s.dartsPerLeg = round1(s.legDarts / s.legsDone);
+  else if (!s.legDetail && s.legsPlayed > 0) s.dartsPerLeg = round1(s.darts / s.legsPlayed);
+  else s.dartsPerLeg = null;
   return s;
 }
 
 function round1(x) { return Math.round(x * 10) / 10; }
 
 // Player-Result eines X01-Games -> Statistik-Zuschlag
-export function statsFromResult(result) {
+export function statsFromResult(result, game) {
   const s = emptyStats();
-  s.games = 1;
+  s.games = (result.darts || 0) > 0 ? 1 : 0; // leere Abbrueche (0 Darts) sind kein Spiel
   s.darts = result.darts || 0;
   s.points = result.points || 0;
   if (result.first9) { s._first9Pts = result.first9.points; s._first9Darts = result.first9.darts; }
@@ -78,6 +88,14 @@ export function statsFromResult(result) {
   s.legsPlayed = result.legsPlayed || 0;
   s.bestVisit = result.bestVisit || 0;
   s.visits = result.visits || 0;
+  // Leg-Details: nur Legs zaehlen, die irgendein Spieler mit Checkout beendet hat.
+  if (Array.isArray(result.legs) && result.legs.length) {
+    s.legDetail = true;
+    const others = ((game && game.results) || []).filter(r => r !== result);
+    result.legs.forEach((le, i) => {      const beendet = !!le.won || others.some(r => !!(r.legs && r.legs[i] && r.legs[i].won));
+      if (beendet) { s.legsDone++; s.legDarts += le.darts || 0; }
+    });
+  }
   return s;
 }
 
@@ -90,7 +108,7 @@ export function computePlayerStats(games, playerName) {
     const r = (g.results || []).find(x => x.player === playerName);
     if (!r) continue;
     if (g.kind === 'x01') {
-      mergeStats(total, statsFromResult(r));
+      mergeStats(total, statsFromResult(r, g));
       if (r.first9) { f9p += r.first9.points; f9d += r.first9.darts; }
       for (const t of g.boardThrows || []) {
         if (t.p !== playerName) continue;
@@ -159,9 +177,24 @@ export function headToHead(games, a, b) {
     const ra = rs.find(r => r.player === a);
     const rb = rs.find(r => r.player === b);
     if (!ra || !rb) continue;
+    if (!(ra.legsWon || rb.legsWon || ra.won || rb.won)) continue; // weder Leg noch Match beendet: kein Duell
     n++;
     if (ra.won && !rb.won) winsA++;
     else if (rb.won && !ra.won) winsB++;
   }
   return { games: n, winsA, winsB };
+}
+
+// Spielt mehrere Namen eines Kontos (z.B. lokales Profil "Kay" + Account "Raiserhead")
+// als EINEN Spieler aus. Fuer die Ansicht "Meine Statistik", damit Tab 1 und der
+// Direktvergleich dieselben Zahlen zeigen.
+export function gamesAsAlias(games, names, alias) {
+  const set = new Set(names);
+  const fix = (n) => (set.has(n) ? alias : n);
+  return (games || []).map(g => ({
+    ...g,
+    players: (g.players || []).map(fix),
+    results: (g.results || []).map(r => ({ ...r, player: fix(r.player) })),
+    boardThrows: g.boardThrows ? g.boardThrows.map(t => (set.has(t.p) ? { ...t, p: alias } : t)) : g.boardThrows
+  }));
 }
