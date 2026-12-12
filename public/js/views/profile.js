@@ -1,6 +1,5 @@
 // Profil & Einstellungen: Profile, Export/Import, Caller-Einstellungen, App-Info.
 
-import { getTheme, setTheme } from '/js/theme.js';
 import { addProfile, setActiveProfile, exportJSON, importJSON, MAX_PROFILES } from '/js/core/storage.js';
 import { el, icon, toast, download } from '/js/util.js';
 import { store, rerender } from '/js/app.js';
@@ -309,13 +308,6 @@ export function renderProfile(view) {
   const installiert = standalone || inApp || store.state.settings.installed;
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, nextNr()), ' ' + L('Einstellungen', 'Settings')));
 
-  // Theme
-  const themeSeg = el('div', { class: 'theme-seg three', role: 'radiogroup', 'aria-label': L('Darstellung', 'Appearance') },
-    ...[['auto', L('Auto', 'Auto'), null], ['dark', L('Dunkel', 'Dark'), 'i-moon'], ['light', L('Hell', 'Light'), 'i-sun']].map(([t, label, ic]) =>
-      el('button', { type: 'button', role: 'radio', 'aria-checked': String(getTheme() === t), class: 'theme-opt' + (getTheme() === t ? ' on' : ''),
-        onclick: () => { if (getTheme() === t) return; setTheme(t); themeSeg.querySelectorAll('.theme-opt').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); },
-        'data-t': t }, ic ? icon(ic) : null, label)));
-  card.append(blockTitel(L('Darstellung', 'Appearance')), themeSeg);
 
   // Language switcher
   const curLang = getLang();

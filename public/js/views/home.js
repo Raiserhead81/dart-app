@@ -124,7 +124,7 @@ export function renderHome(view) {
     row('i-bolt', L('Training', 'Training'), L('Wochenplan und Drills', 'Weekly plan and drills'), '#/training'),
     row('i-chart', L('Statistik', 'Stats'), stAll && stAll.avg3 != null ? L('Gesamt-Ø ', 'Overall avg ') + fmt(stAll.avg3, 1) : L('Noch keine Spiele', 'No matches yet'), '#/stats'),
     ...(isStore() ? [] : [row('i-users', L('Netzwerk', 'Online'), friends.length === 0 ? L('Noch keine Freunde', 'No friends yet') : friends.length === 1 ? L('1 Freund', '1 friend') : friends.length + L(' Freunde', ' friends'), '#/online')]),
-    row('i-gear', L('Profil', 'Profile'), isStore() ? L('Design, Caller, Rechtliches', 'Theme, caller, legal') : L('Design, Caller, Kamera', 'Theme, caller, camera'), '#/profile')));
+    row('i-gear', L('Profil', 'Profile'), isStore() ? L('Caller, Sprache, Rechtliches', 'Caller, language, legal') : L('Caller, Kamera, Sprache', 'Caller, camera, language'), '#/profile')));
 
   if (!localStorage.getItem('dartpro-onboarded')) {
     import('./onboarding.js').then(m => m.showOnboarding());

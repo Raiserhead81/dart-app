@@ -1,4 +1,4 @@
-/* DartPro v5 (KAY 12.12., "10 von 10"): EINE saubere Schicht ueber app.css + light.css.
+/* DartPro v5 (KAY 12.12., "10 von 10"): EINE saubere Schicht ueber app.css. Nur Dunkel (Hell-Modus 13.12. entfernt).
    Regeln: nur Variablen (wirkt in Hell + Dunkel), ein Kopf fuer alle Tabs, Gold sparsam,
    ruhige Flaechen, Haarlinien, feste Hoehen im Spielscreen (kein Springen beim Tippen),
    Breitbild mit Seitenleiste statt gestrecktem Handy-Layout. */
@@ -11,13 +11,6 @@
   --v-press: rgba(255, 255, 255, .04);
   --v-r: 16px;
   --v-side: 232px;
-}
-html.light {
-  --v-gold: #E5A900;
-  --v-gold-ink: #172033;
-  --v-gold-text: #8A6400;
-  --v-hair: #E5E9F0;
-  --v-press: rgba(23, 32, 51, .04);
 }
 
 /* ---------- Seitenkopf: in ALLEN Tabs gleich ---------- */
@@ -53,7 +46,6 @@ html .view-home .home-head h1 { margin: 0 !important; }
   border-radius: 22px; border: 0; background: var(--v-gold); color: var(--v-gold-ink);
   box-shadow: 0 10px 30px rgba(255, 194, 71, .16); transition: transform .12s ease;
 }
-html.light .home-hero { box-shadow: 0 10px 24px rgba(229, 169, 0, .22); }
 .home-hero:active { transform: scale(.985); }
 .home-hero .dartb { width: 88px; height: 88px; flex: 0 0 auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .28)); }
 .home-hero .dartb svg { width: 100%; height: 100%; display: block; }
@@ -113,7 +105,6 @@ html .view-setup .cta-bar {
   background: linear-gradient(to top, var(--bg) 70%, transparent) !important; box-shadow: none !important; border: 0 !important;
 }
 html .view-setup .cta-bar .btn.primary { box-shadow: 0 8px 24px rgba(0, 0, 0, .3) !important; min-height: 56px !important; border-radius: 16px !important; }
-html.light .view-setup .cta-bar .btn.primary { box-shadow: 0 8px 20px rgba(23, 32, 51, .14) !important; }
 
 /* ---------- Spielscreen: Statuszeile hat IMMER genau eine Zeile (kein Springen der Tasten) ---------- */
 html .view-game .statusline {
