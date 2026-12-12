@@ -117,7 +117,8 @@ export function fitGameScreen() {
   const g = document.querySelector('.view-game');
   if (!g) return;
   const rail = document.querySelector('.rail');
-  const railFixed = rail && getComputedStyle(rail).position === 'fixed';
+  // Breitbild: Rail ist eine Seitenleiste (hoch statt breit) und nimmt unten keinen Platz weg
+  const railFixed = rail && getComputedStyle(rail).position === 'fixed' && rail.offsetWidth > rail.offsetHeight;
   const pad = g.querySelector('#pad');
   if (!pad) return;
   pad.style.marginTop = '';

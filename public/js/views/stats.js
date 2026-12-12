@@ -223,17 +223,18 @@ export function renderStats(view, arg) {
       ? L('Deine Woche auf einen Blick', 'Your week at a glance')
       : L('3-Dart-Ø je Kalenderwoche, neueste zuerst. Der helle Strich im Balken markiert dein Wochen-Ø, darunter stehen Änderung zur Vorwoche und deine Quoten.', '3-dart average per week, newest first. The light marker shows your overall weekly average, with week-over-week changes below.')),
     el('div', { class: 'avgline', style: 'padding:2px 0 6px' },
-      el('span', { class: 'avglbl', style: ZWEIT }, L('Ø aller ' + withData.length + ' Wochen mit Würfen', 'Avg across ' + withData.length + ' active weeks')),
+      el('span', { class: 'avglbl', style: ZWEIT }, withData.length === 1 ? L('Ø deiner aktiven Woche', 'Avg of your active week') : L('Ø aller ' + withData.length + ' Wochen mit Würfen', 'Avg across ' + withData.length + ' active weeks')),
       el('span', { class: 'num', style: 'font-size:20px;font-weight:900;color:#f5f7fa' }, avgAll > 0 ? fmt(Math.round(avgAll * 10) / 10) : '-')));
+  const pauseRun = [];
   for (const t of rows) {
     const hatDaten = t.stats.darts > 0;
     const istJetzt = trend.indexOf(t) === trend.length - 1;
     if (!hatDaten) {
-      card.append(el('div', { style: 'display:grid;grid-template-columns:54px minmax(0,1fr) 52px;align-items:center;column-gap:10px;row-gap:4px;padding:9px 0;border-bottom:1px solid #2b394b' },
-        el('div', { class: 'kicker', style: 'white-space:nowrap' }, kwLabel(t)),
-        el('div', { style: 'height:10px;border-radius:5px;border:1px dashed #36475d;box-sizing:border-box' }),
-        el('div', { class: 'num', style: 'text-align:right;font-weight:800;color:#8492a6;font-size:17px' }, '–'),
-        el('div', { style: ZWEIT + ';grid-column:1 / -1' }, L('Pause, in dieser Woche wurde nicht geworfen', 'Break week, no darts recorded'))));
+      // KAY 12.12.: aufeinanderfolgende Pausen-Wochen als EINE ruhige Zeile statt 8x derselbe Satz
+      if (pauseRun.length && pauseRun[pauseRun.length - 1].next === t) { pauseRun[pauseRun.length - 1].weeks.push(t); pauseRun[pauseRun.length - 1].next = rows[rows.indexOf(t) + 1]; continue; }
+      const grp = { weeks: [t], next: rows[rows.indexOf(t) + 1], row: el('div', { class: 'wk-pause' }) };
+      pauseRun.push(grp);
+      card.append(grp.row);
       continue;
     }
     const v = t.stats.darts > 0 ? (t.stats.avg3 || 0) : 0;
@@ -247,10 +248,16 @@ export function renderStats(view, arg) {
         badge(t.delta?.avg),
         el('span', { style: ZWEIT + ';flex:1;min-width:180px' }, wochenFakten(t)))));
   }
+  for (const g of pauseRun) {
+    const nums = g.weeks.map(w => kwLabel(w).replace(/^KW /, ''));
+    const lbl = nums.length === 1 ? 'KW ' + nums[0] : 'KW ' + nums[nums.length - 1] + L(' bis ', ' to ') + nums[0];
+    g.row.append(el('span', { class: 'kicker', style: 'white-space:nowrap' }, lbl),
+      el('span', { class: 'wk-pause-t' }, nums.length === 1 ? L('Pause', 'Break') : L(nums.length + ' Wochen Pause', nums.length + ' weeks off')));
+  }
   if (withData.length < 2) {
     card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Nächste Woche wächst hier dein erster Verlaufs-Balken', 'Next week your first trend bar will appear here')));
   }
-  card.append(el('div', { class: 'legend', style: 'margin-top:12px;row-gap:6px' },
+  if (withData.length >= 2) card.append(el('div', { class: 'legend', style: 'margin-top:12px;row-gap:6px' },
     el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#ffc247' }), L('Beste Woche', 'Best week')),
     el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#5b6270' }), L('übrige Wochen', 'other weeks')),
     el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { style: 'display:inline-block;width:2px;height:12px;background:rgba(236,238,242,.78)' }), L('Ø aller Wochen', 'Overall avg')),

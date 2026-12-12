@@ -93,7 +93,6 @@ function openGamesPanel() {
 function renderSetup(view) {
   try { unmountCam(); } catch (e) {} // Spiel vorbei => Kamera aus
   view.className = 'view view-setup';
-  view.append(openGamesPanel());
   const playerFallback = (i) => L('Spieler ', 'Player ') + (i + 1);
   const profiles = store.state.profiles.map(p => p.name);
   const names = [...new Set([activePlayer(), ...profiles, playerFallback(1), playerFallback(2), playerFallback(3)])].slice(0, 4);
@@ -175,27 +174,27 @@ function renderSetup(view) {
   }, String(s)));
 
   const ftLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' },
-    sel.setsTo > 0 ? L('Legs pro Satz (Set)', 'Legs per Set') : L('Legs fürs ganze Match (First to)', 'Legs to win match (First to)'));
+    sel.setsTo > 0 ? L('Legs pro Satz (First to)', 'Legs per set (first to)') : L('Legs fürs Match (First to)', 'Legs to win (first to)'));
   const ftChips = [1, 2, 3, 5].map(n => el('button', {
-    class: 'chip long' + (n === sel.firstTo ? ' on' : ''), onclick: (e) => {
+    class: 'chip num' + (n === sel.firstTo ? ' on' : ''), onclick: (e) => {
       sel.firstTo = n;
       ftChips.forEach(c => c.classList.remove('on'));
       e.currentTarget.classList.add('on');
     }
-  }, `First to ${n}`));
+  }, String(n)));
 
   // KAY-NEU: Sätze konfigurierbar — Best of N oder nur Legs (Default)
   sel.setsTo = store.state.settings.lastSetsTo || 0;
-  const setsLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' }, L('Sätze', 'Sets'));
+  const setsLabel = el('div', { class: 'small muted mt', style: 'margin:0 0 6px' }, L('Sätze (Best of)', 'Sets (best of)'));
   const setChips = [0, 3, 5, 7].map(n => el('button', {
-    class: 'chip long' + (sel.setsTo === n ? ' on' : ''), onclick: (e) => {
+    class: 'chip' + (n ? ' num' : '') + (sel.setsTo === n ? ' on' : ''), onclick: (e) => {
       sel.setsTo = n;
       store.state.settings.lastSetsTo = n;
-      ftLabel.textContent = sel.setsTo > 0 ? L('Legs pro Satz (Set)', 'Legs per Set') : L('Legs fürs ganze Match (First to)', 'Legs to win match (First to)');
+      ftLabel.textContent = sel.setsTo > 0 ? L('Legs pro Satz (First to)', 'Legs per set (first to)') : L('Legs fürs Match (First to)', 'Legs to win (first to)');
       setChips.forEach(c => c.classList.remove('on'));
       e.currentTarget.classList.add('on');
     }
-  }, n === 0 ? L('Keine Sets', 'No Sets') : `Best of ${n} Sets`));
+  }, n === 0 ? L('Keine', 'None') : String(n)));
 
   const countChips = [1, 2, 3, 4].map(n => el('button', {
     class: 'chip num' + (n === 1 ? ' on' : ''), onclick: (e) => {
@@ -282,6 +281,7 @@ function renderSetup(view) {
   }, icon('i-plus'), L('Spiel starten', 'Start Match'));
 
   const warmLine = el('p', { class: 'setup-warmline', id: 'clipwarm' }, '');
+  const ctaSum = el('div', { class: 'cta-sum num', 'aria-live': 'polite' });
   (function tickWarm() {
     const w = warmClipProgress();
     if (!w.running && w.total === 0) { import('/js/caller-voice.js').then(m => m.warmClipCache(2)).catch(() => {}); }
@@ -295,10 +295,10 @@ function renderSetup(view) {
   })();
 
   view.append(
-    el('div', { class: 'setup-hero' },
-      el('div', { class: 'setup-logo' }, 'DARTPRO'),
-      el('div', { class: 'setup-kicker' }, L('DEIN SCOREBOARD', 'YOUR SCOREBOARD'))
-    ),
+    // KAY 12.12.: gleicher Seitenkopf wie alle Tabs, laufende Spiele DARUNTER
+    el('p', { class: 'kicker' }, L('Spielen', 'Play')),
+    el('h1', { class: 'display' }, L('Neues Spiel', 'New Match')),
+    openGamesPanel(),
     el('div', { class: 'setup-card' },
       el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' ' + L('Spielmodus', 'Game Mode')),
       el('div', { class: 'row' }, ...modeChips),
@@ -309,9 +309,22 @@ function renderSetup(view) {
       profileRows,
       ...nameRows
     ),
-    el('div', { class: 'cta-bar' }, startBtn),
+    el('div', { class: 'cta-bar' }, ctaSum, startBtn),
     warmLine
   );
+  // KAY 12.12.: Live-Zusammenfassung ueber dem Start-Knopf (was gleich gespielt wird)
+  const MODE_LBL = { x01: 'X01', cricket: 'Cricket', cutthroat: 'Cut-Throat', halveit: 'Halve-It', killer: 'Killer' };
+  const paintSum = () => {
+    const parts = sel.mode === 'x01'
+      ? [String(sel.start), sel.doubleOut ? 'Double Out' : 'Single Out', sel.doubleIn ? 'Double In' : null,
+        'First to ' + sel.firstTo, sel.setsTo ? 'Best of ' + sel.setsTo + ' Sets' : null]
+      : [MODE_LBL[sel.mode] || sel.mode];
+    const n = sel.count || 1;
+    parts.push(n === 1 ? L('1 Spieler', '1 player') : n + L(' Spieler', ' players'));
+    ctaSum.textContent = parts.filter(Boolean).join(' · ');
+  };
+  paintSum();
+  view.addEventListener('click', () => setTimeout(paintSum, 0));
 }
 
 function toggleChip(label, init, cb) {
@@ -327,7 +340,7 @@ function renderX01Game(view) {
 
   const top = el('div', { class: 'gtop' },
     el('button', { class: 'gbtn icon', onclick: endEarly, title: L('Beenden', 'End match') }, icon('i-x')),
-    el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'D-Out' : 'S-Out'}${st.doubleIn ? ' · D-In' : ''}${st.firstTo > 1 ? ' · FT' + st.firstTo : ''}`),
+    el('span', { class: 'glabel' }, `${st.start} · ${st.doubleOut ? 'D-Out' : 'S-Out'}${st.doubleIn ? ' · D-In' : ''}${st.firstTo > 1 ? ' · FT' + st.firstTo : ''}${st.setsTo ? ' · BO' + st.setsTo + ' Sets' : ''}`),
     el('span', { class: 'spacer' }),
     session.useBoard ? el('button', { class: 'gbtn icon', onclick: () => showBoardOverlay(session), title: L('Scheibe', 'Board') }, icon('i-target')) : '',
     ...(isStore() ? [] : [el('button', { class: 'gbtn icon cam' + (session.useCamera ? ' on' : ''), id: 'camtoggle', onclick: (e) => {
@@ -599,7 +612,8 @@ function miniStats(st, i) {
   const avg = averages(st, i).match;
   const f = (v) => v != null ? fmtDec(v) : '–';
   return [
-    [L('Spiel-Ø', 'Match Avg'), f(avg), 'gold'],
+    // KAY 12.12.: Spiel-Ø steht schon gross darueber, hier stattdessen die geworfenen Darts
+    ['60+', String(vs.filter(v => v.points >= 60 && v.points < 100).length)],
     [L('Beste', 'Best'), vs.length ? String(Math.max(...vs.map(v => v.points))) : '–'],
     ['100+', String(vs.filter(v => v.points >= 100 && v.points < 140).length)],
     ['140+', String(vs.filter(v => v.points >= 140 && v.points < 180).length)],
@@ -709,8 +723,8 @@ function paintGame(view, session) {
     const restC = st.leg.remaining[cur];
     const co = (!st.finished && st.doubleOut && restC >= 2 && restC <= 170) ? suggestCheckout(restC, 3 - st.leg.visit.length) : null;
     sl.replaceChildren(
-      st.finished ? el('span', {}, L('Spiel beendet', 'Match finished')) : el('span', {}, L(`Runde ${runde} · `, `Round ${runde} · `), el('b', {}, st.players[cur].name), L(' ist dran', ' to throw')),
-      !co ? el('span', { class: 'sl-co num' }, st.doubleOut && restC > 170 ? L('Noch ' + (restC - 170) + ' bis zum Aus', (restC - 170) + ' to finish range') : '') : ''
+      st.finished ? el('span', {}, L('Spiel beendet', 'Match finished')) : el('span', {}, L(`Runde ${runde} · `, `Round ${runde} · `), el('b', {}, st.players[cur].name), (!co && st.doubleOut && restC > 170) ? '' : L(' ist dran', ' to throw')),
+      !co ? el('span', { class: 'sl-co num' }, st.doubleOut && restC > 170 ? L((restC - 170) + ' bis Finish-Zone', (restC - 170) + ' to finish zone') : '') : ''
     );
   }
   paintCheckoutBanner(view, st);

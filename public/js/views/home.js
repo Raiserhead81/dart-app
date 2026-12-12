@@ -1,6 +1,8 @@
 import { el, icon, fmt } from '/js/util.js';
 import { isStore } from '/js/store.js';
 import { computePlayerStats, knownPlayers } from '/js/core/stats.js';
+import { analysePlayer } from '/js/core/analysis.js';
+import { buildWeeklyPlan } from '/js/core/benchmarks.js';
 import { store, navigate, rerender } from '/js/app.js';
 import { L, getLang, setLang } from '/js/core/i18n.js';
 
@@ -21,8 +23,9 @@ export function renderHome(view) {
   );
 
   view.append(el('div', { class: 'home-head' },
-    el('h1', {}, 'DartPro'),
-    el('span', {}, L('Dein Spieltag', 'Your Matchday')),
+    el('div', { class: 'home-title' },
+      el('p', { class: 'kicker' }, L('Dein Spieltag', 'Your Matchday')),
+      el('h1', { class: 'display' }, 'DartPro')),
     langSwitch
   ));
 
@@ -30,54 +33,82 @@ export function renderHome(view) {
   const players = knownPlayers(games);
   const cur = store.state.statsPlayer || (players[0] && players[0].player);
 
-  if (games.length && cur) {
+  // KAY 12.12. (10/10): klare Hierarchie. 1 goldene Hauptaktion, echte Zahlen, Menue als ruhige Liste.
+  if (store.state.session) {
+    const se = store.state.session;
+    const ss = se.state || {};
+    const restTxt = (se.type === 'x01' && ss.leg && ss.players)
+      ? ss.players.map((p, i) => p.name + ' ' + ss.leg.remaining[i]).join(' · ')
+      : (se.type === 'training' ? L('Training läuft', 'Training in progress') : L('Spiel läuft', 'Match in progress'));
+    view.append(el('button', { class: 'home-resume', onclick: () => navigate(se.type === 'training' ? '#/training' : '#/play') },
+      el('span', { class: 'hr-dot' }),
+      el('span', { class: 'hr-text' },
+        el('small', {}, L('Laufendes Spiel', 'Active Match')),
+        el('b', { class: 'num' }, restTxt)),
+      el('span', { class: 'hr-go' }, L('Fortsetzen', 'Resume'))));
+  }
+
+  view.append(el('button', { class: 'home-hero', onclick: () => navigate(store.state.session ? '#/play/neu' : '#/play') },
+    dartSvg(),
+    el('span', { class: 'hh-text' },
+      el('b', {}, L('Neues Spiel', 'New Match')),
+      el('small', {}, isStore() ? L('X01, Cricket und mehr', 'X01, Cricket and more') : L('X01, Cricket, Killer, Halve-It', 'X01, Cricket, Killer, Halve-It'))),
+    el('span', { class: 'hh-arrow', 'aria-hidden': 'true' }, '›')));
+
+  const stAll = (games.length && cur) ? computePlayerStats(games, cur) : null;
+  if (stAll) {
     const now = Date.now();
     const recent = games.filter(g => new Date(g.date).getTime() >= now - 7 * 864e5);
     const statsRecent = computePlayerStats(recent, cur);
-    const statsAll = computePlayerStats(games, cur);
-    const kpiRow = el('div', { class: 'kpi-row' },
-      el('button', { class: 'tile kpi gold', onclick: () => navigate('#/stats') },
-        el('b', {}, fmt(statsRecent.avg3, 1)),
-        el('span', {}, L('Ø 7 Tage', '7-Day Avg'))),
-      el('button', { class: 'tile kpi', onclick: () => navigate('#/stats') },
-        el('b', {}, statsAll.bestVisit != null ? statsAll.bestVisit : '-'),
-        el('span', {}, L('Beste Aufnahme', 'Best Visit'))),
-      el('button', { class: 'tile kpi', onclick: () => navigate('#/stats') },
-        el('b', {}, statsAll.counts ? (statsAll.counts.c180 || 0) : 0),
-        el('span', {}, L('180er', '180s')))
-    );
-    view.append(kpiRow);
+    const kpi = (val, label, gold) => el('button', { class: 'home-kpi' + (gold ? ' gold' : ''), onclick: () => navigate('#/stats') },
+      el('b', { class: 'num' }, val), el('span', {}, label));
+    view.append(el('div', { class: 'home-kpis' },
+      kpi(statsRecent.avg3 != null ? fmt(statsRecent.avg3, 1) : '–', L('Ø 7 Tage', '7-day avg'), true),
+      kpi(stAll.bestVisit != null ? String(stAll.bestVisit) : '–', L('Beste Aufnahme', 'Best visit')),
+      kpi(String(stAll.counts ? (stAll.counts.c180 || 0) : 0), L('180er', '180s'))));
+
+    const last = games.slice().sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+    if (last) {
+      const ls = computePlayerStats([last], cur);
+      const d = new Date(last.date);
+      const when = isNaN(d) ? '' : d.toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'de-DE', { day: '2-digit', month: '2-digit' });
+      const kindLbl = last.label || (last.kind ? last.kind.charAt(0).toUpperCase() + last.kind.slice(1) : '');
+      const who = (last.players || []).filter(n => n !== cur);
+      view.append(el('button', { class: 'home-last', onclick: () => navigate('#/stats') },
+        el('span', { class: 'hl-meta' },
+          el('small', {}, L('Letztes Spiel', 'Last match') + (when ? ' · ' + when : '')),
+          el('b', {}, [kindLbl, who.length ? L('gegen ', 'vs ') + who.join(', ') : L('Solo', 'Solo')].filter(Boolean).join(' · '))),
+        el('span', { class: 'hl-val num' }, ls.avg3 != null ? fmt(ls.avg3, 1) : '–', el('small', {}, 'Ø'))));
+    }
+  } else {
+    view.append(el('p', { class: 'home-empty' }, L('Noch keine Spiele. Dein erstes Match legt hier deine Zahlen an.', 'No matches yet. Your first match fills this screen with your numbers.')));
   }
 
-  if (!games.length) {
-    view.append(el('div', { class: 'home-empty' }, L('Noch keine Spiele. Starte dein erstes.', 'No matches yet. Start your first game.')));
-  }
-
-  if (store.state.session) {
-    view.append(el('button', { class: 'tile resume', onclick: () => navigate('#/play') },
-      el('span', {}, L('Laufendes Spiel', 'Active Match')),
-      el('b', {}, L('Fortsetzen', 'Resume'))));
-  }
-
-  // KAY 12.12.: laeuft schon ein Spiel, kommt man ueber "neu" ins Setup, ohne es zu beenden.
-  view.append(el('button', { class: 'tile big', onclick: () => navigate(store.state.session ? '#/play/neu' : '#/play') },
-    dartSvg(),
-    el('b', {}, L('Neues Spiel', 'New Match'))));
-
-  const mkTile = (ic, label, sub, hash) =>
-    el('button', { class: 'tile', onclick: () => navigate(hash) },
-      icon(ic),
-      el('div', { class: 'tile-meta' },
-        el('span', {}, label),
-        sub ? el('small', { class: 'tile-sub' }, sub) : ''));
+  // KAY 12.12.: naechster Drill aus dem echten Wochenplan (aus deinen Schwaechen), direkt anspringbar
+  try {
+    const me = store.state.activeProfile || cur;
+    const plan = buildWeeklyPlan(analysePlayer(computePlayerStats(games, me)));
+    const next = plan[0];
+    if (next) {
+      view.append(el('button', { class: 'home-drill', onclick: () => navigate('#/training') },
+        el('span', { class: 'hd-text' },
+          el('small', {}, L('Dein nächster Drill', 'Your next drill')),
+          el('b', {}, next.title),
+          next.pass ? el('span', { class: 'hd-goal' }, L('Ziel: ', 'Target: ') + next.pass) : ''),
+        el('span', { class: 'hd-go' }, icon('i-bolt'), L('Training', 'Training'))));
+    }
+  } catch (e) { /* ohne Plan keine Karte */ }
 
   const friends = store.state.friends || [];
-  const stAll = (games.length && cur) ? computePlayerStats(games, cur) : null;
-  view.append(el('div', { class: 'tile-grid' },
-    mkTile('i-bolt', L('Training', 'Training'), L('Wochenplan mit Drills', 'Weekly plan & drills'), '#/training'),
-    mkTile('i-chart', L('Statistik', 'Stats'), stAll && stAll.avg3 != null ? L('Ø ', 'Avg ') + fmt(stAll.avg3, 1) : L('Noch keine Spiele', 'No matches yet'), '#/stats'),
-    ...(isStore() ? [] : [mkTile('i-users', L('Netzwerk', 'Online'), friends.length === 0 ? L('Noch keine Freunde', 'No friends yet') : friends.length === 1 ? L('1 Freund', '1 friend') : friends.length + L(' Freunde', ' friends'), '#/online')]),
-    mkTile('i-gear', L('Profil', 'Profile'), isStore() ? L('Design, Caller, Rechtliches', 'Theme, Caller, Legal') : L('Design, Caller, Kamera', 'Theme, Caller, Camera'), '#/profile')));
+  const row = (ic, label, sub, hash) => el('button', { class: 'home-row', onclick: () => navigate(hash) },
+    icon(ic),
+    el('span', { class: 'hrw-text' }, el('b', {}, label), sub ? el('small', {}, sub) : ''),
+    el('span', { class: 'hrw-chev', 'aria-hidden': 'true' }, '›'));
+  view.append(el('div', { class: 'home-menu' },
+    row('i-bolt', L('Training', 'Training'), L('Wochenplan und Drills', 'Weekly plan and drills'), '#/training'),
+    row('i-chart', L('Statistik', 'Stats'), stAll && stAll.avg3 != null ? L('Gesamt-Ø ', 'Overall avg ') + fmt(stAll.avg3, 1) : L('Noch keine Spiele', 'No matches yet'), '#/stats'),
+    ...(isStore() ? [] : [row('i-users', L('Netzwerk', 'Online'), friends.length === 0 ? L('Noch keine Freunde', 'No friends yet') : friends.length === 1 ? L('1 Freund', '1 friend') : friends.length + L(' Freunde', ' friends'), '#/online')]),
+    row('i-gear', L('Profil', 'Profile'), isStore() ? L('Design, Caller, Rechtliches', 'Theme, caller, legal') : L('Design, Caller, Kamera', 'Theme, caller, camera'), '#/profile')));
 
   if (!localStorage.getItem('dartpro-onboarded')) {
     import('./onboarding.js').then(m => m.showOnboarding());

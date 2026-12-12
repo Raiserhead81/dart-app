@@ -187,8 +187,8 @@ export function renderTraining(view, arg) {
   const planPanel = el('div', { class: 'panel' },
     el('h2', {}, L('Dein Wochenplan', 'Your Weekly Plan'), el('span', { class: 'sub', style: 'margin-top:4px;display:block' }, L('3 × 20 Min. aus deinen Schwächen', '3 × 20 min tailored to your weak spots'))),
     el('div', { class: 'plan-grid' },
-      ...plan.map(s => el('div', { class: 'plancard', style: `--pc:${['#ff7f2a', '#2dd4bf', '#e8b64c'][s.nr - 1]}` },
-        el('div', { class: 'plancard-nr' }, 'SESSION ' + s.nr),
+      ...plan.map(s => el('div', { class: 'plancard', style: `--pc:${['#ff7f2a', '#2dd4bf', '#e8b64c'][s.day - 1]}` },
+        el('div', { class: 'plancard-nr' }, L('Session ', 'Session ') + s.day),
         el('div', { class: 'plancard-title' }, s.title),
         el('ul', { class: 'planlist' }, ...s.plan.map(step => el('li', {}, step))),
         el('div', { class: 'planpass' }, L('Geschafft: ', 'Target: ') + s.pass),
@@ -253,8 +253,8 @@ export function renderTraining(view, arg) {
   view.append(el('h2', { class: 'display', style: 'margin:20px 0 10px' }, L('Technik-Basics', 'Technique Basics')));
   const techGrid = el('div', { class: 'techgrid' });
   for (const chapter of TECHNIK) {
-    techGrid.append(el('div', { class: 'panel tight techcard' },
-      chapter.svg ? el('div', { class: 'techsvg-wrap', html: techSvg(chapter.svg) }) : icon('i-check'),
+    techGrid.append(el('div', { class: 'panel tight techcard' + (chapter.svg ? '' : ' no-art') },
+      chapter.svg ? el('div', { class: 'techsvg-wrap', html: techSvg(chapter.svg) }) : '',
       el('div', { class: 'grow' },
         el('div', { class: 'title' }, chapter.t),
         chapter.text ? el('p', { class: 'sub', style: 'margin:6px 0' }, chapter.text) : '',
