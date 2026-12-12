@@ -1144,3 +1144,10 @@ p:last-child { margin-bottom: 0; }
   .duel-row > span:nth-child(2)::before { display: block; margin-bottom: 3px; content: "Kreidetafel  "; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
   .duel-row > span.is-dp::before { display: block; margin-bottom: 3px; content: "DartPro  "; color: var(--gold); }
 }
+
+/* iPhone-Weg in der Browser-Karte */
+.ed-badge--ios { background: var(--crimson-soft); border-color: rgba(198,69,56,0.4); color: #f0b4ad; }
+.ios-steps { list-style: none; margin: 4px 0 6px; padding: 12px 14px; display: grid; gap: 9px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-deep); }
+.ios-steps li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.4; }
+.ios-steps b { flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--gold-hi); color: var(--gold-ink); font-size: 13px; font-weight: 800; }
+.ios-ico { width: 18px; height: 18px; vertical-align: -4px; color: var(--gold-hi); }
