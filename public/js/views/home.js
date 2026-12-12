@@ -1,4 +1,5 @@
-import { el, icon, fmt } from '/js/util.js';
+import { el, icon, fmt, uid } from '/js/util.js';
+import { openGames } from '/js/core/multisession.js';
 import { isStore } from '/js/store.js';
 import { computePlayerStats, knownPlayers } from '/js/core/stats.js';
 import { analysePlayer } from '/js/core/analysis.js';
@@ -48,11 +49,26 @@ export function renderHome(view) {
       el('span', { class: 'hr-go' }, L('Fortsetzen', 'Resume'))));
   }
 
+  // Geparkte Spiele (ohne aktives) ebenfalls oben anbieten
+  if (!store.state.session) {
+    let parked = [];
+    try { parked = openGames(store.state, uid).filter(g => !g.active); } catch (e) { parked = []; }
+    if (parked.length) {
+      const g = parked[0];
+      view.append(el('button', { class: 'home-resume', onclick: () => navigate('#/play') },
+        el('span', { class: 'hr-dot' }),
+        el('span', { class: 'hr-text' },
+          el('small', {}, parked.length === 1 ? L('Offenes Spiel', 'Open match') : parked.length + L(' offene Spiele', ' open matches')),
+          el('b', { class: 'num' }, [(g.players || []).join(' vs ') || L('Solo', 'Solo'), g.typeLabel, g.score].filter(Boolean).join(' · '))),
+        el('span', { class: 'hr-go' }, L('Ansehen', 'View'))));
+    }
+  }
+
   view.append(el('button', { class: 'home-hero', onclick: () => navigate(store.state.session ? '#/play/neu' : '#/play') },
     dartSvg(),
     el('span', { class: 'hh-text' },
       el('b', {}, L('Neues Spiel', 'New Match')),
-      el('small', {}, isStore() ? L('X01, Cricket und mehr', 'X01, Cricket and more') : L('X01, Cricket, Killer, Halve-It', 'X01, Cricket, Killer, Halve-It'))),
+      el('small', {}, L('X01, Cricket und mehr', 'X01, Cricket and more'))),
     el('span', { class: 'hh-arrow', 'aria-hidden': 'true' }, '›')));
 
   const stAll = (games.length && cur) ? computePlayerStats(games, cur) : null;
