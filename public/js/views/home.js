@@ -59,7 +59,8 @@ export function renderHome(view) {
       el('b', {}, L('Fortsetzen', 'Resume'))));
   }
 
-  view.append(el('button', { class: 'tile big', onclick: () => navigate('#/play') },
+  // KAY 12.12.: laeuft schon ein Spiel, kommt man ueber "neu" ins Setup, ohne es zu beenden.
+  view.append(el('button', { class: 'tile big', onclick: () => navigate(store.state.session ? '#/play/neu' : '#/play') },
     dartSvg(),
     el('b', {}, L('Neues Spiel', 'New Match'))));
 
@@ -99,5 +100,5 @@ function dartSvg() {
     const [nx, ny] = pt(46.2, i * 18);
     nums += `<text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="5.6" font-weight="800" fill="${n === 20 ? "#fae4b4" : "#d8bc80"}" font-family="system-ui,sans-serif">${n}</text>`;
   });
-  return el("div", { class: "dartb", html: `<svg viewBox="-6 -6 108 108"><circle cx="48" cy="48" r="52.5" fill="#0c120e" stroke="#c9ab72" stroke-width="1.4"/>${segs}<circle cx="48" cy="48" r="5.2" fill="#1f7d47"/><circle cx="48" cy="48" r="2.4" fill="#c83e2b"/>${nums}</svg>` });
+  return el("div", { class: "dartb", html: `<svg viewBox="-6 -6 108 108"><circle cx="48" cy="48" r="52.5" fill="#101722" stroke="#ffc247" stroke-width="1.4"/>${segs}<circle cx="48" cy="48" r="5.2" fill="#1f7d47"/><circle cx="48" cy="48" r="2.4" fill="#c83e2b"/>${nums}</svg>` });
 }

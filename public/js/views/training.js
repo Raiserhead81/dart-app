@@ -259,7 +259,7 @@ export function renderTraining(view, arg) {
         el('div', { class: 'title' }, chapter.t),
         chapter.text ? el('p', { class: 'sub', style: 'margin:6px 0' }, chapter.text) : '',
         chapter.list ? el('ul', { class: 'planlist', style: 'margin:6px 0 6px 18px' }, ...chapter.list.map(x => el('li', {}, x))) : '',
-        chapter.check ? el('div', { class: 'small', style: 'color:#46c47a;font-weight:700' }, chapter.check) : '',
+        chapter.check ? el('div', { class: 'small', style: 'color:#39c995;font-weight:700' }, chapter.check) : '',
         chapter.wrong ? el('div', { class: 'small muted' }, chapter.wrong) : ''
       )
     ));
@@ -397,7 +397,7 @@ function finishTraining(session) {
     el('p', { class: 'kicker' }, L('Training beendet', 'Training Complete')),
     el('div', { class: 'panel center' },
       el('h2', {}, lbl),
-      el('div', { class: 'value num', style: 'font-size:40px;font-weight:800;color:#e8dfc8' }, sum.headline),
+      el('div', { class: 'value num', style: 'font-size:40px;font-weight:800;color:#f5f7fa' }, sum.headline),
       sum.detail ? el('div', { class: 'muted' }, sum.detail) : '',
       el('div', { class: 'muted small mt' }, L(`${s.throws.length} Darts, Ergebnis zählt für deine Wochen-Statistik`, `${s.throws.length} darts, result counts toward your weekly stats`))
     ),

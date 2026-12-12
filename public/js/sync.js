@@ -1,7 +1,8 @@
 // Cloud-Sync: lokale Games (per UUID) hochladen, fremde/neue runterladen, merge.
 
 import { api, getAuth } from '/js/api.js';
-import { store } from '/js/app.js';
+import { store, rerender } from '/js/app.js';
+import { parkActiveSession } from '/js/core/multisession.js';
 import { toast } from '/js/util.js';
 import { L } from '/js/core/i18n.js';
 
@@ -25,9 +26,25 @@ export async function syncNow() {
       if (!byId.has(g.id)) { byId.set(g.id, g); downloaded++; }
     }
     store.state.games = [...byId.values()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    // Einmalige Spiel-Wiederherstellung vom Server einspielen (z.B. nach versehentlichem Abbruch)
+    let restored = false;
+    if (pulled.restoreSession && pulled.restoreSession.session && pulled.restoreSession.id) {
+      const rs = pulled.restoreSession.session;
+      const lastSets = Number(store.state?.settings?.lastSetsTo || 0);
+      if (lastSets >= 3 && rs.state && rs.state.setsTo) rs.state.setsTo = lastSets;
+      if (store.state.session && store.state.session.key !== rs.key) parkActiveSession(store.state);
+      store.state.session = rs;
+      restored = true;
+      store.save();
+      try { await api.syncRestoreAck(pulled.restoreSession.id); } catch (e) {}
+      const names = (rs.state?.players || []).map(p => p.name).join(' vs ');
+      const rem = (rs.state?.leg?.remaining || []).join(' : ');
+      toast(L('Spiel wiederhergestellt: ', 'Match restored: ') + names + (rem ? ' (' + rem + ')' : ''));
+      try { rerender(); } catch (e) {}
+    }
     store.state.lastSyncAt = new Date().toISOString();
     store.save();
-    return { ok: true, uploaded: pushed.saved ?? 0, downloaded };
+    return { ok: true, uploaded: pushed.saved ?? 0, downloaded, restored };
   } catch (e) {
     return { ok: false, error: e.message };
   }

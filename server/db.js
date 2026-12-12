@@ -87,6 +87,15 @@ export function openDb(path) {
       created_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_resets_user ON password_resets(user_id, used);
+    -- Einmalige Wiederherstellung einer abgebrochenen lokalen Session per Cloud-Sync
+    CREATE TABLE IF NOT EXISTS pending_session_restores (
+      id TEXT PRIMARY KEY,
+      owner_id INTEGER NOT NULL REFERENCES users(id),
+      session_json TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      delivered_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_restore_owner ON pending_session_restores(owner_id, delivered_at);
   `);
   return db;
 }

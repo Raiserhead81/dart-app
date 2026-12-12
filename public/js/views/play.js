@@ -3,6 +3,7 @@
 // 3 Darts. Board nur optional als Overlay ("Scheibe zeigen", Standard aus).
 
 import { newX01, applyDart, averages, setupFromSettings } from '/js/core/x01.js';
+import { openGames, parkActiveSession, resumeParkedSession, discardParkedSession } from '/js/core/multisession.js';
 import { isStore, nativeMatchFinished } from '/js/store.js';
 import { newCricket, applyCricketDart, cricketNextTurn } from '/js/core/cricket.js';
 import { newHalveIt, applyHalveDart, HALVE_TARGETS } from '/js/core/halveit.js';
@@ -36,6 +37,8 @@ function buzz(pattern) {
 
 export function renderPlay(view, arg) {
   const session = store.state.session;
+  // KAY 12.12.: "#/play/neu" oeffnet das Setup TROTZ laufendem Spiel — mehrere Spiele parallel.
+  if (arg === 'neu' || arg === 'new') return renderSetup(view);
   if (session && session.type === 'cricket') return renderCricketGame(view);
   if (session && session.type === 'halveit') return renderHalveGame(view);
   if (session && session.type === 'killer') return renderKillerGame(view);
@@ -44,9 +47,53 @@ export function renderPlay(view, arg) {
 }
 
 /* ---------------- Setup ---------------- */
+// KAY 12.12.: mehrere Spiele parallel — das aktive und alle geparkten oben im Setup.
+function openGamesPanel() {
+  const open = openGames(store.state, uid);
+  if (!open.length) return el('span');
+  const when = (iso) => {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+  };
+  const leave = () => {
+    if (location.hash !== '#/play') location.hash = '#/play'; else rerender();
+    window.__DARTPRO_SESSION_ACTIVE = true;
+    try { navigator.vibrate && navigator.vibrate(HAPTIC.tap); } catch (e) { /* egal */ }
+  };
+  return el('div', { class: 'panel opengames' },
+    el('h2', { class: 'mt0' }, L('Laufende Spiele', 'Open matches')),
+    el('p', { class: 'small muted', style: 'margin:0 0 10px' },
+      L('Deine offenen Spiele bleiben erhalten. Starte ruhig ein weiteres und komme später zurück.', 'Your open matches are kept. Start another one and come back later.')),
+    ...open.map(g => el('div', { class: 'listitem opengame-item' },
+      el('div', { class: 'grow' },
+        el('div', { class: 'title' }, g.players.join(' vs ') || L('Einzelspieler', 'Solo')),
+        el('div', { class: 'sub num' }, g.typeLabel + (g.score ? ' · ' + g.score : '') + (when(g.date) ? ' · ' + when(g.date) : ''))),
+      g.active
+        ? el('button', { class: 'btn small primary', onclick: leave }, L('Weiterspielen', 'Keep playing'))
+        : el('div', { class: 'row', style: 'gap:6px' },
+          el('button', {
+            class: 'btn small primary', onclick: () => {
+              if (!resumeParkedSession(store.state, g.key, uid)) return toast(L('Spiel nicht mehr vorhanden', 'Match no longer available'));
+              store.save();
+              leave();
+            }
+          }, L('Fortsetzen', 'Resume')),
+          el('button', {
+            class: 'btn small danger', onclick: () => showConfirmModal({
+              title: L('Spiel wirklich verwerfen?', 'Really discard match?'),
+              body: (g.players.join(' vs ') || L('Einzelspieler', 'Solo')) + ' · ' + g.typeLabel + (g.score ? ' · ' + g.score : '') + '. ' + L('Der Spielstand geht unwiderruflich verloren.', 'The score will be lost permanently.'),
+              actions: [
+                { label: L('Behalten', 'Keep'), kind: 'primary' },
+                { label: L('Verwerfen', 'Discard'), kind: 'danger', onClick: () => { discardParkedSession(store.state, g.key); store.save(); rerender(); } }
+              ]
+            })
+          }, L('Verwerfen', 'Discard'))))));
+}
+
 function renderSetup(view) {
   try { unmountCam(); } catch (e) {} // Spiel vorbei => Kamera aus
   view.className = 'view view-setup';
+  view.append(openGamesPanel());
   const playerFallback = (i) => L('Spieler ', 'Player ') + (i + 1);
   const profiles = store.state.profiles.map(p => p.name);
   const names = [...new Set([activePlayer(), ...profiles, playerFallback(1), playerFallback(2), playerFallback(3)])].slice(0, 4);
@@ -192,6 +239,7 @@ function renderSetup(view) {
       // KAY 11.11.: Account-IDs je Spieler mitnehmen (Freunde + eigener Account) —
       // damit lokale Spiele beim Sync allen Beteiligten zugestellt werden.
       const aids = nameInputs.slice(0, sel.count).map(inp => inp.dataset.aid || null);
+      parkActiveSession(store.state, uid); // laufendes Spiel bleibt erhalten (siehe offene Spiele)
       if (sel.mode === 'x01') {
         const st = newX01({ start: sel.start, players: chosen, doubleOut: sel.doubleOut, doubleIn: sel.doubleIn, firstTo: sel.firstTo, setsTo: sel.setsTo, id: uid() });
         st.accountIds = chosen.map((nm, i) => aids[i] ? Number(aids[i]) : (getAuth() && getAuth().name === nm ? getAuth().userId : null));
@@ -287,7 +335,7 @@ function renderX01Game(view) {
       store.save();
       if (session.useCamera) {
         const host = document.getElementById('camhost') || (() => {
-          const h = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#070b09;padding:6px 8px 4px;box-sizing:border-box' });
+          const h = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#101722;padding:6px 8px 4px;box-sizing:border-box' });
           document.body.append(h);
           const vg = document.querySelector('.view-game');
           if (vg) { vg.style.paddingTop = 'calc(55vh + 10px)'; vg.style.minHeight = '0'; vg.style.height = 'auto'; }
@@ -333,7 +381,7 @@ function renderX01Game(view) {
       } }, padToggleTxt));
     view.insertBefore(manualRow, pad);
     const camHost = document.getElementById('camhost') || (() => {
-      const h = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#070b09;padding:6px 8px 4px;box-sizing:border-box' });
+      const h = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#101722;padding:6px 8px 4px;box-sizing:border-box' });
       document.body.append(h);
       const vg = document.querySelector('.view-game');
       if (vg) { vg.style.paddingTop = 'calc(55vh + 10px)'; vg.style.minHeight = '0'; vg.style.height = 'auto'; }
@@ -530,8 +578,8 @@ function scorecircle(i, rest, scored, st, restTickMemo) {
   const wrap = el('div', { class: 'sb-circle num' + (restTickMemo[i] !== rest ? ' tick' : '') });
   wrap.innerHTML =
     '<svg viewBox="0 0 60 60">' +
-    '<defs><linearGradient id="rg' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d3a3"/><stop offset=".55" stop-color="#c9ab72"/><stop offset="1" stop-color="#8f6f37"/></linearGradient></defs>' +
-    '<circle class="ring-track" cx="30" cy="30" r="26" fill="none" stroke="#26402f" stroke-width="2.6"/>' +
+    '<defs><linearGradient id="rg' + i + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc247"/><stop offset=".55" stop-color="#ffc247"/><stop offset="1" stop-color="#8f6f37"/></linearGradient></defs>' +
+    '<circle class="ring-track" cx="30" cy="30" r="26" fill="none" stroke="#2b394b" stroke-width="2.6"/>' +
     '<circle class="ring-prog" cx="30" cy="30" r="26" fill="none" stroke="url(#rg' + i + ')" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '"/>' +
     '</svg>';
   wrap.appendChild(el('span', { class: 'sb-circle-num' }, String(rest)));
@@ -933,7 +981,7 @@ function zeichneBoardOverlay(videoEl, cal) {
 // KAY: Kamerabereich KOMPLETT (vom Spielstart UND vom Kamera-Button im laufenden Spiel)
 function baueKameraBereich(session, view) {
   const h = document.getElementById('camhost') || (() => {
-    const hh = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#070b09;padding:6px 8px 4px;box-sizing:border-box' });
+    const hh = el('div', { id: 'camhost', style: 'position:fixed;top:0;left:0;right:0;height:55vh;z-index:30;background:#101722;padding:6px 8px 4px;box-sizing:border-box' });
     document.body.append(hh);
     const vg = document.querySelector('.view-game');
     if (vg) { vg.style.paddingTop = 'calc(55vh + 10px)'; vg.style.minHeight = '0'; vg.style.height = 'auto'; }
@@ -962,9 +1010,67 @@ function baueKameraBereich(session, view) {
   return h;
 }
 
-function endEarly() {
+// KAY 12.12.: eigener Sicherheits-Dialog (funktioniert in jeder WebView, verhindert versehentlichen Abbruch).
+function showConfirmModal({ title, body, actions }) {
+  document.querySelectorAll('.dp-modal-backdrop').forEach(n => n.remove());
+  const close = () => {
+    window.removeEventListener('keydown', onKey);
+    backdrop.remove();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const backdrop = el('div', {
+    class: 'dp-modal-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-label': title,
+    onclick: (e) => { if (e.target === backdrop) close(); }
+  },
+    el('div', { class: 'dp-modal' },
+      el('h3', { class: 'dp-modal-title' }, title),
+      body ? el('p', { class: 'dp-modal-body' }, body) : null,
+      el('div', { class: 'dp-modal-actions' },
+        ...actions.map(a => el('button', {
+          type: 'button',
+          class: 'btn wide ' + (a.kind || ''),
+          onclick: () => { close(); a.onClick && a.onClick(); }
+        }, a.label)))));
+  document.body.append(backdrop);
+  window.addEventListener('keydown', onKey);
+}
+
+function endEarly(onConfirmEnd) {
   const session = store.state.session;
-  if (session) finishSession(session, true); // KAY: direkt beenden (confirm-Dialog zickt in der WebView)
+  if (!session) return;
+  const st = session.state || {};
+  const names = (st.players || []).map(p => (p && typeof p === 'object' ? p.name : p)).filter(Boolean).join(' vs ');
+  const parts = [];
+  if (names) parts.push(names);
+  if (st.setsTo && Array.isArray(st.setsWon)) parts.push('Sets ' + st.setsWon.join(':'));
+  if (Array.isArray(st.legsWon) && st.legsWon.length > 1) parts.push('Legs ' + st.legsWon.join(':'));
+  if (st.leg && Array.isArray(st.leg.remaining)) parts.push(L('Rest ', 'Left ') + st.leg.remaining.join(' : '));
+  const detail = parts.length ? parts.join(' · ') + '. ' : '';
+  showConfirmModal({
+    title: L('Spiel wirklich beenden?', 'Really end this match?'),
+    body: detail + L('Du kannst das Spiel auch parken und später genau hier weiterspielen.', 'You can also park the match and continue right here later.'),
+    actions: [
+      { label: L('Weiterspielen', 'Keep playing'), kind: 'primary' },
+      {
+        label: L('Parken & neues Spiel', 'Park & new match'),
+        onClick: () => {
+          parkActiveSession(store.state, uid);
+          window.__DARTPRO_SESSION_ACTIVE = false;
+          store.save();
+          toast(L('Spiel geparkt. Du findest es oben bei Laufende Spiele.', 'Match parked. Find it under Open matches.'));
+          if (location.hash !== '#/play/neu') location.hash = '#/play/neu'; else rerender();
+        }
+      },
+      {
+        label: L('Endgültig beenden', 'End match'),
+        kind: 'danger',
+        onClick: () => {
+          if (typeof onConfirmEnd === 'function') onConfirmEnd();
+          else finishSession(session, true);
+        }
+      }
+    ]
+  });
 }
 
 /* ---- Abschluss ---- */
@@ -1019,7 +1125,7 @@ export function finishSession(session, aborted, ev = null) {
     addGame(store.state, record);
     autoSync('game');
   }
-  store.state.session = null;
+  if (store.state.session === session) store.state.session = null;
   store.save();
   clearQueue();
   showResultDialog(record, aborted, ev);
@@ -1071,9 +1177,9 @@ function renderKillerGame(view) {
   const feldLabel = f => f === 25 ? 'BULL' : String(f);
 
   const top = el('div', { class: 'gtop' },
-    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => {
-      if (confirm(L('Killer beenden?', 'End Killer match?'))) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
-    } }, icon('i-x')),
+    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => endEarly(() => {
+      store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender();
+    }) }, icon('i-x')),
     el('span', { class: 'glabel' }, 'KILLER · ' + (st.phase === 'wahl' ? L('FELD-WAHL', 'PICK TARGET') : L('RUNDE', 'ROUND'))),
     el('span', { class: 'spacer' })
   );
@@ -1177,9 +1283,9 @@ function renderHalveGame(view) {
   const zielLabel = ziel === 25 ? 'BULL' : String(ziel);
 
   const top = el('div', { class: 'gtop' },
-    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => {
-      if (confirm(L('Halve-It beenden?', 'End Halve-It match?'))) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
-    } }, icon('i-x')),
+    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => endEarly(() => {
+      store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender();
+    }) }, icon('i-x')),
     el('span', { class: 'glabel' }, 'HALVE-IT · ' + L('RUNDE ', 'ROUND ') + Math.min(st.round + 1, 7) + '/7 · ' + L('ZIEL ', 'TARGET ') + zielLabel),
     el('span', { class: 'spacer' })
   );
@@ -1268,9 +1374,9 @@ function renderCricketGame(view) {
   view.className = 'view view-game';
 
   const top = el('div', { class: 'gtop' },
-    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => {
-      if (confirm(L('Cricket beenden?', 'End Cricket match?'))) { store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender(); }
-    } }, icon('i-x')),
+    el('button', { class: 'gbtn icon', title: L('Beenden', 'End match'), onclick: () => endEarly(() => {
+      store.state.session = null; window.__DARTPRO_SESSION_ACTIVE = false; store.save(); rerender();
+    }) }, icon('i-x')),
     el('span', { class: 'glabel' }, st.mode === 'cutthroat' ? 'CRICKET · CUT-THROAT' : 'CRICKET · STANDARD'),
     el('span', { class: 'spacer' })
   );

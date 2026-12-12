@@ -53,5 +53,6 @@ export const api = {
   getMatch: (id) => req('/matches/' + id),
   throwDart: (id, dart) => req(`/matches/${id}/throws`, { method: 'POST', body: { dart } }),
   syncPush: (games) => req('/sync/games', { method: 'POST', body: { games } }),
-  syncPull: (since) => req('/sync/games?since=' + encodeURIComponent(since || ''))
+  syncPull: (since) => req('/sync/games?since=' + encodeURIComponent(since || '')),
+  syncRestoreAck: (id) => req('/sync/restore-ack', { method: 'POST', body: { id } })
 };

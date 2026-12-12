@@ -27,9 +27,9 @@ export function renderProfile(view) {
   view.innerHTML = '';
   let secNr = 0;
   const nextNr = () => String(++secNr);
-  const card = el('div', { class: 'setup-card', style: 'background:#12211a;border:1px solid #26402f;color:#f3ecdb' });
-  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#f3ecdb;line-height:1.3;margin:18px 0 6px;border-left:3px solid #c9ab72;padding-left:10px' }, t);
-  const desc = (t, m) => el('p', { style: 'font-size:13px;color:#d5dae1;line-height:1.5;margin:' + (m || '0 0 10px') }, t);
+  const card = el('div', { class: 'setup-card', style: 'background:#1b2635;border:1px solid #2b394b;color:#f5f7fa' });
+  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#f5f7fa;line-height:1.3;margin:18px 0 6px;border-left:3px solid #ffc247;padding-left:10px' }, t);
+  const desc = (t, m) => el('p', { style: 'font-size:13px;color:#d2dae6;line-height:1.5;margin:' + (m || '0 0 10px') }, t);
 
   // ---------- SEKTION 1: PROFILE ----------
   const nameInput = el('input', { class: 'input', type: 'text', placeholder: L('Name', 'Name'), maxlength: 24 });
@@ -37,17 +37,17 @@ export function renderProfile(view) {
     el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, nextNr()), ' ' + L('Profile', 'Profiles')),
     desc(L(`${s.profiles.length} von ${MAX_PROFILES} Profilen, Statistiken je Spieler getrennt.`, `${s.profiles.length} of ${MAX_PROFILES} profiles, stats tracked separately per player.`)),
     el('div', { class: 'list' },
-      ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#c9ab72 !important' : '') },
+      ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#ffc247 !important' : '') },
         el('div', { class: 'row' },
           el('div', { class: 'title grow', style: 'font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, p.name),
           s.activeProfile === p.name ? el('span', { class: 'chip on small' }, L('aktiv', 'active')) : ''
         ),
         el('div', { class: 'sub' }, p.accountId ? L('Konto: ', 'Account: ') + (p.accountName || L('verbunden', 'connected')) : L('lokal', 'local'),
-          p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#c9ab72;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
-        s.activeProfile === p.name ? el('div', { style: 'font-size:12.5px;color:#bdbfaa;line-height:1.45' }, L('Aktives Profil, zum Löschen erst ein anderes Profil aktiv setzen.', 'Active profile, switch to another profile first to delete this one.')) : '',
+          p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#ffc247;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
+        s.activeProfile === p.name ? el('div', { style: 'font-size:12.5px;color:#a5b0c0;line-height:1.45' }, L('Aktives Profil, zum Löschen erst ein anderes Profil aktiv setzen.', 'Active profile, switch to another profile first to delete this one.')) : '',
         s.activeProfile !== p.name ? el('div', { class: 'row' },
           el('button', { class: 'btn small', onclick: () => { setActiveProfile(s, p.name); store.save(); rerender(); } }, L('aktiv setzen', 'Set active')),
-          el('button', { class: 'btn small danger', style: 'border-color:#a33 !important;color:#e88 !important', onclick: () => {
+          el('button', { class: 'btn small danger', onclick: () => {
             if (confirm(L(`Profil „${p.name}“ inkl. Spiele löschen?`, `Delete profile "${p.name}" and all its matches?`))) {
               s.profiles = s.profiles.filter(x => x.name !== p.name);
               s.games = s.games.filter(g => !(g.results || []).some(r => r.player === p.name));
@@ -72,7 +72,7 @@ export function renderProfile(view) {
   // ---------- SEKTION 2: KAMERA-KALIBRIERUNG (nur Friends) ----------
   function kameraSektion() {
     const host = el('div', { id: 'profilkamera' });
-    const status = el('div', { class: 'small', id: 'kamerastatus', style: 'font-weight:700;color:' + (store.state.settings.cameraCal ? '#f3ecdb' : '#c9ab72') }, store.state.settings.cameraCal ? L('✓ kalibriert', '✓ calibrated') : L('noch nicht kalibriert', 'not calibrated yet'));
+    const status = el('div', { class: 'small', id: 'kamerastatus', style: 'font-weight:700;color:' + (store.state.settings.cameraCal ? '#f5f7fa' : '#ffc247') }, store.state.settings.cameraCal ? L('✓ kalibriert', '✓ calibrated') : L('noch nicht kalibriert', 'not calibrated yet'));
     const videoHost = el('div', { style: 'display:none;margin-top:8px;position:relative' });
     let phase = 'idle';
     const kalibBtn = el('button', { class: 'btn primary wide mt' }, L('① Kalibrieren', '① Calibrate'));
@@ -182,20 +182,20 @@ export function renderProfile(view) {
       style: 'position:relative;flex:none;width:56px;height:44px;background:none;border:none;padding:0',
       onclick: () => { caller[key] = !caller[key]; if (key === 'enabled' && caller.enabled) unlockAudio(); configureCaller(caller); store.save(); rerender(); }
     },
-      el('span', { style: 'position:absolute;left:0;top:7px;width:56px;height:30px;border-radius:999px;background:' + (an ? '#c9ab72' : '#26402f') + ';border:1.5px solid ' + (an ? '#c9ab72' : '#3f5e49') }),
-      el('span', { style: 'position:absolute;top:12px;left:' + (an ? '31px' : '5px') + ';width:20px;height:20px;border-radius:50%;background:' + (an ? '#1a160c' : '#d9d0bb') })
+      el('span', { style: 'position:absolute;left:0;top:7px;width:56px;height:30px;border-radius:999px;background:' + (an ? '#ffc247' : '#2b394b') + ';border:1.5px solid ' + (an ? '#ffc247' : '#36475d') }),
+      el('span', { style: 'position:absolute;top:12px;left:' + (an ? '31px' : '5px') + ';width:20px;height:20px;border-radius:50%;background:' + (an ? '#101722' : '#d2dae6') })
     );
     return el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' },
       el('div', { class: 'row' }, el('div', { class: 'grow', style: 'font-weight:800;font-size:15px' }, label), b),
-      el('div', { style: 'font-size:13.5px;color:#d5dae1;line-height:1.45' }, hint));
+      el('div', { style: 'font-size:13.5px;color:#d2dae6;line-height:1.45' }, hint));
   };
   const voiceSelect = el('select', {
-    style: 'min-height:46px;padding:0 12px;border-radius:12px;background:#1a2d22;color:#f3ecdb;border:1.5px solid #3f5e49;font-weight:700',
+    style: 'min-height:46px;padding:0 12px;border-radius:12px;background:#223044;color:#f5f7fa;border:1.5px solid #36475d;font-weight:700',
     onchange: (e) => { caller.voiceURI = e.target.value || null; configureCaller(caller); store.save(); }
   });
   function fillVoices() {
     if (!('speechSynthesis' in window)) return;
-    const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(caller.lang === 'de' ? 'de' : 'en'));
+    const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('en'));
     voiceSelect.innerHTML = '';
     voiceSelect.append(el('option', { value: '' }, L('Automatisch (Beste Gerätestimme)', 'Automatic (Best device voice)')));
     vs.forEach(v => voiceSelect.append(el('option', { value: v.voiceURI, selected: caller.voiceURI === v.voiceURI ? '' : null }, `${v.name} (${v.lang})`)));
@@ -215,23 +215,15 @@ export function renderProfile(view) {
       tgl('applause', L('Applaus bei Game Shot', 'Crowd applause on Game Shot'), L('Publikums-Beifall wie im TV (Mixkit CC0)', 'TV-style crowd cheer (Mixkit CC0)'))
     ),
     voicesets,
-    el('div', { class: 'row mt' },
-      [['en', L('Englisch', 'English')], ['de', L('Deutsch', 'German')]].map(([v, l]) => el('button', {
-        class: 'chip long' + (caller.lang === v ? ' on' : ''), style: 'flex:1 1 calc(50% - 8px) !important', onclick: (e) => {
-          caller.lang = v; configureCaller(caller); store.save();
-          [...e.currentTarget.parentNode.children].forEach(c => c.classList.remove('on'));
-          e.currentTarget.classList.add('on'); fillVoices();
-        }
-      }, l))),
     el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:4px;margin-top:12px' }, el('span', {}, L('Gerätstimme (nur bei Set „Gerätstimme“)', 'Device voice (only when "Device Voice" is selected)')), voiceSelect),
     el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:6px;margin-top:12px' }, tempoLabel,
       el('input', {
-        type: 'range', min: '0.8', max: '1.4', step: '0.05', value: caller.rate ?? 1, style: 'width:100%;accent-color:#c9ab72',
+        type: 'range', min: '0.8', max: '1.4', step: '0.05', value: caller.rate ?? 1, style: 'width:100%;accent-color:#ffc247',
         oninput: (e) => { tempoLabel.textContent = L('Tempo: ', 'Speed: ') + fmtDec((parseFloat(e.target.value) || 1).toFixed(2)) + '×'; },
         onchange: (e) => { caller.rate = Math.min(1.4, Math.max(.8, parseFloat(e.target.value) || 1)); configureCaller(caller); store.save(); }
       })),
     el('div', { class: 'row mt' },
-      el('button', { class: 'btn wide', style: 'border-color:#c9ab72 !important', onclick: () => {
+      el('button', { class: 'btn wide', style: 'border-color:#ffc247 !important', onclick: () => {
         unlockAudio();
         import('/js/caller-voice.js').then(m => { m.clearQueue(); m.callVisitEnd(170, { forMatch: true }); });
       } }, icon('i-mic'), L('Caller testen (Rest 170)', 'Test Caller (170 Finish)')))
@@ -241,8 +233,14 @@ export function renderProfile(view) {
   import('/js/caller-voice.js').then(async m => {
     const mf = await m.loadCallerManifest();
     voicesets.innerHTML = '';
-    const full = (mf.sets || []).filter(s => s.full !== false);
-    const previews = (mf.sets || []).filter(s => s.full === false);
+    const full = (mf.sets || []).filter(s => {
+      if (s.full === false) return false;
+      if (isStore() && (s.complete === false || /kay|gemma/i.test(String(s.id) + ' ' + String(s.label)))) return false;
+      return true;
+    });
+    const previews = isStore()
+      ? []
+      : (mf.sets || []).filter(s => s.full === false && !/kay-gemma|plan-upgrade/i.test(String(s.id) + ' ' + String(s.label)));
     const voll = el('div', { class: 'list' });
     voicesets.append(blockTitel(L('Stimme', 'Voice')), voll);
     for (const s of full) {
@@ -270,7 +268,7 @@ export function renderProfile(view) {
         const sp = txt.search(/ - |\s\(/);
         const nm = sp > 0 ? txt.slice(0, sp).trim() : txt, bz = sp > 0 ? txt.slice(sp).replace(/^ - |\s\(/, '').replace(/\)$/, '').trim() : '';
         const mic = icon('i-mic');
-        mic.style.color = '#c9ab72';
+        mic.style.color = '#ffc247';
         grid.append(el('button', { class: 'chip opt', style: 'align-items:flex-start;justify-content:flex-start;min-height:62px;padding:8px 12px', onclick: () => m.previewSet(s.id) },
           mic,
           el('span', { style: 'min-width:0;flex:1' },
@@ -305,18 +303,18 @@ export function renderProfile(view) {
     rerender();
   });
 
-  const apkLink = el('a', { href: '/download/dart-app.apk', style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#c9ab72;font-weight:800;font-size:14px' }, icon('i-download'), L('Android-App laden (APK)', 'Download Android App (APK)'));
+  const apkLink = el('a', { href: '/download/dart-app.apk', style: 'display:inline-flex;align-items:center;gap:6px;min-height:44px;color:#ffc247;font-weight:800;font-size:14px' }, icon('i-download'), L('Android-App laden (APK)', 'Download Android App (APK)'));
 
   const inApp = isStore() || /; wv\)/.test(navigator.userAgent) || !!window.DartProNative;
   const installiert = standalone || inApp || store.state.settings.installed;
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, nextNr()), ' ' + L('Einstellungen', 'Settings')));
 
   // Theme
-  const themeSeg = el('div', { class: 'theme-seg', role: 'radiogroup', 'aria-label': L('Darstellung', 'Appearance') },
-    ...[['dark', L('Dunkel', 'Dark'), 'i-moon'], ['light', L('Hell', 'Light'), 'i-sun']].map(([t, label, ic]) =>
+  const themeSeg = el('div', { class: 'theme-seg three', role: 'radiogroup', 'aria-label': L('Darstellung', 'Appearance') },
+    ...[['auto', L('Auto', 'Auto'), null], ['dark', L('Dunkel', 'Dark'), 'i-moon'], ['light', L('Hell', 'Light'), 'i-sun']].map(([t, label, ic]) =>
       el('button', { type: 'button', role: 'radio', 'aria-checked': String(getTheme() === t), class: 'theme-opt' + (getTheme() === t ? ' on' : ''),
         onclick: () => { if (getTheme() === t) return; setTheme(t); themeSeg.querySelectorAll('.theme-opt').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); },
-        'data-t': t }, icon(ic), label)));
+        'data-t': t }, ic ? icon(ic) : null, label)));
   card.append(blockTitel(L('Darstellung', 'Appearance')), themeSeg);
 
   // Language switcher
@@ -352,7 +350,7 @@ export function renderProfile(view) {
       el('button', { class: 'btn', onclick: () => { download(`dartpro-export-${new Date().toISOString().slice(0, 10)}.json`, exportJSON(s)); } }, icon('i-download'), L('Export (JSON)', 'Export (JSON)')),
       el('button', { class: 'btn', onclick: () => fileInput.click() }, icon('i-upload'), L('Import', 'Import')),
       fileInput,
-      el('button', { class: 'btn danger', style: 'grid-column:1/-1;background:rgba(200,16,46,.14) !important;border-color:#c8102e !important;color:#f4b4b4 !important', onclick: () => {
+      el('button', { class: 'btn danger', style: 'grid-column:1/-1', onclick: () => {
         if (confirm(L('Wirklich ALLE lokalen Daten löschen?', 'Really delete ALL local data?'))) {
           localStorage.removeItem('dartpro.v1');
           location.reload();
@@ -377,7 +375,7 @@ export function renderProfile(view) {
 
   view.append(
     el('p', { class: 'kicker', style: 'padding-top:10px' }, L('Profil & Einstellungen', 'Profile & Settings')),
-    el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px;color:#f3ecdb' }, L('Einstellungen', 'Settings')),
+    el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px;color:#f5f7fa' }, L('Einstellungen', 'Settings')),
     card,
     el('p', { class: 'footline', style: 'margin-top:24px' },
       el('a', { href: '#/legal' }, L('Impressum & Datenschutz', 'Legal & Privacy')),

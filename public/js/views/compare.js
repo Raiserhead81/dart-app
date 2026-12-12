@@ -176,7 +176,7 @@ export function renderCompareTab(view, { games, players, targetOpponent, showRep
   // Leerzustand: noch kein Gegner im Verlauf und keine Online-Freunde
   if (!opponents.length) {
     const ic = icon('i-users');
-    ic.style.cssText = 'width:44px;height:44px;color:#c9ab72;flex:none';
+    ic.style.cssText = 'width:44px;height:44px;color:#ffc247;flex:none';
     card.append(
       el('div', { style: 'text-align:center;padding:24px 8px 10px' },
         ic,
@@ -264,17 +264,17 @@ export function renderCompareTab(view, { games, players, targetOpponent, showRep
 
   const headRow = el('div', { class: 'cmp-toprow' },
     el('div', { class: 'kicker', style: 'margin:0' }, L('Vergleich mit', 'Compare with')),
-    ...(loggedIn ? [el('button', {
+    ...(loggedIn ? [el('button', { type: 'button', disabled: serverLoading,
       type: 'button',
       class: 'cmp-refresh',
       title: L('Freunde-Stats aktualisieren', 'Refresh friend stats'),
       onclick: async () => { await refreshFriendCompare(true); rerender(); }
-    }, serverLoading ? L('Lädt…', 'Loading…') : L('Aktualisieren', 'Refresh'))] : [])
+    }, L('Aktualisieren', 'Refresh'))] : [])
   );
   card.append(headRow, chipRow);
 
   if (canPickSelf && !useServerPair) {
-    const PILL = 'appearance:none;-webkit-appearance:none;min-height:36px;padding:0 32px 0 12px;border-radius:9px;background:#1a2d22 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 10px center;color:#f3ecdb;border:1px solid #3f5e49;font-weight:700;font-size:13px';
+    const PILL = 'appearance:none;-webkit-appearance:none;min-height:36px;padding:0 32px 0 12px;border-radius:9px;background:#223044 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 10px center;color:#f5f7fa;border:1px solid #36475d;font-weight:700;font-size:13px';
     const selfSel = el('select', {
       'aria-label': L('Eigener Spieler', 'Your player'),
       style: PILL,
@@ -361,7 +361,8 @@ export function renderCompareTab(view, { games, players, targetOpponent, showRep
   }
 
   // --- 4. Vergleichs-Balken je Kennzahl ---
-  const rowsWrap = el('div', { class: 'cmp-rows' });
+  const rowsWrap = el('div', { class: 'cmp-rows' },
+    el('p', { class: 'cmp-legend' }, L('Die Balken wachsen von der Mitte nach außen: länger ist besser.', 'Bars grow from the centre outward: longer is better.')));
   for (const r of cmp.rows) {
     const va = fmtRowVal(r.numA, r.unit);
     const vb = fmtRowVal(r.numB, r.unit);

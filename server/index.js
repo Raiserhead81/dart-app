@@ -475,7 +475,22 @@ app.get('/api/sync/games', auth, (req, res) => {
   const rows = since
     ? db.prepare('SELECT game FROM synced_games WHERE owner_id=? AND updated_at > ? ORDER BY updated_at LIMIT 500').all(req.user.id, since)
     : db.prepare('SELECT game FROM synced_games WHERE owner_id=? ORDER BY date LIMIT 1000').all(req.user.id);
-  res.json({ games: rows.map(r => JSON.parse(r.game)), now: new Date().toISOString() });
+  const pend = db.prepare(
+    'SELECT id, session_json FROM pending_session_restores WHERE owner_id=? AND delivered_at IS NULL ORDER BY created_at DESC LIMIT 1'
+  ).get(req.user.id);
+  const out = { games: rows.map(r => JSON.parse(r.game)), now: new Date().toISOString() };
+  if (pend) {
+    try { out.restoreSession = { id: pend.id, session: JSON.parse(pend.session_json) }; } catch (e) {}
+  }
+  res.json(out);
+});
+
+app.post('/api/sync/restore-ack', auth, apiLimit, (req, res) => {
+  const id = String(req.body?.id || '').slice(0, 80);
+  if (!id) return res.status(400).json({ error: 'id fehlt' });
+  const r = db.prepare('UPDATE pending_session_restores SET delivered_at=? WHERE id=? AND owner_id=? AND delivered_at IS NULL')
+    .run(new Date().toISOString(), id, req.user.id);
+  res.json({ ok: true, acked: Number(r.changes) });
 });
 
 // ---------- Errors ----------

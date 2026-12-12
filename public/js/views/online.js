@@ -190,11 +190,19 @@ async function renderFriends(view) {
     store.save(); // KAY 11.11.: Freunde auch im Setup (lokal spielbar) anzeigen
     const rank = await api.ranking();
     const byId = new Map(rank.map(r => [r.userId, r]));
+    // KAY 12.12.: laeuft schon ein Match mit diesem Freund, OEFFNEN statt einem zweiten (Duplikate).
+    const activeByFriend = new Map();
+    try {
+      for (const m of await api.matches()) {
+        if (m.status === 'active' && m.opponentName && !activeByFriend.has(m.opponentName.toLowerCase())) activeByFriend.set(m.opponentName.toLowerCase(), m);
+      }
+    } catch (e) { /* Matches optional */ }
     if (!friends.length) {
       list.append(el('p', { class: 'muted' }, 'Noch keine Freunde, teile deinen Freundescode oder füge einen Code hinzu.'));
     }
     for (const f of friends) {
       const r = byId.get(f.userId);
+      const active = activeByFriend.get(String(f.name).toLowerCase());
       list.append(el('div', { class: 'listitem' },
         el('div', { class: 'grow' },
           el('div', { class: 'title' }, f.name),
@@ -204,15 +212,18 @@ async function renderFriends(view) {
             location.hash = '#/stats/compare/' + encodeURIComponent(f.name);
           }
         }, 'Vergleich'),
+        ...(active ? [el('button', {
+          class: 'btn small primary', onclick: () => { location.hash = '#/match/' + active.matchId; rerender(); }
+        }, 'Öffnen')] : []),
         el('button', {
-          class: 'btn small primary', onclick: async () => {
+          class: 'btn small' + (active ? '' : ' primary'), onclick: async () => {
             try {
               const m = await api.createMatch(f.userId, { start: 501, doubleOut: true, firstTo: 3 });
               location.hash = '#/match/' + m.matchId;
               rerender();
             } catch (e) { toast(e.message || 'Fehler'); }
           }
-        }, 'Match anbieten'),
+        }, active ? 'Neues Match' : 'Match anbieten'),
         el('button', {
           class: 'btn small danger', onclick: async () => {
             if (!confirm(`${f.name} entfernen?`)) return;

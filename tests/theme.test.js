@@ -1,25 +1,31 @@
 import { describe, it, expect } from 'vitest';
-import { lightDecl, lightColor, lightStyle } from '../public/js/theme.js';
+import { lightDecl, lightColor, lightStyle, resolveTheme } from '../public/js/theme.js';
 
-describe('Hell-Modus Farblogik', () => {
-  it('Akzent nach Rolle: Flaeche Champagner, Schrift dunkles Messing, Linie Messing', () => {
-    expect(lightDecl('background', '#c9ab72')).toBe('#c9ab72');
-    expect(lightDecl('color', '#C9AB72')).toBe('#85621f');
-    expect(lightDecl('border', '1px solid #c9ab72')).toBe('1px solid #a37d36');
-    expect(lightDecl('box-shadow', '0 0 0 1px rgba(201,171,114,.4)')).toBe('0 0 0 1px rgba(163,125,54,.4)');
+describe('Apple-Premium Light/Dark Theme Mapping', () => {
+  it('Primaerfarbe Gold nach Rolle: Flaeche #E5A900, Text #9E7300, Linie #E5A900', () => {
+    expect(lightDecl('background', '#ffc247')).toBe('#e5a900');
+    expect(lightDecl('color', '#FFC247')).toBe('#9e7300');
+    expect(lightDecl('border', '1px solid #ffc247')).toBe('1px solid #e5a900');
+    expect(lightDecl('box-shadow', '0 0 0 1px rgba(255,194,71,.4)')).toBe('0 0 0 1px rgba(229,169,0,.4)');
   });
-  it('dunkle Schrift auf Gold bleibt dunkel (lesbar)', () => {
-    expect(lightDecl('color', '#1a160c')).toBe('#1a160c');
+  it('Exakte Dark -> Light Farbpalette', () => {
+    expect(lightColor('#101722')).toBe('#f5f7fa');
+    expect(lightColor('#1b2635')).toBe('#ffffff');
+    expect(lightColor('#2b394b')).toBe('#e5e9f0');
+    expect(lightColor('#f5f7fa')).toBe('#172033');
+    expect(lightColor('#a5b0c0')).toBe('#687386');
+    expect(lightColor('#39c995')).toBe('#159b70');
+    expect(lightColor('rgba(16,23,34,.95)')).toBe('rgba(245,247,250,.95)');
   });
-  it('Gruende werden Creme, Schrift dunkelgruen, Alpha bleibt', () => {
-    expect(lightColor('#0c1712')).toBe('#f4efe2');
-    expect(lightColor('#f3ecdb')).toBe('#15271d');
-    expect(lightColor('rgba(12,23,18,.95)')).toBe('rgba(244,239,226,.95)');
-  });
-  it('unbekannte Farben (Spielerfarben, Rot) bleiben', () => {
+  it('Unveraenderte Fremdfarben bleiben erhalten', () => {
     expect(lightColor('#ff7f2a #c8102e')).toBe('#ff7f2a #c8102e');
   });
-  it('style-Attribut wird je Eigenschaft gemappt', () => {
-    expect(lightStyle('color:#c9ab72;background:#c9ab72')).toBe('color:#85621f;background:#c9ab72');
+  it('Inline-Style uebersetzt jede Eigenschaft nach Rolle', () => {
+    expect(lightStyle('color:#ffc247;background:#ffc247')).toBe('color:#9e7300;background:#e5a900');
+  });
+  it('resolveTheme unterstuetzt dark, light und auto', () => {
+    expect(resolveTheme('dark')).toBe('dark');
+    expect(resolveTheme('light')).toBe('light');
+    expect(resolveTheme('auto')).toBe('dark'); // Node ohne matchMedia
   });
 });

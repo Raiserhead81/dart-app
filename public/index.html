@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DartPro — Scoreboard &amp; Fortschritt</title>
 <meta name="description" content="Dart-Scoreboard mit Wochen-Statistik, Stärken/Schwächen-Analyse und Trainingsdrills.">
-<meta name="theme-color" content="#0c1712">
+<meta name="theme-color" content="#101722">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -16,18 +16,18 @@
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/light.css">
-<script>try{if(localStorage.getItem('dartpro-theme')==='light'){document.documentElement.classList.add('light');document.querySelector('meta[name=theme-color]').content='#f4efe2'}}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('dartpro-theme')||'auto';var _l=_t==='light'||(_t==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(_l){document.documentElement.classList.add('light');document.querySelector('meta[name=theme-color]').content='#F5F7FA';}}catch(e){}</script>
 <style id="bootcss">
   /* Kritisches CSS inline — Kaltstart ohne weissen Flash. Wird nach dem ersten
      Rendern von app.js entfernt (damit Desktop-Regeln aus app.css greifen). */
-  :root { --bg:#0c1712; --text:#f3ecdb; --line:#26402f; --nav-h:62px; }
-  html.light { --bg:#f4efe2; --text:#15271d; --line:#ddd1b5; }
-  html.light .rail { background:rgba(255,250,240,.96) !important; } html.light .rail a { color:#52604f !important; }
-  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100dvh; }
-  .rail { position:fixed; bottom:0; left:0; right:0; z-index:40; display:flex; background:rgba(12,23,18,.95); border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .rail a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; color:#bdbfaa; text-decoration:none; font-size:10.5px; font-weight:800; text-transform:uppercase; padding:7px 2px; min-height:48px; justify-content:center; }
+  :root { --bg:#101722; --text:#F5F7FA; --line:#2B394B; --nav-h:62px; }
+  html.light { --bg:#F5F7FA; --text:#172033; --line:#E5E9F0; }
+  html.light .rail { background:rgba(255,255,255,.96) !important; } html.light .rail a { color:#687386 !important; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; min-height:100dvh; }
+  .rail { position:fixed; bottom:0; left:0; right:0; z-index:40; display:flex; background:rgba(16,23,34,.95); border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .rail a { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; color:#A5B0C0; text-decoration:none; font-size:10.5px; font-weight:800; text-transform:uppercase; padding:7px 2px; min-height:48px; justify-content:center; }
   .view { padding:16px 12px calc(var(--nav-h) + 22px); max-width:1080px; margin:0 auto; }
-  .boot-hint { position:fixed; inset:auto 0 84px 0; text-align:center; color:#7a8574; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+  .boot-hint { position:fixed; inset:auto 0 84px 0; text-align:center; color:#A5B0C0; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
 </style>
 </head>
 <body>

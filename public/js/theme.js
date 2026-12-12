@@ -1,60 +1,71 @@
-// DartPro Hell/Dunkel-Modus.
-// Eine Farbtabelle (dunkel -> hell) fuer zwei Wege:
+// DartPro Apple-Premium Light/Dark Theme (auto / dark / light).
+// Eine Farbtabelle (Dark -> Light) fuer zwei Wege:
 //  1) bin/gen-light.js erzeugt daraus css/light.css (alle CSS-Regeln, Praefix html.light)
-//  2) im Hell-Modus uebersetzt ein Waechter Inline-Farben (style/fill/stroke) zur Laufzeit
-// Kays Farbwelt bleibt: Gruen-Gold-Creme, hell = Creme-Grund mit dunkelgruener Schrift.
+//  2) im Hell-Modus uebersetzt ein Waechter Inline-Farben (style/fill/stroke) zur Laufzeit.
 
 export const LIGHT_MAP = {
-  // Gruende / Flaechen
-  '#0c1712': '#f4efe2', '#070b09': '#efe8d8', '#0c0f0d': '#efe8d8', '#15181a': '#efe8d8',
-  '#12211a': '#fffaf0', '#15261d': '#fbf5e8', '#1a2d22': '#eee5d1', '#1d3226': '#fffdf7',
-  '#0d3320': '#d9ecdc', '#2a5a38': '#d9ecdc', '#4a2020': '#f6dcdc',
-  // Linien
-  '#26402f': '#ddd1b5', '#2f4034': '#d3c6a8', '#33503d': '#cdbf9f', '#3f5e49': '#b8a885',
-  '#3d4a42': '#c9bc9c', '#2c3a44': '#cfc3a5',
-  // Schrift
-  '#f3ecdb': '#15271d', '#e8dfc8': '#22332a', '#e6dfcc': '#22332a', '#eaf0ea': '#15271d',
-  '#d9d0bb': '#2d3c32', '#d5dae1': '#2d3c32', '#dfe3ea': '#2d3c32', '#cdd2da': '#3a483f',
-  '#bfc5ce': '#46544a', '#a7aeb9': '#56634f', '#aab09f': '#5c6858', '#bdbfaa': '#52604f',
-  '#8a917f': '#5f6857', '#8fa096': '#66735f', '#7a8574': '#5f6857', '#6f7a69': '#5f6857',
-  '#5b6a61': '#5f6857', '#5b6270': '#5f6857', '#8a919e': '#5f6857',
-  // Akzent Champagner -> dunkleres Messing (Kontrast auf Creme)
-  '#5c5038': '#d6c49c', '#f4b4b4': '#a83232',
-  // Signalfarben auf hell abdunkeln
-  '#5ec97e': '#23874a', '#46c47a': '#23874a', '#e88a8a': '#a83232', '#e06677': '#b0303f', '#e2667a': '#b0303f'
+  // Hintergruende & Karten (Dark -> Light)
+  '#101722': '#f5f7fa', '#0b1018': '#edf1f7', '#080c14': '#edf1f7',
+  '#151f2e': '#edf1f7', '#162030': '#edf1f7', '#182334': '#f0f3f8',
+  '#1b2635': '#ffffff', '#1e2a3b': '#ffffff', '#202d3f': '#f8fafc',
+  '#223044': '#f0f3f8', '#26364c': '#e9eef5', '#293a52': '#e4eaf3',
+  // Rahmen
+  '#2b394b': '#e5e9f0', '#314156': '#dce2ec', '#36475d': '#d4dce7',
+  '#3e516a': '#c8d2e0', '#445770': '#bcc8d8',
+  // Text (Ueberschriften & Sekundaertext)
+  '#f5f7fa': '#172033', '#eaf0f6': '#172033', '#dfe6ef': '#243047',
+  '#d2dae6': '#2e3b52', '#c5cfdd': '#3f4d64', '#b5c0d0': '#526075',
+  '#a5b0c0': '#687386', '#95a2b4': '#687386', '#8492a6': '#687386',
+  '#748296': '#687386', '#677488': '#687386',
+  // Energie-Akzent Gruen & Fehler-Rot
+  '#39c995': '#159b70', '#2eb886': '#159b70', '#259e72': '#159b70',
+  '#153b31': '#e3f5ee', '#1d4d40': '#d6efe5',
+  '#ef5a6f': '#d1384b', '#e06677': '#d1384b', '#e88a8a': '#c93446',
+  '#3a1d26': '#fdecef', '#6b2c3b': '#f4c6ce',
+  // Fallback fuer evtl. Alt-Werte in SVGs/Inline-Styles
+  '#0c1712': '#f5f7fa', '#070b09': '#edf1f7', '#0c0f0d': '#edf1f7',
+  '#12211a': '#ffffff', '#15261d': '#f8fafc', '#1a2d22': '#f0f3f8', '#1d3226': '#ffffff',
+  '#26402f': '#e5e9f0', '#33503d': '#dce2ec', '#3f5e49': '#d4dce7',
+  '#f3ecdb': '#172033', '#e8dfc8': '#243047', '#d9d0bb': '#3f4d64', '#aab09f': '#687386', '#bdbfaa': '#687386', '#8a917f': '#687386'
 };
 
 // rgba-Werte mit eigener Zuordnung (r,g,b -> r,g,b), Alpha bleibt
 const RGB_EXTRA = {
-  '10,11,14': '244,239,226', '7,11,9': '244,239,226', '12,23,18': '244,239,226',
-  '236,238,242': '21,39,29', '34,38,47': '221,209,181'
+  '16,23,34': '245,247,250',
+  '27,38,53': '255,255,255',
+  '43,57,75': '229,233,240',
+  '245,247,250': '23,32,51',
+  '57,201,149': '21,155,112',
+  '12,23,18': '245,247,250',
+  '236,238,242': '23,32,51'
 };
 
 const hex2rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
 const RGB_MAP = { ...RGB_EXTRA };
 for (const [d, l] of Object.entries(LIGHT_MAP)) RGB_MAP[hex2rgb(d)] = hex2rgb(l);
 
-// Akzent nach Rolle: Schrift = dunkles Messing (Kontrast >= 4.5 auf Creme),
-// Flaeche = Champagner wie im Dunkelmodus (mit dunkler Schrift), Linien/Ringe = Messing.
-const ACCENT = { text: '#85621f', fill: '#c9ab72', line: '#a37d36' };
-const ACCENT_RGB = { text: '133,98,31', fill: '201,171,114', line: '163,125,54' };
+// Primaerfarbe Gold nach Rolle im Light Mode:
+// Flaeche & Rahmen = exakt #E5A900, Text auf #FFFFFF/#F5F7FA = #9E7300 (Kontrast >= 4.7:1).
+const ACCENT = { text: '#9e7300', fill: '#e5a900', line: '#e5a900' };
+const ACCENT_RGB = { text: '158,115,0', fill: '229,169,0', line: '229,169,0' };
+
 export function roleOf(prop) {
   prop = String(prop).trim().toLowerCase();
   if (prop === 'color' || prop === '-webkit-text-fill-color' || prop === 'caret-color' || prop === 'text-decoration-color') return 'text';
   if (prop.startsWith('background')) return 'fill';
   return 'line';
 }
-// Eine Deklaration (Eigenschaft + Wert) hell machen
+
 export function lightDecl(prop, value) {
   const role = roleOf(prop);
   let v = lightColorBase(String(value))
-    .replace(/#c9ab72\b/gi, ACCENT[role])
-    .replace(/(rgba?)\(\s*201\s*,\s*171\s*,\s*114\s*([,)])/g, (m, fn, end) => `${fn}(${ACCENT_RGB[role]}${end}`);
+    .replace(/#(?:ffc247|c9ab72|e2c78f)\b/gi, ACCENT[role])
+    .replace(/(rgba?)\(\s*(?:255\s*,\s*194\s*,\s*71|201\s*,\s*171\s*,\s*114)\s*([,)])/g, (m, fn, end) => `${fn}(${ACCENT_RGB[role]}${end}`);
   if (role === 'fill') v = v.replace(/var\(--accent\)/g, ACCENT.fill);
   else if (role === 'line') v = v.replace(/var\(--accent\)/g, ACCENT.line);
   return v;
 }
-// ganzer style-Attribut-String
+
 export function lightStyle(style) {
   return String(style).split(';').map(d => {
     const i = d.indexOf(':'); if (i < 0) return d;
@@ -73,7 +84,7 @@ function lightColorBase(str) {
 
 export function lightColor(str) {
   return String(str)
-    .replace(/#[0-9a-fA-F]{6}\b/g, (m) => LIGHT_MAP[m.toLowerCase()] || (m.toLowerCase() === '#c9ab72' ? ACCENT.line : m))
+    .replace(/#[0-9a-fA-F]{6}\b/g, (m) => LIGHT_MAP[m.toLowerCase()] || (/^#(?:ffc247|c9ab72)$/i.test(m) ? ACCENT.line : m))
     .replace(/(rgba?)\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*([,)])/g, (m, fn, r, g, b, end) => {
       const t = RGB_MAP[`${r},${g},${b}`];
       return t ? `${fn}(${t}${end}` : m;
@@ -82,10 +93,25 @@ export function lightColor(str) {
 
 /* ---------- Laufzeit (nur im Browser) ---------- */
 const KEY = 'dartpro-theme';
-export const getTheme = () => (typeof localStorage !== 'undefined' && localStorage.getItem(KEY)) || 'dark';
+
+export function getTheme() {
+  if (typeof localStorage === 'undefined') return 'auto';
+  const v = localStorage.getItem(KEY);
+  return v === 'light' || v === 'dark' || v === 'auto' ? v : 'auto';
+}
+
+export function resolveTheme(pref = getTheme()) {
+  if (pref === 'light' || pref === 'dark') return pref;
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+  } catch (e) {}
+  return 'dark';
+}
 
 let observer = null;
+let mediaBound = false;
 const ATTRS = ['style', 'fill', 'stroke', 'stop-color'];
+
 function mapNode(n) {
   if (n.nodeType !== 1) return;
   for (const a of ATTRS) {
@@ -101,12 +127,13 @@ function mapTree(root) {
   root.querySelectorAll && root.querySelectorAll('[style],[fill],[stroke],[stop-color]').forEach(mapNode);
 }
 
-export function applyTheme(t) {
-  const light = t === 'light';
+export function applyTheme(t = getTheme()) {
+  const eff = resolveTheme(t);
+  const light = eff === 'light';
   document.documentElement.classList.toggle('light', light);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', light ? '#f4efe2' : '#0c1712');
-  try { window.DartProNative && window.DartProNative.setTheme && window.DartProNative.setTheme(light ? 'light' : 'dark'); } catch (e) {}
+  if (meta) meta.setAttribute('content', light ? '#F5F7FA' : '#101722');
+  try { window.DartProNative && window.DartProNative.setTheme && window.DartProNative.setTheme(eff); } catch (e) {}
   if (light && !observer && document.body) {
     mapTree(document.body);
     observer = new MutationObserver((list) => {
@@ -117,12 +144,25 @@ export function applyTheme(t) {
     });
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ATTRS });
   }
+  if (!mediaBound && typeof window !== 'undefined' && window.matchMedia) {
+    mediaBound = true;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = () => {
+      if (getTheme() !== 'auto') return;
+      const next = resolveTheme('auto');
+      if (next === 'dark' && observer) { location.reload(); return; }
+      applyTheme('auto');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
 }
 
 export function setTheme(t) {
-  localStorage.setItem(KEY, t);
-  // Zurueck auf dunkel: Inline-Farben wurden umgeschrieben -> sauber neu laden
-  if (t === 'dark' && observer) { location.reload(); return; }
-  applyTheme(t);
+  const clean = (t === 'light' || t === 'dark' || t === 'auto') ? t : 'auto';
+  localStorage.setItem(KEY, clean);
+  if (resolveTheme(clean) === 'dark' && observer) { location.reload(); return; }
+  applyTheme(clean);
 }
-export const toggleTheme = () => setTheme(getTheme() === 'light' ? 'dark' : 'light');
+
+export const toggleTheme = () => setTheme(resolveTheme() === 'light' ? 'dark' : 'light');

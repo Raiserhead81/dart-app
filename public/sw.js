@@ -1,6 +1,6 @@
 // DartPro Service Worker: NETWORK-FIRST fuer App-Code/Navigation (nie cache-first!),
 // Caller-Clips + Icons: cache-first, Offline-Fallback: App-Shell.
-const VERSION = '1-0-1797081314';
+const VERSION = '1-0-1797084545';
 const SHELL = `dartpro-shell-${VERSION}`;
 const ASSETS = `dartpro-assets-${VERSION}`;
 
@@ -12,7 +12,8 @@ const SHELL_FILES = [
   '/js/views/play.js', '/js/views/training.js', '/js/views/stats.js', '/js/views/compare.js', '/js/views/profile.js',
   '/js/views/online.js', '/js/views/cricket-ui.js', '/js/views/onlinematch.js',
   '/js/core/i18n.js', '/js/core/segments.js', '/js/core/x01.js', '/js/core/cricket.js', '/js/core/training.js',
-  '/js/core/checkout.js', '/js/core/stats.js', '/js/core/compare.js', '/js/core/weeks.js', '/js/core/analysis.js',
+  '/js/core/checkout.js', '/js/core/stats.js', '/js/core/compare.js',
+  '/js/core/multisession.js', '/js/core/weeks.js', '/js/core/analysis.js',
   '/js/core/tips.js', '/js/core/storage.js', '/js/core/result.js', '/js/core/pad.js',
   '/js/core/benchmarks.js', '/js/core/caller.js', '/js/core/caller-sequence.js', '/js/core/turnhold.js'
 ];
