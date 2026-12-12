@@ -49,6 +49,7 @@ export function buildBoard({ onThrow, size = 420 } = {}) {
   svg.setAttribute('viewBox', `-30 -30 ${C * 2 + 60} ${C * 2 + 60}`);
   svg.setAttribute('class', 'dartboard');
   svg.setAttribute('width', size);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-label', 'Dartboard');
 
@@ -65,11 +66,14 @@ export function buildBoard({ onThrow, size = 420 } = {}) {
   const addSeg = (kind, number, r0, r1, i, label) => {
     const a0 = sectorAngle(i) - Math.PI / 20 * 0.985;
     const a1 = sectorAngle(i) + Math.PI / 20 * 0.985;
-    const p = mk('path', {
-      d: ringPath(a0, a1, r0 * C, r1 * C),
-      fill: segColor(kind, number),
-      class: 'seg', stroke: COL.wire, 'stroke-width': 1.2
-    });
+    // KAY 13.12.: Bull/25er als volle Kreise (frueher nur ein 18-Grad-Keil -> Bull fast unsichtbar)
+    const p = r0 === 0
+      ? mk('circle', { cx: C, cy: C, r: r1 * C, fill: segColor(kind, number), class: 'seg', stroke: COL.wire, 'stroke-width': 1.2 })
+      : mk('path', {
+        d: ringPath(a0, a1, r0 * C, r1 * C),
+        fill: segColor(kind, number),
+        class: 'seg', stroke: COL.wire, 'stroke-width': 1.2
+      });
     const code = segmentCode(kind, number);
     const val = kind === 'double' ? number * 2 : kind === 'triple' ? number * 3 : number;
     p.addEventListener('click', () => onThrow && onThrow({ code, kind, number, value: val, label: label || segmentLabel(kind, number) }));

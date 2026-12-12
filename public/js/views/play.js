@@ -526,7 +526,7 @@ function buildPad(view, session) {
   const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { setMode('single'); firePad(session, view, () => padSpecial('miss')); } }, '0');
   const dBtn = el('button', { class: 'padkey act dbl' + (session.padMode === 'double' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'double' ? 'single' : 'double'); } }, 'DOUBLE');
   const tBtn = el('button', { class: 'padkey act trp' + (session.padMode === 'triple' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
-  const backBtn = el('button', { class: 'padkey act back', onclick: () => undo(session) }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
+  const backBtn = el('button', { class: 'padkey act back', 'aria-label': L('Letzten Dart zurücknehmen', 'Undo last dart'), onclick: () => undo(session) }, icon('i-backspace'), el('span', { class: 'back-l' }, L('Zurück', 'Undo')));
   const actions = el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn);
   pad.dataset.rows = '4';
   pad.append(grid, actions);
@@ -910,6 +910,24 @@ function goldBurst() {
   setTimeout(() => { if (layer.parentNode === host) layer.remove(); }, 1400);
 }
 
+// KAY 13.12.: Fokus-Karte fuer Cricket/Halve-It/Killer: fuellt die freie Flaeche ueber dem Tastenfeld
+// (Hoehe setzt fitGameScreen, bei zu wenig Platz bleibt sie versteckt)
+function gFocus({ kicker, big, sub, darts = 0, dots = null }) {
+  const pills = el('div', { class: 'gf-darts' });
+  for (let i = 0; i < 3; i++) pills.append(el('span', { class: 'gf-dart' + (i < darts ? ' on' : '') }));
+  const card = el('div', { class: 'gfocus', id: 'gfocus' },
+    el('div', { class: 'gf-kicker' }, kicker),
+    el('div', { class: 'gf-big num' }, big),
+    sub ? el('div', { class: 'gf-sub' }, sub) : null,
+    pills);
+  if (dots) {
+    const row = el('div', { class: 'gf-dots' });
+    dots.forEach(d => row.append(el('span', { class: 'gf-dot ' + d })));
+    card.append(row);
+  }
+  return card;
+}
+
 function undo(session) {
   const prev = popSnapshot(session.snapshots);
   if (!prev) return toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo'));
@@ -1147,39 +1165,43 @@ export function finishSession(session, aborted, ev = null) {
 }
 
 function showResultDialog(record, aborted) {
+  // KAY 13.12.: Spielende neu: klare Sieger-Karte, Kennzahlen je Spieler als Raster, "Neues Spiel" als Hauptaktion
   const view = document.getElementById('view');
   view.innerHTML = '';
-  view.className = 'view';
+  view.className = 'view view-result';
   const winner = record.results?.find(r => r.won);
+  const x01 = record.kind === 'x01';
+  const pct = (h, a) => a ? Math.round(h / a * 100) + ' %' : '-';
+  const legs = x01 && record.results.length > 1 ? record.results.map(r => r.legsWon ?? 0).join(':') + L(' Legs', ' legs') : '';
+  const sub = [record.label, legs].filter(Boolean).join(' · ');
+  const hero = el('div', { class: 'res-hero' },
+    el('div', { class: 'res-cup' }, icon('i-trophy')),
+    el('div', { class: 'res-kicker' }, aborted ? L('Spiel abgebrochen und gewertet', 'Match ended and saved') : 'Game Shot'),
+    el('h1', { class: 'res-title' }, winner ? winner.player + L(' gewinnt', ' wins') : L('Ergebnis', 'Result')),
+    sub ? el('div', { class: 'res-sub' }, sub) : null);
+  const cards = record.results.map(r => {
+    const head = el('div', { class: 'res-phead' },
+      el('span', { class: 'res-name' }, r.player),
+      r.won ? el('span', { class: 'res-badge' }, L('Sieg', 'Win')) : null);
+    if (!x01) {
+      return el('div', { class: 'res-card' + (r.won ? ' won' : '') }, head,
+        el('div', { class: 'res-big num' }, String(r.points ?? 0), el('small', {}, L(' Punkte', ' points'))));
+    }
+    const kpi = (v, l) => el('div', { class: 'res-kpi' }, el('b', { class: 'num' }, v), el('span', {}, l));
+    return el('div', { class: 'res-card' + (r.won ? ' won' : '') }, head,
+      el('div', { class: 'res-big num' }, r.avg3 != null ? fmtDec(r.avg3) : '-', el('small', {}, L(' Ø 3 Darts', ' 3-dart avg'))),
+      el('div', { class: 'res-kpis' },
+        kpi(String(r.darts ?? '-'), 'Darts'),
+        kpi(pct(r.checkouts?.hits, r.checkouts?.attempts), 'Checkout'),
+        kpi(String(r.counts?.c100 ?? 0), '100+'),
+        kpi(String(r.counts?.c180 ?? 0), '180')));
+  });
   view.append(
-    el('p', { class: 'kicker' }, aborted ? L('Spiel abgebrochen & gewertet', 'Match ended & saved') : 'Game Shot!'),
-    el('div', { class: 'panel' },
-      el('h2', {}, winner ? `${winner.player} ` + L('gewinnt', 'wins') : L('Ergebnis', 'Result')),
-      el('div', { class: 'list' },
-        ...record.results.map(r => el('div', { class: 'listitem' },
-          el('div', { class: 'grow' },
-            el('div', { class: 'title' }, r.player),
-            el('div', { class: 'sub num' },
-              record.kind === 'x01'
-                ? `Avg ${r.avg3 != null ? fmtDec(r.avg3) : '-'} · ${r.darts} Darts · Legs ${r.legsWon}/${r.legsPlayed}`
-                : L('Punkte ', 'Points ') + (r.points ?? 0)
-            )
-          ),
-          r.won ? icon('i-trophy') : ''
-        ))
-      ),
-      record.kind === 'x01' ? el('div', { class: 'grid kpi mt' },
-        ...record.results.map(r => el('div', { class: 'kpi' },
-          el('div', { class: 'label' }, r.player),
-          el('div', { class: 'value num' }, r.avg3 != null ? fmtDec(r.avg3) : '-'),
-          el('div', { class: 'small muted' }, `100+ ${r.counts.c100} · 140+ ${r.counts.c140} · 180 ${r.counts.c180} · Checkout ${r.checkouts.attempts ? Math.round(r.checkouts.hits / r.checkouts.attempts * 100) + '%' : '-'}`)
-        ))
-      ) : ''
-    ),
-    el('div', { class: 'row' },
-      el('button', { class: 'btn primary wide', onclick: () => { location.hash = '#/stats'; rerender(); } }, icon('i-chart'), L('Statistik ansehen', 'View Stats')),
-      el('button', { class: 'btn', onclick: () => { location.hash = '#/play'; rerender(); } }, L('Neues Spiel', 'New Match'))
-    )
+    hero,
+    el('div', { class: 'res-cards' + (cards.length > 1 ? ' multi' : '') }, ...cards),
+    el('div', { class: 'res-actions' },
+      el('button', { class: 'btn primary wide', onclick: () => { location.hash = '#/play'; rerender(); } }, icon('i-target'), L('Neues Spiel', 'New Match')),
+      el('button', { class: 'btn wide', onclick: () => { location.hash = '#/stats'; rerender(); } }, icon('i-chart'), L('Statistik ansehen', 'View Stats')))
   );
 }
 
@@ -1208,11 +1230,11 @@ function renderKillerGame(view) {
       el('table', { class: 'ck-tbl' },
         el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, L('Spieler', 'Player')), el('th', { class: 'ck-name' }, L('Feld', 'Target')))),
         el('tbody', {}, ...zeilen))));
-    const wahl = el('div', { class: 'padgrid7', style: 'margin-top:12px' });
+    const wahl = el('div', { class: 'padgrid7 wahl', style: 'margin-top:12px' });
     for (const f of KILLER_FIELDS) {
       const vergeben = st.felder.includes(f);
       wahl.append(el('button', {
-        class: 'padkey num' + (f === 25 ? ' bullkey' : '') + (vergeben ? ' dead' : ''),
+        class: 'padkey num' + (f === 25 ? ' bullkey txt' : '') + (vergeben ? ' dead' : ''),
         style: vergeben ? 'opacity:.3' : '',
         disabled: vergeben ? '' : null,
         onclick: () => {
@@ -1225,7 +1247,7 @@ function renderKillerGame(view) {
       }, feldLabel(f)));
     }
     view.append(wahl);
-    view.append(el('div', { class: 'statusline' }, el('b', {}, st.players[st.wahlIdx].name), L(' wählt sein Feld. Freie Felder sind aktiv.', ' picks a target. Open numbers are active.')));
+    view.append(el('div', { class: 'statusline killer-wahl' }, el('span', {}, el('b', {}, st.players[st.wahlIdx].name), L(' wählt sein Feld. Freie Felder sind aktiv.', ' picks a target. Open numbers are active.'))));
     return;
   }
 
@@ -1249,7 +1271,7 @@ function renderKillerGame(view) {
     el('span', { class: 'sl-co' }, st.finished ? 'GAME SHOT' : (killer ? 'KILLER' : L('Werde Killer: 3x eigenes Feld', 'Become Killer: 3x own target')))));
 
   const pad = el('div', { class: 'pad', id: 'pad' });
-  pad.dataset.rows = '2';
+  pad.dataset.rows = '4'; // 3 Zahlenreihen + Aktionsreihe
   const grid = el('div', { class: 'padgrid7' });
   const keys = [...Array.from({ length: 20 }, (_, k) => k + 1), 25];
   for (const n of keys) {
@@ -1259,14 +1281,23 @@ function renderKillerGame(view) {
     }, n === 25 ? '25' : String(n)));
   }
   const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { buzz(HAPTIC.tap); fireKiller(session, makeThrow('miss', 0)); } }, '0');
-  const backBtn = el('button', { class: 'padkey act back', onclick: () => {
+  const backBtn = el('button', { class: 'padkey act back', 'aria-label': L('Letzten Dart zurücknehmen', 'Undo last dart'), onclick: () => {
     const prev = popSnapshot(session.snapshots);
     if (!prev) { toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo')); return; }
     session.state = prev;
     store.save();
     rerender();
-  } }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
+  } }, icon('i-backspace'), el('span', { class: 'back-l' }, L('Zurück', 'Undo')));
   pad.append(grid, el('div', { class: 'padact' }, missBtn, backBtn));
+  if (!st.finished) {
+    const cur = st.current, f = st.felder[cur];
+    view.append(gFocus({
+      kicker: L('Feld von ', 'Target of ') + st.players[cur].name,
+      big: feldLabel(f),
+      sub: killer ? L('Killer! Triff die Felder der anderen.', 'Killer! Hit the others\' targets.') : L('Noch ', 'Hit ') + (3 - st.marks[cur]) + L('x treffen, dann bist du Killer.', 'x more to become Killer.'),
+      darts: st.dartsInTurn
+    }));
+  }
   view.append(pad);
   requestAnimationFrame(fitGameScreen);
 }
@@ -1327,7 +1358,7 @@ function renderHalveGame(view) {
 
   const pad = el('div', { class: 'pad', id: 'pad' });
   session.padMode = session.padMode || 'single';
-  pad.dataset.rows = '2';
+  pad.dataset.rows = '4'; // 3 Zahlenreihen + Aktionsreihe
   pad.dataset.mode = session.padMode;
   const setMode = (m) => {
     session.padMode = m;
@@ -1352,16 +1383,23 @@ function renderHalveGame(view) {
   const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { buzz(HAPTIC.tap); setMode('single'); fireHalve(session, makeThrow('miss', 0)); } }, '0');
   const dBtn = el('button', { class: 'padkey act dbl' + (session.padMode === 'double' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'double' ? 'single' : 'double'); } }, 'DOUBLE');
   const tBtn = el('button', { class: 'padkey act trp' + (session.padMode === 'triple' ? ' on' : ''), onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
-  const backBtn = el('button', { class: 'padkey act back', onclick: () => {
+  const backBtn = el('button', { class: 'padkey act back', 'aria-label': L('Letzten Dart zurücknehmen', 'Undo last dart'), onclick: () => {
     const prev = popSnapshot(session.snapshots);
     if (!prev) { toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo')); return; }
     session.state = prev;
     store.save();
     rerender();
-  } }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
+  } }, icon('i-backspace'), el('span', { class: 'back-l' }, L('Zurück', 'Undo')));
   pad.append(grid, el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn));
 
-  view.append(top, tabelle, visitbar, statusline, pad);
+  const focus = st.finished ? null : gFocus({
+    kicker: L('Runde ', 'Round ') + Math.min(st.round + 1, 7) + L(' von 7 · Ziel', ' of 7 · target'),
+    big: zielLabel,
+    sub: st.players[st.current].name + L(' ist dran. Kein Treffer halbiert die Punkte.', ' is up. No hit halves the score.'),
+    darts: st.dartsInTurn,
+    dots: HALVE_TARGETS.map((_, r) => r < st.round ? 'done' : r === st.round ? 'cur' : '')
+  });
+  view.append(top, tabelle, visitbar, statusline, ...(focus ? [focus] : []), pad);
   requestAnimationFrame(fitGameScreen);
 }
 
@@ -1441,17 +1479,23 @@ function renderCricketGame(view) {
   const missBtn = el('button', { class: 'padkey act miss num', onclick: () => { buzz(HAPTIC.tap); setMode('single'); fireCricket(session, makeThrow('miss', 0), view); } }, '0');
   const dBtn = el('button', { class: 'padkey act dbl', onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'double' ? 'single' : 'double'); } }, 'DOUBLE');
   const tBtn = el('button', { class: 'padkey act trp', onclick: () => { buzz(HAPTIC.tap); setMode(session.padMode === 'triple' ? 'single' : 'triple'); } }, 'TRIPLE');
-  const backBtn = el('button', { class: 'padkey act back', onclick: () => {
+  const backBtn = el('button', { class: 'padkey act back', 'aria-label': L('Letzten Dart zurücknehmen', 'Undo last dart'), onclick: () => {
     const prev = popSnapshot(session.snapshots);
     if (!prev) { toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo')); return; }
     session.state = prev;
     store.save();
     rerender();
-  } }, icon('i-undo'), L('ZURÜCK', 'UNDO'));
+  } }, icon('i-backspace'), el('span', { class: 'back-l' }, L('Zurück', 'Undo')));
   const actions = el('div', { class: 'padact' }, missBtn, dBtn, tBtn, backBtn);
   pad.append(grid, actions);
 
-  view.append(top, cricketMarksTable(st), visitbar, statusline, pad);
+  const focus = st.finished ? null : gFocus({
+    kicker: L('Am Zug', 'Up'),
+    big: st.players[st.current].name,
+    sub: st.points[st.current] + L(' Punkte · 15 bis 20 und Bull schließen', ' points · close 15 to 20 and bull'),
+    darts: vc
+  });
+  view.append(top, cricketMarksTable(st), visitbar, statusline, ...(focus ? [focus] : []), pad);
   requestAnimationFrame(fitGameScreen);
 }
 

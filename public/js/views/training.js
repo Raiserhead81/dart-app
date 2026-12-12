@@ -281,7 +281,18 @@ function renderTrainingGame(view) {
   const lbl = trainingLabel(s.type);
   view.innerHTML = '';
   view.className = 'view view-game';
-  view.append(el('p', { class: 'kicker' }, 'Training · ' + lbl));
+  // KAY 13.12.: Kopf wie im Spiel: Beenden links, Zurueck rechts (statt Chips unter dem Board)
+  const endBtn = el('button', { class: 'gbtn icon', title: L('Beenden', 'End'), 'aria-label': L('Training beenden', 'End training'), onclick: () => {
+    if (s.throws.length && confirm(L('Training beenden und werten?', 'End training and save result?'))) finishTraining(session);
+    else if (!s.throws.length) { store.state.session = null; store.save(); rerender(); }
+  } }, icon('i-x'));
+  const undoBtn = el('button', { class: 'gbtn icon', title: L('Zurück', 'Undo'), 'aria-label': L('Letzten Dart zurücknehmen', 'Undo last dart'), onclick: () => {
+    const prev = session.snapshots.pop();
+    if (!prev) return toast(L('Nichts zum Rückgängigmachen', 'Nothing to undo'));
+    session.state = JSON.parse(prev);
+    store.save(); rerender();
+  } }, icon('i-backspace'));
+  view.append(el('div', { class: 'gtop' }, endBtn, el('span', { class: 'glabel' }, L('TRAINING · ', 'TRAINING · ') + lbl.toUpperCase()), el('span', { class: 'spacer' }), undoBtn));
 
   let focus;
   if (s.type === 'atc' || s.type === 'doublesAtc') {
@@ -315,8 +326,8 @@ function renderTrainingGame(view) {
       el('div', { class: 'small muted' }, L(`${s.done}/${s.rests.length} Reste · ${s.routeHits} Treffer · ${s.misses} Fehler`, `${s.done}/${s.rests.length} finishes · ${s.routeHits} hits · ${s.misses} misses`))
     );
   }
-  view.append(el('div', { class: 'grid kpi', style: 'grid-template-columns:1fr' }, focus),
-    el('div', { class: 'small muted center mt' }, `${s.throws.length} ${L('Darts', 'darts')}`));
+  if (focus) { focus.classList.add('tr-focus'); focus.append(el('div', { class: 'tr-darts num' }, `${s.throws.length} ${L('Darts geworfen', 'darts thrown')}`)); }
+  view.append(focus || el('div'));
 
   if (s.type === 'bogey') {
     view.append(el('div', { class: 'row', style: 'margin-top:12px' },
@@ -350,22 +361,6 @@ function renderTrainingGame(view) {
   boardwrap.append(board);
   if (s.type !== 'bogey') view.append(boardwrap);
 
-  view.append(el('div', { class: 'row', style: 'justify-content:center' },
-    el('button', {
-      class: 'chip', onclick: () => {
-        const prev = session.snapshots.pop();
-        if (!prev) return;
-        session.state = JSON.parse(prev);
-        store.save(); rerender();
-      }
-    }, icon('i-undo'), 'Undo'),
-    el('button', {
-      class: 'chip red', onclick: () => {
-        if (s.throws.length && confirm(L('Training beenden und werten?', 'End training and save result?'))) finishTraining(session);
-        else { store.state.session = null; store.save(); rerender(); }
-      }
-    }, icon('i-x'), L('Beenden', 'End'))
-  ));
 }
 
 function finishTraining(session) {

@@ -32,4 +32,29 @@ describe('v5 Layout-Runde', () => {
   it('Spielstart aus #/play/neu wechselt auf die Spielansicht (nicht zurueck ins Setup)', () => {
     expect(read('public/js/views/play.js')).toMatch(/if \(location\.hash !== '#\/play'\) location\.hash = '#\/play'; else rerender\(\);/);
   });
+  it('Bull und 25er werden als volle Kreise gezeichnet', () => {
+    expect(read('public/js/board.js')).toMatch(/r0 === 0\s*\? mk\('circle'/);
+  });
+  it('Fokus-Karte in Cricket, Halve-It und Killer, fitGameScreen gibt ihr den freien Platz', () => {
+    const play = read('public/js/views/play.js');
+    expect((play.match(/gFocus\(\{/g) || []).length).toBeGreaterThanOrEqual(3);
+    expect(read('public/js/app.js')).toMatch(/gf\.style\.height = \(frei - 12\)/);
+  });
+  it('Zurueck-Knopf mit Loeschen-Symbol und Beschriftung, kein ZURÜCK in Grossbuchstaben im Code', () => {
+    const play = read('public/js/views/play.js');
+    expect(play).not.toMatch(/L\('ZURÜCK'/);
+    expect((play.match(/icon\('i-backspace'\)/g) || []).length).toBe(4);
+    expect(read('public/index.html')).toMatch(/id="i-backspace"/);
+  });
+  it('Spielende: Neues Spiel ist Hauptaktion, Kennzahlen als Raster', () => {
+    const play = read('public/js/views/play.js');
+    expect(play).toMatch(/class: 'res-actions'[\s\S]{0,120}btn primary wide[\s\S]{0,120}Neues Spiel/);
+    expect(play).toMatch(/class: 'res-kpis'/);
+  });
+  it('Trainingsspiel: kein englisches Undo mehr, Beenden mit Abbrechen verwirft nichts', () => {
+    const tr = read('public/js/views/training.js');
+    expect(tr).not.toMatch(/icon\('i-undo'\), 'Undo'/);
+    expect(tr).toMatch(/else if \(!s\.throws\.length\)/);
+  });
 });
+

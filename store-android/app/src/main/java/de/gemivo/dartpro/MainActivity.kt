@@ -178,8 +178,8 @@ class MainActivity : AppCompatActivity() {
         val body = t("DartPro braucht beim Start eine Internetverbindung.", "DartPro needs an internet connection on startup.")
         val retry = t("Erneut versuchen", "Try again")
         val html = """<!doctype html><html lang="$lang"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>body{margin:0;min-height:100vh;background:#0c1712;color:#f3ecd9;font:17px/1.5 -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}
-div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0 24px}button{min-height:48px;padding:0 28px;border:0;border-radius:12px;background:#c9ab72;color:#1c1a12;font:600 17px system-ui}</style></head>
+<style>body{margin:0;min-height:100vh;background:#141719;color:#f4f4f2;font:17px/1.5 -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}
+div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#a5aaae;margin:0 0 24px}button{min-height:48px;padding:0 28px;border:0;border-radius:12px;background:#f4f4f2;color:#141719;font:600 17px system-ui}</style></head>
 <body><div><h1>$title</h1><p>$body</p><button onclick="location.replace('$startUrl')">$retry</button></div></body></html>"""
         web.loadDataWithBaseURL("https://$host/offline", html, "text/html", "utf-8", null)
     }
@@ -420,7 +420,7 @@ div{max-width:340px}h1{font-size:26px;margin:0 0 12px}p{color:#b9b2a0;margin:0 0
         private const val KEY_PREMIUM = "premium_owned"
         private const val KEY_PRICE = "price_label"
         private const val KEY_THEME = "ui_theme"
-        private const val COLOR_DARK_BG = 0xFF0C1712.toInt()
+        private const val COLOR_DARK_BG = 0xFF141719.toInt()
         private const val COLOR_LIGHT_BG = 0xFFF6F1E4.toInt()
     }
 }

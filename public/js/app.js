@@ -125,6 +125,8 @@ export function fitGameScreen() {
   // Mini-Trefferbild nimmt nur den Platz, der uebrig bleibt -> erst ohne messen
   const mb = g.querySelector('#miniboard');
   if (mb) { mb.style.display = 'none'; mb.style.height = ''; }
+  const gf = g.querySelector('#gfocus');
+  if (gf) { gf.style.display = 'none'; gf.style.height = ''; }
   // Unterkante des Pads (natuerliche Hoehe, ohne min-height-Streckung) gegen Rail-Oberkante
   // Grenze in Dokument-Koordinaten (ohne Scroll): Viewport-Hoehe minus feste Leiste
   const limit = () => window.innerHeight - (railFixed ? rail.offsetHeight : 0) - 6;
@@ -170,6 +172,19 @@ export function fitGameScreen() {
       if (rest < -TOL) { const mt = parseFloat(getComputedStyle(pad).marginTop) || 0; pad.style.setProperty('margin-top', Math.round(mt - rest) + 'px', 'important'); }
       else if (rest > TOL) mb.style.height = Math.max(0, frei - 16 - rest) + 'px';
     } else if (frei > TOL) {
+      // KAY 13.12.: ohne Mini-Board (Cricket, Halve-It, Killer) erst die Tasten wachsen lassen statt leerer Flaeche
+      if (!mb || mb.style.display === 'none') {
+        const kh0 = parseFloat(g.style.getPropertyValue('--kh')) || BASE;
+        const MAXG = ROWS <= 2 ? 92 : 78;
+        const kh1 = Math.min(MAXG, Math.floor(kh0 + frei / ROWS));
+        if (kh1 > kh0) { g.style.setProperty('--kh', kh1 + 'px'); frei = Math.round(-over()); }
+      }
+      if (gf && frei >= 96) {
+        gf.style.display = 'flex';
+        gf.style.height = (frei - 12) + 'px';
+        frei = Math.round(-over());
+        if (frei < -TOL) { gf.style.height = Math.max(0, parseFloat(gf.style.height) + frei) + 'px'; frei = Math.round(-over()); }
+      }
       const mt = parseFloat(getComputedStyle(pad).marginTop) || 0;
       pad.style.setProperty('margin-top', Math.round(mt + frei) + 'px', 'important');
     }

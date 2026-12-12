@@ -314,3 +314,75 @@ html .view .home-head h1 span.brand-red, html .rail a.brand span b.brand-red {
   text-transform: none !important; color: var(--v-red) !important;
 }
 html .rail a.brand span { color: var(--ink) !important; }
+
+/* Zurueck-Knopf (KAY 13.12. "nicht geil"): gefuellt wie eine Taste, Loeschen-Symbol, kleine Beschriftung */
+html .padact .padkey.back {
+  background: var(--card-2) !important; border: 1px solid var(--line) !important; color: var(--ink) !important;
+  flex-direction: column !important; gap: 3px !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+html .padact .padkey.back .ic { width: 26px !important; height: 26px !important; }
+html .padact .padkey.back .back-l { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); line-height: 1; }
+html .padact .padkey.back:active { background: var(--line) !important; }
+
+/* Cricket: BULL passt in die Taste; Killer: Aktionsreihe mit 2 Knoepfen volle Breite */
+html .padgrid7 .padkey.bullkey:not(.num) { font-size: 15px !important; letter-spacing: .06em !important; }
+html .padact:has(> .padkey:nth-child(2):last-child) { grid-template-columns: 1fr 1fr !important; }
+
+/* Fokus-Karte (Cricket, Halve-It, Killer) */
+html .view-game .gfocus {
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  margin: 6px 0; padding: 10px 16px; border-radius: var(--v-r); overflow: hidden; text-align: center;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 60%), var(--card);
+  border: 1px solid var(--line); container-type: size;
+}
+html .view-game .gf-kicker { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+html .view-game .gf-big { font-size: clamp(30px, 34cqh, 104px); line-height: .95; font-weight: 800; letter-spacing: -.03em; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .view-game .gf-sub { font-size: 13.5px; color: var(--muted); max-width: 32ch; }
+html .view-game .gf-darts { display: flex; gap: 8px; margin-top: 2px; }
+html .view-game .gf-dart { width: 26px; height: 6px; border-radius: 3px; background: var(--line); }
+html .view-game .gf-dart.on { background: var(--v-red); }
+html .view-game .gf-dots { display: flex; gap: 6px; }
+html .view-game .gf-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+html .view-game .gf-dot.done { background: var(--muted); }
+html .view-game .gf-dot.cur { background: var(--ink); box-shadow: 0 0 0 3px rgba(244,244,242,.18); }
+@container (max-height: 150px) { html .view-game .gf-sub, html .view-game .gf-dots { display: none; } }
+
+/* Spielende (KAY 13.12.) */
+html .view-result { display: flex; flex-direction: column; gap: 14px; }
+html .res-hero { position: relative; text-align: center; padding: 28px 18px 22px; border-radius: var(--v-r); border: 1px solid var(--line);
+  background: radial-gradient(90% 120% at 50% 0%, rgba(201,67,67,.20), transparent 62%), var(--card); }
+html .res-cup { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: var(--v-red); color: #fff; box-shadow: 0 0 0 8px rgba(201,67,67,.14); }
+html .res-cup .ic { width: 28px; height: 28px; }
+html .res-kicker { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #e46a6a; }
+html .res-title { margin: 6px 0 0 !important; font-size: 30px !important; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+html .res-sub { margin-top: 6px; color: var(--muted); font-size: 14px; }
+html .res-cards { display: grid; gap: 10px; }
+@media (min-width: 700px) { html .res-cards.multi { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
+html .res-card { padding: 16px; border-radius: var(--v-r); background: var(--card); border: 1px solid var(--line); }
+html .res-card.won { border-color: rgba(244,244,242,.4); }
+html .res-phead { display: flex; align-items: center; justify-content: space-between; }
+html .res-name { font-weight: 800; font-size: 16px; }
+html .res-badge { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: var(--ink); color: var(--bg); }
+html .res-big { margin-top: 6px; font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+html .res-big small { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+html .res-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+html .res-kpi b { display: block; font-size: 18px; font-weight: 800; }
+html .res-kpi span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+html .res-actions { display: grid; gap: 10px; margin-top: 4px; }
+html .res-actions .btn { min-height: 52px; justify-content: center; }
+
+/* Killer Feldwahl: BULL passt, Satz in einem Stueck */
+html .padgrid7 .padkey.bullkey.txt { font-size: 15px !important; letter-spacing: .04em !important; }
+html .view-game .padgrid7.wahl .padkey { height: 76px !important; min-height: 76px !important; font-size: 26px !important; }
+html .view-game .statusline.killer-wahl { height: auto !important; white-space: normal !important; justify-content: flex-start !important; }
+html .view-game .padgrid7.wahl .padkey.bullkey.txt { font-size: 16px !important; }
+
+/* Trainingsspiel (KAY 13.12.): Fokus-Karte volle Breite, Board passt immer in den Screen */
+html .view-game .kpi.tr-focus { width: 100% !important; margin: 4px 0 10px; padding: 16px; text-align: center; border-radius: var(--v-r); border: 1px solid var(--line);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.05), transparent 60%), var(--card) !important; }
+html .view-game .kpi.tr-focus .label { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+html .view-game .kpi.tr-focus .value { font-size: 48px !important; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin-top: 4px; }
+html .view-game .kpi.tr-focus .small { margin-top: 6px; }
+html .view-game .tr-darts { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+html .view-game .boardwrap { display: flex; justify-content: center; width: 100%; overflow: hidden; }
+html .view-game .boardwrap svg.dartboard { width: 100% !important; max-width: min(100%, calc(100dvh - 330px), 520px); height: auto !important; display: block; }
