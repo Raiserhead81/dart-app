@@ -200,8 +200,8 @@ if (bootCss) bootCss.remove();
 
 window.addEventListener('hashchange', rerender);
 
-// STORE-APK: Zurueck-Taste. Nicht auf dem Start -> zurueck zum Start; sonst App beenden.
-if (isStore()) {
+// NATIVE-APK (Store + privat): Zurueck-Taste. Nicht auf dem Start -> zurueck zum Start; sonst App beenden.
+if (isStore() || window.DartProNative) {
   window.__dartproBack = () => {
     const h = location.hash || '#/home';
     if (h === '#/home' || h === '#') return false;

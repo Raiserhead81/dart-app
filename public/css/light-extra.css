@@ -53,3 +53,6 @@
 :where(html.light) .rail a.active { color: #1a160c !important; }
 :where(html.light) .rail a.active .ic, :where(html.light) .rail a.active span { color: #1a160c !important; }
 :where(html.light) .tile-sub { color: #546251 !important; }
+:where(html.light) .lang-pill { background: #f2ead8; border-color: #d5c7a7; }
+:where(html.light) .lang-pill-btn { color: #546251; }
+:where(html.light) .lang-pill-btn.on { background: linear-gradient(#e2c78f, #c9ab72); color: #1a160c; }
