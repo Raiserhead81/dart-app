@@ -1,459 +1,667 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DartPro für Android · Dart-Scorer mit TV-Caller</title>
-<meta name="description" content="DartPro für Android: X01, Cricket und mehr mit echtem Einmaliger Kauf im Play Store, alle Funktionen frei. Keine Werbung, kein Abo.">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#0c1712">
-<link rel="icon" href="/icons/icon-512.png">
-<link rel="canonical" href="https://dart-store.gemivo.de/">
-<link rel="alternate" hreflang="de" href="https://dart-store.gemivo.de/">
+<title>DartPro – Die Dart-App mit TV-Caller, Live-Checkout &amp; 7 Trainings-Drills | gemivo</title>
+<meta name="description" content="DartPro ist die professionelle Dart-Scorer-App für Android und Browser: X01 (101–1001), Cricket, Cut-Throat, Halve-It &amp; Killer, Studio-TV-Caller, Live-Checkout-Rechner, Profi-Statistiken und 7 Trainings-Drills. 2,99 € einmalig – kein Abo, keine Werbung, kein Konto.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#08120d">
+<link rel="canonical" href="https://dartspro.gemivo.de/">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/icon-512.png">
+<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=4">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="DartPro · gemivo">
+<meta property="og:title" content="DartPro – Dein Scorer am Oche. Mit TV-Caller &amp; Live-Checkout.">
+<meta property="og:description" content="Du wirfst, DartPro ruft: Studio-Caller, Live-Checkout mit Alternativen, 3-Dart-Statistiken und 7 Trainings-Drills. 2,99 € einmalig. Kein Abo, keine Werbung, kein Konto.">
+<meta property="og:url" content="https://dartspro.gemivo.de/">
+<meta property="og:image" content="https://dartspro.gemivo.de/img/og-dartpro.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DartPro – Dart-Scorer mit TV-Caller, Checkout &amp; Training">
+<meta name="twitter:description" content="X01, Cricket, Halve-It, Killer · Live-Checkout · 7 Trainings-Drills · 2,99 € einmalig. Kein Abo, keine Werbung, kein Konto.">
+<meta name="twitter:image" content="https://dartspro.gemivo.de/img/og-dartpro.jpg">
+
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"DartPro","url":"https://dart-store.gemivo.de/","inLanguage":"de"}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "DartPro",
+      "alternateName": "DartPro – Dart Scorer & Training",
+      "applicationCategory": "SportsApplication",
+      "operatingSystem": "Android, Web",
+      "softwareVersion": "1.0.0",
+      "url": "https://dartspro.gemivo.de/",
+      "installUrl": "https://play.google.com/store/apps/details?id=de.gemivo.dartpro",
+      "image": "https://dartspro.gemivo.de/img/og-dartpro.jpg",
+      "screenshot": [
+        "https://dartspro.gemivo.de/img/screen-1-spielen.jpg",
+        "https://dartspro.gemivo.de/img/screen-2-checkout.jpg",
+        "https://dartspro.gemivo.de/img/screen-3-statistik.jpg",
+        "https://dartspro.gemivo.de/img/screen-4-training.jpg",
+        "https://dartspro.gemivo.de/img/screen-5-profil.jpg",
+        "https://dartspro.gemivo.de/img/screen-6-start.jpg"
+      ],
+      "description": "Dart-Scorer-App für Steel- und Softdart mit X01 (101–1001), Cricket, Cut-Throat, Halve-It und Killer, Studio-TV-Caller, Live-Checkout-Rechner mit Alternativen, Profi-Statistiken und 7 Trainings-Drills.",
+      "inLanguage": "de",
+      "offers": {
+        "@type": "Offer",
+        "price": "2.99",
+        "priceCurrency": "EUR",
+        "availability": "https://schema.org/InStock",
+        "description": "Einmaliger Kauf: 2,99 € – kein Abo, keine Werbung, kein Konto."
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "gemivo",
+        "url": "https://gemivo.de"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Kostet DartPro ein Abo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. DartPro kostet auf Android einmalig 2,99 € über Google Play und gehört dir dauerhaft – kein Abo, keine Werbung, keine versteckten Gebühren."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Brauche ich ein Benutzerkonto oder eine Internetverbindung am Board?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nein. Es gibt kein Konto, keinen Login und keinen Cloud-Zwang. Alle Spielerprofile, Matches, Statistiken und Trainings bleiben zu 100 % lokal auf deinem Gerät."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Welche Spielmodi und Regeln unterstützt DartPro?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DartPro unterstützt X01 (101, 201, 301, 501, 701, 1001) mit Double Out, Straight Out und optionalem Double In für 1 bis 4 Spieler in Legs und Sets (mit automatischem Leg-Starter-Wechsel nach PDC-Regel), dazu Cricket, Cut-Throat Cricket, Halve-It und Killer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kann ich DartPro auch direkt im Browser nutzen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Unter dart.gemivo.de läuft die Web-Version sofort im Browser auf Handy, Tablet und Desktop – ideal zum Ausprobieren oder für ein Tablet direkt neben dem Dartboard."
+          }
+        }
+      ]
+    }
+  ]
+}
 </script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DartPro","alternateName":"Dart Zähler & Dart Scorer","applicationCategory":"SportsApplication","operatingSystem":"Android","downloadUrl":"https://play.google.com/store/apps/details?id=de.gemivo.dartpro","installUrl":"https://play.google.com/store/apps/details?id=de.gemivo.dartpro","url":"https://dart-store.gemivo.de/","inLanguage":["de","en"],"description":"Dart-Zähler für Android mit TV-Caller: X01, Cricket, Checkout-Wege, Statistik und Trainingsplan. Kein Konto, keine Werbung, kein Abo.","author":{"@type":"Organization","name":"gemivo","url":"https://gemivo.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"featureList":"X01 und Cricket, Ansager im TV-Stil, Checkout-Wege, 3-Dart-Average, Trainingsplan, 1 bis 4 Spieler"}
-</script>
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  :root {
-    --bg: #0b1611;
-    --card: #12221a;
-    --card-hi: #162a20;
-    --line: #23382c;
-    --line-gold: rgba(212, 180, 116, 0.34);
-    --ink: #faf4e4;
-    --ink-2: #ded7c4;
-    --muted: #a6ae9d;
-    --gold: #d6b676;
-    --gold-hi: #f1d99f;
-  }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background:
-      radial-gradient(ellipse 75% 48% at 72% 16%, rgba(28, 60, 44, 0.65), transparent 72%),
-      radial-gradient(ellipse 55% 40% at 15% 8%, rgba(214, 182, 118, 0.08), transparent 70%),
-      var(--bg);
-    color: var(--ink);
-    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--gold-hi); text-underline-offset: 3px; }
-  a:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 6px; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-
-  /* Top Navigation */
-  .nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 22px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    color: var(--ink);
-  }
-  .brand img {
-    width: 44px;
-    height: 44px;
-    border-radius: 11px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  }
-  .brand-name {
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--gold-hi);
-  }
-  .brand-sub {
-    display: block;
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: .04em;
-    font-weight: 600;
-  }
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    font-size: 14.5px;
-    font-weight: 600;
-  }
-  .nav-links a { color: var(--ink-2); text-decoration: none; }
-  .nav-links a:hover { color: var(--gold-hi); }
-
-  /* Hero */
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(290px, 380px);
-    gap: 48px;
-    align-items: center;
-    padding: 64px 0 76px;
-  }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(214, 182, 118, 0.12);
-    border: 1px solid var(--line-gold);
-    color: var(--gold-hi);
-    font-size: 13px;
-    font-weight: 750;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-  }
-  h1 {
-    font-size: clamp(38px, 5vw, 58px);
-    line-height: 1.05;
-    letter-spacing: -.028em;
-    font-weight: 800;
-    margin: 0 0 18px;
-    color: var(--ink);
-  }
-  h1 span { color: var(--gold-hi); }
-  .lead {
-    font-size: 19px;
-    line-height: 1.5;
-    color: var(--ink-2);
-    margin: 0 0 28px;
-    max-width: 520px;
-  }
-  .cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 16px;
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 56px;
-    padding: 0 28px;
-    border-radius: 14px;
-    background: linear-gradient(180deg, var(--gold-hi), var(--gold));
-    color: #17140b;
-    font-size: 17px;
-    font-weight: 800;
-    text-decoration: none;
-    box-shadow: 0 12px 28px rgba(214, 182, 118, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    transition: transform .16s ease, box-shadow .16s ease;
-  }
-  .btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 16px 34px rgba(214, 182, 118, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  }
-  .btn svg { width: 20px; height: 20px; flex: none; }
-  .price-note {
-    margin: 0 0 26px;
-    font-size: 15.5px;
-    color: var(--ink-2);
-    font-weight: 500;
-  }
-  .price-note strong { color: var(--gold-hi); font-weight: 750; }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .fact {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14.5px;
-    font-weight: 650;
-    color: var(--ink-2);
-  }
-  .fact svg { width: 17px; height: 17px; color: var(--gold); flex: none; }
-
-  /* Hero Phone Stage */
-  .stage {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  .stage::before {
-    content: "";
-    position: absolute;
-    inset: 6% -6%;
-    background: radial-gradient(circle, rgba(214, 182, 118, 0.22), rgba(214, 182, 118, 0) 68%);
-    pointer-events: none;
-  }
-  .hero-phone {
-    position: relative;
-    width: 100%;
-    max-width: 340px;
-    height: auto;
-    display: block;
-    filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.65));
-  }
-
-  /* Features */
-  .section {
-    padding: 12px 0 56px;
-  }
-  .sec-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-  }
-  .sec-kicker {
-    font-size: 12.5px;
-    font-weight: 800;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 6px;
-  }
-  h2 {
-    font-size: clamp(24px, 3vw, 32px);
-    line-height: 1.15;
-    margin: 0;
-    letter-spacing: -.02em;
-    color: var(--ink);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-  .card {
-    background: linear-gradient(180deg, var(--card-hi), var(--card));
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 26px;
-    display: flex;
-    gap: 18px;
-    align-items: flex-start;
-    position: relative;
-    overflow: hidden;
-  }
-  .card::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 2px;
-    background: linear-gradient(90deg, rgba(214, 182, 118, 0.55), transparent 65%);
-  }
-  .ic-badge {
-    width: 48px;
-    height: 48px;
-    border-radius: 13px;
-    background: rgba(214, 182, 118, 0.12);
-    border: 1px solid var(--line-gold);
-    display: grid;
-    place-items: center;
-    flex: none;
-    color: var(--gold-hi);
-  }
-  .ic-badge svg { width: 24px; height: 24px; }
-  .card h3 {
-    margin: 2px 0 8px;
-    font-size: 18px;
-    font-weight: 750;
-    color: var(--ink);
-  }
-  .card p {
-    margin: 0;
-    font-size: 15.5px;
-    line-height: 1.52;
-    color: var(--ink-2);
-  }
-
-  /* Browser Hinweis */
-  .web-bar {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 22px 26px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 44px;
-  }
-  .web-bar b { display: block; font-size: 16.5px; color: var(--ink); margin-bottom: 4px; }
-  .web-bar span { font-size: 15px; color: var(--ink-2); }
-  .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 46px;
-    padding: 0 20px;
-    border-radius: 12px;
-    border: 1px solid var(--line-gold);
-    color: var(--gold-hi);
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .btn-ghost:hover { background: rgba(214, 182, 118, 0.1); }
-
-  /* Footer */
-  .foot {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 24px 0 40px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px 24px;
-    flex-wrap: wrap;
-    font-size: 14.5px;
-    color: var(--muted);
-  }
-  .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
-  .foot-links a { color: var(--ink-2); text-decoration: none; }
-  .foot-links a:hover { color: var(--gold-hi); }
-
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding: 30px 0 36px; gap: 32px; }
-    .stage { order: 2; }
-    .hero-phone { max-width: 280px; }
-    .grid { grid-template-columns: 1fr; }
-    .btn { width: 100%; }
-  }
-  @media (max-width: 600px) {
-    .wrap { padding: 0 18px; }
-    .nav { padding: 16px 0; gap: 10px; }
-    .brand img { width: 36px; height: 36px; border-radius: 9px; }
-    .brand-sub { display: none; }
-    .nav-links { gap: 14px; font-size: 13.5px; }
-    .nav-links .hide-sm { display: none; }
-  }
-</style>
 </head>
 <body>
-<div class="wrap">
-  <header class="nav">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
     <a class="brand" href="/">
-      <img src="/icons/icon-512.png" alt="DartPro Logo" width="44" height="44">
-      <div>
+      <img src="/img/icon-192.png" alt="DartPro App-Icon" width="42" height="42">
+      <span class="brand-t">
         <span class="brand-name">DartPro</span>
-        <span class="brand-sub">Eine App aus der gemivo-Welt</span>
-      </div>
+        <span class="brand-sub">by gemivo</span>
+      </span>
     </a>
-    <nav class="nav-links" aria-label="Navigation">
-      <a class="hide-sm" href="https://gemivo.de/store/welt.html">gemivo-Welt</a>
-      <a href="/datenschutz">Datenschutz</a>
-      <a href="/impressum">Impressum</a>
+
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#screens">Einblick</a>
+      <a href="#modi">Spielmodi</a>
+      <a href="#checkout">Checkout-Tester</a>
+      <a href="#training">Training</a>
+      <a href="#editionen">Android &amp; Web</a>
+      <a class="nav-gemivo" href="https://gemivo.de/store/">← gemivo Store</a>
+      <a class="nav-cta" href="https://play.google.com/store/apps/details?id=de.gemivo.dartpro" target="_blank" rel="noopener">App holen · 2,99&nbsp;€</a>
     </nav>
-  </header>
 
-  <main>
-    <section class="hero">
+    <button class="burger" id="burger" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobnav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+
+  <nav class="mobnav" id="mobnav" aria-label="Mobiles Menü">
+    <a href="#screens">App-Einblick (6 Screens)</a>
+    <a href="#modi">Spielmodi &amp; Studio-Caller</a>
+    <a href="#checkout">Live-Checkout-Tester</a>
+    <a href="#training">Statistik &amp; 7 Trainings-Drills</a>
+    <a href="#editionen">Android &amp; Browser</a>
+    <a href="#faq">Häufige Fragen</a>
+    <a href="https://gemivo.de/store/">← Zurück zum gemivo Store</a>
+    <a class="btn btn-primary" href="https://dart.gemivo.de/" target="_blank" rel="noopener">Web-App direkt öffnen</a>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow">Dart-Zähler für Android · Turnier-Scorer</div>
-        <h1>DartPro <span>für Android</span></h1>
-        <p class="lead">Der präzise Dart-Scorer mit eigenem TV-Caller, Live-Checkout-Wegen und Trainingsplan. Zum Spielen, Auswerten und Besserwerden.</p>
+        <span class="kicker">Steel- &amp; Softdart · Android &amp; Web</span>
+        <span class="caller-bubble" aria-hidden="true"><span class="cb-dot"></span>Caller: <em>„One Hundred and Eighty!“</em></span>
+        <h1>Du wirfst.<br>DartPro ruft <em>„One Hundred and Eighty!“</em></h1>
+        <p class="hero-lead">
+          Der Scorer für Kneipe und Heimboard: X01, Cricket, Halve-It und Killer mit Studio-Caller wie im TV, Checkout-Weg nach jedem Dart, Profi-Statistiken und 7 Trainings-Drills. Für 1 bis 4 Spieler.
+        </p>
 
-        <div class="cta-row">
-          <a class="btn" href="https://play.google.com/store/apps/details?id=de.gemivo.dartpro" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>
-            Jetzt bei Google Play laden
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=de.gemivo.dartpro" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3A1.7 1.7 0 0 0 3 3.6v16.8c0 .5.2 1 .6 1.3l.1.1 9.4-9.4v-.2L3.7 2.2l-.1.1zm12.6 12.8-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1.1.6 1.1 1.6 0 2.2l-3.7 2.1-.1-.1zm-3.2 1.1-9.3 5.3c.5.4 1.2.4 2 0l10.4-5.9-3.1-3.1v3.7zM16.1 8.4 5.7 2.5c-.8-.4-1.5-.4-2 0l9.3 5.3 3.1.6z"/></svg>
+            App holen · 2,99&nbsp;€ einmalig
           </a>
-          <a class="btn-ghost" href="/download/dartpro-1.0.0.apk" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5"/><path d="M4 19h16"/></svg>
-            APK laden
+          <a class="btn btn-secondary" href="https://dart.gemivo.de/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5V8.5Z" fill="currentColor" stroke="none"/></svg>
+            Kostenlos im Browser spielen
           </a>
         </div>
-        <p class="price-note">Einmaliger Kauf im <strong>Google Play Store</strong>. Alle Funktionen frei. Kein Abo, keine Werbung.</p>
 
-        <div class="facts">
-          <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Kein Benutzerkonto</span>
-          <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>100 % lokal auf dem Gerät</span>
-          <span class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg>Keine Tracker</span>
+        <p class="price-line">
+          Android-App: <strong>2,99&nbsp;€ einmalig</strong> · kein Abo, keine Werbung, kein Konto. Web-Version <strong>kostenlos</strong>.
+        </p>
+
+        <div class="trust-strip">
+          <div class="trust-item">
+            <span class="trust-val num">5 Modi</span>
+            <span class="trust-lbl">X01 bis Killer</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-val">Studio-Caller</span>
+            <span class="trust-lbl">„One Hundred &amp; Eighty!“</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-val num">7 Drills</span>
+            <span class="trust-lbl">+ Wochenplan</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-val">0 Tracker</span>
+            <span class="trust-lbl">Kein Konto nötig</span>
+          </div>
         </div>
       </div>
 
-      <div class="stage">
-        <img class="hero-phone" src="/icons/hero-app.png" alt="DartPro Android-App mit 501 Live-Spielstand und Checkout-Anzeige" width="460" height="870">
+      <div class="hero-stage">
+        <img class="stage-board" src="/img/board-stage.png" alt="" aria-hidden="true" width="420" height="420">
+        <img class="hero-phone" src="/img/hero-app.png" alt="DartPro App-Ansicht: 501 Double Out, Rest 121 mit Checkout-Hinweis T20 11 Bull und großem Ziffernfeld" width="324" height="628">
+        <div class="stage-meta">
+          <span><strong>Rest 121:</strong> T20 · 11 · Bull</span>
+          <span class="stage-meta-sep" aria-hidden="true">·</span>
+          <span><strong>Caller:</strong> „You require 121!“</span>
+        </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section">
+  <!-- 1. APP-EINBLICK (6 ECHTE SCREENSHOTS) -->
+  <section class="sec sec--alt" id="screens">
+    <div class="wrap">
       <div class="sec-head">
         <div>
-          <div class="sec-kicker">Was drin steckt</div>
-          <h2>Alles am Oche — ohne Schnickschnack</h2>
+          <span class="kicker">6 echte App-Screens</span>
+          <h2>Gebaut für drei Meter Abstand zum Board</h2>
+        </div>
+        <p>Große Ziffern, sofort lesbare Restpunkte, Dunkel- und Hell-Modus. Tippe durch alle sechs Ansichten aus der aktuellen Version&nbsp;1.0.0 — nichts gerendert, alles echte Screenshots.</p>
+      </div>
+
+      <div class="showcase">
+        <div class="screen-tabs" role="tablist" aria-label="DartPro Ansichten">
+          <button class="screen-tab" type="button" role="tab" aria-selected="true" data-idx="0">
+            <span class="st-num">01</span>
+            <span>
+              <span class="st-title">Spielen wie im TV</span>
+              <span class="st-desc">501 Double Out mit riesiger Restanzeige, Leg- &amp; Match-Ø, Undo und Einhand-Ziffernfeld.</span>
+            </span>
+            <span class="st-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button class="screen-tab" type="button" role="tab" aria-selected="false" data-idx="1">
+            <span class="st-num">02</span>
+            <span>
+              <span class="st-title">Live-Checkout direkt am Board</span>
+              <span class="st-desc">Ab Rest 170 zeigt DartPro sofort den Profi-Weg plus zwei spielbare Alternativen – exakt für deine verbleibenden Darts.</span>
+            </span>
+            <span class="st-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button class="screen-tab" type="button" role="tab" aria-selected="false" data-idx="2">
+            <span class="st-num">03</span>
+            <span>
+              <span class="st-title">Statistik, die zählt</span>
+              <span class="st-desc">3-Dart-Ø, First&nbsp;9, Doppel-, Checkout- &amp; T20-Quote, Ton-Zähler, höchstes Finish und Gegner-Bilanz.</span>
+            </span>
+            <span class="st-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button class="screen-tab" type="button" role="tab" aria-selected="false" data-idx="3">
+            <span class="st-num">04</span>
+            <span>
+              <span class="st-title">Gezielt besser werden</span>
+              <span class="st-desc">Persönlicher Wochenplan aus deinen echten Schwächen plus 7 Drills von Bob’s&nbsp;27 bis Bogey-Quiz.</span>
+            </span>
+            <span class="st-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button class="screen-tab" type="button" role="tab" aria-selected="false" data-idx="4">
+            <span class="st-num">05</span>
+            <span>
+              <span class="st-title">Dein Stil, deine Stimme</span>
+              <span class="st-desc">Dunkel- und Creme-Hellmodus, bis zu 4 lokale Spielerprofile, Studio-Caller-Einstellungen und Bestmarken.</span>
+            </span>
+            <span class="st-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button class="screen-tab" type="button" role="tab" aria-selected="false" data-idx="5">
+            <span class="st-num">06</span>
+            <span>
+              <span class="st-title">Sofort am Oche</span>
+              <span class="st-desc">7-Tage-Schnitt, beste Aufnahme, 180er-Zähler und ein Tipp zum Fortsetzen deines laufenden Matches.</span>
+            </span>
+            <span class="st-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <figure class="screen-stage">
+          <div class="screen-frame" id="stageOpen" role="button" tabindex="0" aria-label="Screenshot vergrößern">
+            <img id="stageImg" src="/img/screen-1-spielen.jpg" alt="DartPro Spiel-Ansicht: 501 Double Out mit zwei Spielern, Leg-Average und Ziffernfeld" width="720" height="1280">
+          </div>
+          <figcaption class="screen-cap">
+            <span><strong id="stageTitle">01 · Spielen wie im TV</strong><br><span id="stageCap">X01 (101–1001), Cricket, Cut-Throat, Halve-It &amp; Killer</span></span>
+            <button class="screen-zoom" id="stageZoom" type="button">Groß</button>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="filmstrip" aria-label="Alle 6 Screenshots im Überblick">
+        <button class="thumb-btn active" type="button" data-idx="0">
+          <img src="/img/screen-1-spielen.jpg" alt="Screen 1: Spielen" width="720" height="1280">
+          <span>01 · Spielen</span>
+        </button>
+        <button class="thumb-btn" type="button" data-idx="1">
+          <img src="/img/screen-2-checkout.jpg" alt="Screen 2: Live-Checkout" width="720" height="1280">
+          <span>02 · Checkout</span>
+        </button>
+        <button class="thumb-btn" type="button" data-idx="2">
+          <img src="/img/screen-3-statistik.jpg" alt="Screen 3: Statistik" width="720" height="1280">
+          <span>03 · Statistik</span>
+        </button>
+        <button class="thumb-btn" type="button" data-idx="3">
+          <img src="/img/screen-4-training.jpg" alt="Screen 4: Training" width="720" height="1280">
+          <span>04 · Training</span>
+        </button>
+        <button class="thumb-btn" type="button" data-idx="4">
+          <img src="/img/screen-5-profil.jpg" alt="Screen 5: Profil &amp; Hellmodus" width="720" height="1280">
+          <span>05 · Profil</span>
+        </button>
+        <button class="thumb-btn" type="button" data-idx="5">
+          <img src="/img/screen-6-start.jpg" alt="Screen 6: Start" width="720" height="1280">
+          <span>06 · Start</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SPIELMODI & STUDIO-CALLER -->
+  <section class="sec" id="modi">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Spielmodi &amp; Atmosphäre</span>
+          <h2>Alles, was am Kneipen- und Heimboard gespielt wird</h2>
+        </div>
+        <p>Vom schnellen 301-Match allein bis zum 4-Spieler-Turnierabend — mit korrektem Leg-Starter-Wechsel nach PDC-Regel und echtem Studio-Caller.</p>
+      </div>
+
+      <div class="bento">
+        <article class="bcard bcard--wide bcard--accent">
+          <span class="bcard-k">Klassiker · 1–4 Spieler</span>
+          <h3>X01 mit echten Turnierregeln</h3>
+          <p>Spiele 101, 201, 301, 501, 701 oder 1001 in Best-of- oder First-to-Legs und Sets. Wahlweise Double Out, Straight Out oder Double In. Der Leg-Starter wechselt automatisch nach offizieller PDC-Regel – ohne Nachrechnen.</p>
+          <div class="chip-row">
+            <span class="chip chip--gold num">101 · 201 · 301 · 501 · 701 · 1001</span>
+            <span class="chip">Double Out / In</span>
+            <span class="chip">Legs &amp; Sets</span>
+            <span class="chip">Auto-Leg-Starter</span>
+            <span class="chip">Undo jederzeit</span>
+          </div>
+        </article>
+
+        <article class="bcard bcard--narrow">
+          <span class="bcard-k">TV-Atmosphäre</span>
+          <h3>Studio-Caller am Board</h3>
+          <p>Kein blecherner Roboter-Text-to-Speech, sondern echte Studio-Sprachclips für deine Highlights, Checkouts und Game-Shots.</p>
+          <div class="caller-quotes">
+            <div class="cquote"><small>Maximum</small><strong>„One Hundred &amp; Eighty!“</strong></div>
+            <div class="cquote"><small>Finish-Zone</small><strong>„You require 121!“</strong></div>
+            <div class="cquote"><small>Leg gewonnen</small><strong>„Game Shot &amp; the Leg!“</strong></div>
+            <div class="cquote"><small>Überworfen</small><strong>„No Score · Bust!“</strong></div>
+          </div>
+        </article>
+
+        <article class="bcard bcard--third">
+          <span class="bcard-k">Taktik · 15–20 &amp; Bull</span>
+          <h3>Cricket &amp; Cut-Throat</h3>
+          <p>Klassisches Cricket zum Schließen und Punkten – oder Cut-Throat für bissige Runden, in denen deine Treffer die Punkte der Gegner hochtreiben.</p>
+          <div class="chip-row">
+            <span class="chip">15–20 + Bull</span>
+            <span class="chip chip--red">Cut-Throat</span>
+          </div>
+        </article>
+
+        <article class="bcard bcard--third">
+          <span class="bcard-k">Druck-Modus</span>
+          <h3>Halve-It</h3>
+          <p>Neun klare Zielrunden (15, 16, Double, 17, 18, Triple, 19, 20, Bull). Wer eine Runde ohne Treffer abschließt, verliert sofort die Hälfte seiner Punkte.</p>
+          <div class="chip-row">
+            <span class="chip">9 Zielrunden</span>
+            <span class="chip">Sofort-Halbierung</span>
+          </div>
+        </article>
+
+        <article class="bcard bcard--third">
+          <span class="bcard-k">Party · 3–4 Spieler</span>
+          <h3>Killer</h3>
+          <p>Jeder zieht seine eigene Zahl, schaltet sich über sein Double zum Killer frei und nimmt den Mitspielern die Leben ab, bis nur einer übrig bleibt.</p>
+          <div class="chip-row">
+            <span class="chip">3–4 Spieler</span>
+            <span class="chip">Eigene Zahl &amp; Leben</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INTERAKTIVER CHECKOUT-TESTER -->
+  <section class="sec sec--alt" id="checkout">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Direkt hier ausprobieren</span>
+          <h2>Der echte DartPro Checkout-Rechner</h2>
+        </div>
+        <p>Genau dieselbe Logik wie in der App: klassische Profi-Wege plus Alternativen für Double Out – und klare Ansage, wenn du auf einer Bogey-Zahl stehst.</p>
+      </div>
+
+      <div class="co-box">
+        <div>
+          <h3>Wähle deinen Rest (2 bis 170)</h3>
+          <p style="color:var(--ink-2);margin-top:6px;">Tippe eine typische Finish-Zahl an oder gib jeden beliebigen Rest ein. In der App passt sich der Weg zusätzlich live nach jedem einzelnen geworfenen Dart an.</p>
+
+          <div class="co-presets" role="group" aria-label="Beispiel-Restpunkte">
+            <button class="co-preset" type="button" data-rest="170">170</button>
+            <button class="co-preset" type="button" data-rest="167">167</button>
+            <button class="co-preset" type="button" data-rest="164">164</button>
+            <button class="co-preset" type="button" data-rest="162">162</button>
+            <button class="co-preset" type="button" data-rest="141">141</button>
+            <button class="co-preset active" type="button" data-rest="121">121</button>
+            <button class="co-preset" type="button" data-rest="110">110</button>
+            <button class="co-preset" type="button" data-rest="82">82</button>
+            <button class="co-preset" type="button" data-rest="40">40</button>
+          </div>
+
+          <div class="co-input-row">
+            <label for="coInput">Eigener Rest:</label>
+            <input class="co-input" id="coInput" type="number" min="2" max="170" value="121" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="co-board" aria-live="polite">
+          <div class="co-top">
+            <span class="co-rest" id="coRest">121</span>
+            <span class="co-label" id="coStatus">3 DARTS · DOUBLE OUT</span>
+          </div>
+          <div class="co-darts" id="coDarts">
+            <span class="co-dart">T20</span>
+            <span class="co-dart">11</span>
+            <span class="co-dart co-dart--finish">Bull</span>
+          </div>
+          <div class="co-alts" id="coAlts">
+            <span>Alternativen in DartPro:</span> <strong>T17 · T10 · D20</strong> &nbsp;oder&nbsp; <strong>T20 · T15 · D8</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. STATISTIK & 7 TRAININGS-DRILLS -->
+  <section class="sec" id="training">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Messbar besser werden</span>
+          <h2>Profi-Zahlen und 7 echte Trainings-Drills</h2>
+        </div>
+        <p>DartPro zählt nicht nur mit – es zeigt dir nach jedem Match, woran es gelegen hat, und baut daraus einen konkreten 3-Session-Wochenplan.</p>
+      </div>
+
+      <div class="split-2">
+        <div class="panel">
+          <h3 class="panel-h">Statistiken &amp; Bestmarken</h3>
+          <p class="panel-sub">Alle Kennzahlen werden automatisch pro Spielerprofil auf deinem Gerät geführt.</p>
+          <table class="metric-table">
+            <thead>
+              <tr>
+                <th>Kennzahl</th>
+                <th>Was du sofort siehst</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>3-Dart-Average</strong></td>
+                <td>Leg-Ø, Match-Ø &amp; 7-Tage-Trend</td>
+              </tr>
+              <tr>
+                <td><strong>First 9 Average</strong></td>
+                <td>Start-Scoring der ersten 9 Darts</td>
+              </tr>
+              <tr>
+                <td><strong>Doppel- &amp; Checkout-Quote</strong></td>
+                <td>Treffer vs. Versuche auf Doppel</td>
+              </tr>
+              <tr>
+                <td><strong>Triple-20-Quote</strong></td>
+                <td>Konstanz auf dem wichtigsten Feld</td>
+              </tr>
+              <tr>
+                <td><strong>Ton-Zähler</strong></td>
+                <td>60+ · 100+ · 140+ · 180er</td>
+              </tr>
+              <tr>
+                <td><strong>Rekorde &amp; Abzeichen</strong></td>
+                <td>Höchstes Finish, kürzestes Leg, 17 Auszeichnungen</td>
+              </tr>
+              <tr>
+                <td><strong>Gegner-Bilanz</strong></td>
+                <td>Direkter Vergleich pro lokalem Profil</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-h">7 Trainings-Drills + Wochenplan</h3>
+          <p class="panel-sub">Gezielte Einheiten für Scoring, Doppel und Finish-Sicherheit.</p>
+          <ol class="drill-list">
+            <li><span class="drill-idx">01</span><div><b>Around the Clock</b><span>Felder 1 bis 20 plus Bull sauber der Reihe nach abräumen.</span></div></li>
+            <li><span class="drill-idx">02</span><div><b>Doubles ATC</b><span>Jedes Doppel von D1 bis D20 und Bull gezielt treffen.</span></div></li>
+            <li><span class="drill-idx">03</span><div><b>Shanghai</b><span>Runden 1 bis 20 – Single, Double &amp; Triple in einer Aufnahme = Sofortsieg.</span></div></li>
+            <li><span class="drill-idx">04</span><div><b>Bob’s 27</b><span>Klassischer Doppel-Drucktest: Start bei 27, Treffer addieren, Miss zieht ab.</span></div></li>
+            <li><span class="drill-idx">05</span><div><b>25 Darts auf T20</b><span>Wurfkonstanz messen und deinen 3-Dart-Schnitt auf Triple 20 steigern.</span></div></li>
+            <li><span class="drill-idx">06</span><div><b>Checkout-Training</b><span>Typische Finishes von 40 bis 170 unter echtem 3-Dart-Druck üben.</span></div></li>
+            <li><span class="drill-idx">07</span><div><b>Bogey-Quiz</b><span>Alle 7 unmöglichen Finishes (159–169) in Sekunden erkennen.</span></div></li>
+          </ol>
         </div>
       </div>
 
-      <div class="grid">
-        <article class="card">
-          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></div>
+      <div class="duel">
+        <div class="sec-head">
           <div>
-            <h3>X01, Cricket, Cut-Throat, Halve-It, Killer</h3>
-            <p>Bis zu 4 Spieler mit echten Turnier-Regeln: wechselnder Anwurf pro Leg, Live-Checkout-Wege ab Rest 170 und schnelles Ziffernfeld.</p>
+            <span class="kicker">Am Board zählt das Ergebnis</span>
+            <h2>Kreide war gestern.</h2>
           </div>
-        </article>
-
-        <article class="card">
-          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h2m3-5v10m4-13v16m4-11v6m3-4v2"/></svg></div>
-          <div>
-            <h3>Caller wie im Fernsehen</h3>
-            <p>Jede Aufnahme, 180, Checkout-Ansage, Game Shot und No Score in klarer Studio-Stimme — auf Englisch oder Deutsch.</p>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V11m7 8V5m7 14v-7"/></svg></div>
-          <div>
-            <h3>Statistik &amp; Wochenplan</h3>
-            <p>3-Dart-Average, First-9, Doppel-Quote, Trefferbild und persönliche Trainings-Drills für konstante Finishes.</p>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-          <div>
-            <h3>Privat &amp; ohne Werbung</h3>
-            <p>Spielerprofile, Matches und Statistiken bleiben auf deinem Smartphone. Keine Werbebanner, kein Tracking, kein Abo.</p>
-          </div>
-        </article>
+          <p>DartPro rechnet, ruft und zählt – damit du dich auf deinen nächsten Dart konzentrierst.</p>
+        </div>
+        <div class="duel-grid">
+          <div class="duel-row duel-row--head"><span></span><span>Kreidetafel</span><span class="is-dp">DartPro</span></div>
+          <div class="duel-row"><span>Score schreiben</span><span>Selbst rechnen</span><span class="is-dp">Ein Tipp pro Aufnahme</span></div>
+          <div class="duel-row"><span>Checkout-Weg</span><span>Auswendig wissen</span><span class="is-dp">Nach jedem Dart am Board</span></div>
+          <div class="duel-row"><span>3-Dart-Ø &amp; First 9</span><span>Gibt es nicht</span><span class="is-dp">Automatisch pro Spieler</span></div>
+          <div class="duel-row"><span>Ansage</span><span>Selbst rufen</span><span class="is-dp">Studio-Caller</span></div>
+          <div class="duel-row"><span>Falsch getippt</span><span>Radieren</span><span class="is-dp">Undo jederzeit</span></div>
+          <div class="duel-row"><span>Konto, Werbung, Cloud</span><span>–</span><span class="is-dp">Keins. 100&nbsp;% lokal</span></div>
+        </div>
       </div>
-    </section>
-
-    <aside class="web-bar">
-      <div>
-        <b>Lieber am Laptop oder online mit Freunden?</b>
-        <span>DartPro im Browser ist kostenlos und läuft direkt auf jedem Gerät.</span>
-      </div>
-      <a class="btn-ghost" href="https://dart.gemivo.de">DartPro im Browser öffnen →</a>
-    </aside>
-  </main>
-
-  <footer class="foot">
-    <span>Eine App aus der gemivo-Welt · gemacht in Lübeck</span>
-    <div class="foot-links">
-      <a href="/impressum">Impressum</a>
-      <a href="/datenschutz">Datenschutz</a>
     </div>
-  </footer>
+  </section>
+
+  <!-- 5. ANDROID VS BROWSER -->
+  <section class="sec sec--alt" id="editionen">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Deine Wahl am Board</span>
+          <h2>Als Android-App oder sofort im Browser</h2>
+        </div>
+        <p>Sofort kostenlos im Browser starten – oder die Android-App für 2,99&nbsp;€ einmalig holen. Gleiche App, gleiche Funktionen.</p>
+      </div>
+
+      <div class="compare">
+        <article class="edition edition--featured">
+          <span class="ed-badge">Empfohlen · Google Play</span>
+          <h3>DartPro für Android</h3>
+          <div class="ed-price">2,99&nbsp;€ einmalig · gehört dir</div>
+          <ul class="ed-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Voller Funktionsumfang ab der ersten Sekunde – nichts gesperrt, nichts zum Freischalten</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Einmalkauf über Google Play: kein Abo, keine Verlängerung, keine Werbung</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Vollbild-App im Hoch- &amp; Querformat, Studio-TV-Caller &amp; alle 7 Trainings-Drills</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>100&nbsp;% lokale Datenspeicherung – kein Konto, keine Tracker, kein Cloud-Zwang</li>
+          </ul>
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=de.gemivo.dartpro" target="_blank" rel="noopener">Für 2,99&nbsp;€ bei Google Play holen</a>
+          <p class="ed-meta">Paket: de.gemivo.dartpro · Version 1.0.0 · Android</p>
+        </article>
+
+        <article class="edition">
+          <span class="ed-badge">Sofort startklar · PWA</span>
+          <h3>DartPro im Browser</h3>
+          <div class="ed-price">Kostenlos auf dart.gemivo.de</div>
+          <ul class="ed-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Läuft direkt im Browser auf Handy, iPad, Android-Tablet und Laptop</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Perfekt für ein fest montiertes Wand-Tablet direkt neben dem Dartboard</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Als PWA zum Startbildschirm hinzufügbar – ohne App-Store-Anmeldung</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>Gehostet auf deutschen Servern, ohne Werbebanner oder Datenverkauf</li>
+          </ul>
+          <a class="btn btn-secondary" href="https://dart.gemivo.de/" target="_blank" rel="noopener">dart.gemivo.de im Browser öffnen</a>
+          <p class="ed-meta">Kompatibel mit Safari, Chrome, Edge &amp; Firefox</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FAQ -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="kicker">Klartext vor dem Download</span>
+          <h2>Häufige Fragen zu DartPro</h2>
+        </div>
+        <p>Alles Wichtige zu Preis, Datenschutz, Spielregeln und Geräten auf einen Blick.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Was kostet DartPro?</summary>
+          <p>Die Android-App kostet <strong>2,99&nbsp;€ einmalig</strong> über Google Play und gehört dir dauerhaft – kein Abo, keine In-App-Käufe, keine Werbung. Die Web-Version auf dart.gemivo.de ist kostenlos.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Kann ich DartPro vorher ausprobieren?</summary>
+          <p>Ja. Die Web-Version auf <a href="https://dart.gemivo.de/" target="_blank" rel="noopener">dart.gemivo.de</a> läuft ohne Installation im Browser – gleiche Modi, gleicher Caller, gleiche Statistik. Gefällt sie dir, holst du die Android-App.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Werden meine Spieldaten irgendwo hochgeladen?</summary>
+          <p>Nein. Es gibt kein Benutzerkonto, keinen Cloud-Zwang und keine Tracking-SDKs. Alle Spielernamen, Matches, Statistiken und Trainings bleiben lokal auf deinem Gerät – und du kannst sie unter <em>Profil → Daten löschen</em> jederzeit komplett entfernen.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Funktioniert DartPro für Steel- und Softdart?</summary>
+          <p>Ja. Du tippst deine geworfenen Punkte bzw. Segmente direkt auf dem großen Einhand-Ziffernfeld ein – egal ob du auf ein Sisal-Steeldartboard oder eine elektronische Softdart-Scheibe spielst.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Wie viele Spieler können gleichzeitig spielen?</summary>
+          <p>Du kannst allein trainieren oder mit bis zu 4 Spielern gleichzeitig in X01, Cricket, Cut-Throat, Halve-It und Killer gegeneinander antreten. Jeder Spieler kann als eigenes lokales Profil gespeichert werden.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Wechselt der Anwurf bei mehreren Legs automatisch?</summary>
+          <p>Ja. DartPro folgt der offiziellen PDC-Regel: Der Leg-Starter wechselt nach jedem gespielten Leg automatisch, und der aktive Werfer ist jederzeit deutlich hervorgehoben.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Kann ich DartPro auf dem iPhone oder iPad nutzen?</summary>
+          <p>Ja – über die Web-App unter <a href="https://dart.gemivo.de/" target="_blank" rel="noopener">dart.gemivo.de</a>. Einfach in Safari öffnen und über <em>Teilen → Zum Home-Bildschirm</em> wie eine native App ablegen.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FINAL CTA -->
+  <section class="final-cta">
+    <div class="wrap">
+      <span class="kicker">Game On</span>
+      <h2>Bereit für deine nächste 180?</h2>
+      <p>2,99&nbsp;€ einmalig. Kein Abo, keine Werbung, kein Datenkram. Ans Oche stellen, DartPro öffnen, loswerfen.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=de.gemivo.dartpro" target="_blank" rel="noopener">App holen · 2,99&nbsp;€ einmalig</a>
+        <a class="btn btn-ghost" href="https://dart.gemivo.de/" target="_blank" rel="noopener">Kostenlos im Browser testen</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div>
+      <strong style="color:var(--ink);">DartPro</strong> · ein Produkt von <a href="https://gemivo.de/">gemivo.de</a> · Made in Lübeck
+    </div>
+    <nav class="footer-links" aria-label="Rechtliches &amp; Links">
+      <a href="https://gemivo.de/store/">gemivo App-Store</a>
+      <a href="https://gemivo.de/app/dartpro/">Store-Eintrag</a>
+      <a href="https://dart.gemivo.de/" target="_blank" rel="noopener">Web-App</a>
+      <a href="/impressum.html">Impressum</a>
+      <a href="/datenschutz.html">Datenschutz &amp; Privacy</a>
+      <a href="mailto:hallo@gemivo.de">hallo@gemivo.de</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Screenshot Großansicht">
+  <button class="lightbox-close" id="lbClose" type="button" aria-label="Schließen">×</button>
+  <div class="lightbox-in">
+    <img id="lbImg" src="/img/screen-1-spielen.jpg" alt="DartPro Screenshot">
+    <div class="lightbox-cap" id="lbCap"></div>
+  </div>
 </div>
+
+<div class="sticky-cta" id="stickyCta" aria-hidden="true">
+  <span class="sc-price"><strong>2,99&nbsp;€</strong><small>einmalig · kein Abo</small></span>
+  <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=de.gemivo.dartpro" target="_blank" rel="noopener" tabindex="-1">Bei Google Play holen</a>
+</div>
+
+<script src="/app.js?v=2" defer></script>
 </body>
 </html>
