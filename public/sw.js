@@ -5,7 +5,7 @@ const SHELL = `dartpro-shell-${VERSION}`;
 const ASSETS = `dartpro-assets-${VERSION}`;
 
 const SHELL_FILES = [
-  '/', '/index.html', '/manifest.json', '/css/app.css', '/css/v5.css', '/js/theme.js', '/fonts/manrope.woff2',
+  '/', '/index.html', '/manifest.json', '/css/app.css', '/css/v5.css', '/js/theme.js', '/fonts/manrope.woff2', '/fonts/inter-latin.woff2', '/fonts/inter-latin-ext.woff2',
   '/js/app.js', '/js/store.js', '/js/util.js', '/js/board.js', '/js/charts.js', '/js/update.js',
   '/js/update-manual.js', '/js/caller-voice.js', '/js/api.js', '/js/sync.js',
   '/js/views/home.js', '/js/views/onboarding.js', '/js/views/legal.js',

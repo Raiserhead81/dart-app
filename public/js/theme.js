@@ -1,7 +1,7 @@
 // DartPro Darstellung: NUR DUNKEL (KAY 13.12.2026: Hell-Modus entfernt).
 // Gespielt wird am Board, meist in Keller, Kneipe oder abends. Navy + Gold ist der Charakter der App.
 // Die Funktionen bleiben, damit alte Aufrufe und gespeicherte Einstellungen nichts kaputt machen.
-const BG = '#101722';
+const BG = '#141719';
 
 export function getTheme() { return 'dark'; }
 export function resolveTheme() { return 'dark'; }

@@ -26,7 +26,7 @@ export function renderHome(view) {
   view.append(el('div', { class: 'home-head' },
     el('div', { class: 'home-title' },
       el('p', { class: 'kicker' }, L('Dein Spieltag', 'Your Matchday')),
-      el('h1', { class: 'display' }, 'DartPro')),
+      el('h1', { class: 'display' }, 'Dart', el('span', { class: 'brand-red' }, 'Pro'))),
     langSwitch
   ));
 
@@ -145,7 +145,7 @@ function dartSvg() {
     const body = even ? "#151a16" : "#f0e6ce", ring = even ? "#c83e2b" : "#1f7d47";
     segs += `<path d="${w(5.2, 23, a, b)}" fill="${body}"/><path d="${w(23, 26.5, a, b)}" fill="${ring}"/><path d="${w(26.5, 37.5, a, b)}" fill="${body}"/><path d="${w(37.5, 41.2, a, b)}" fill="${ring}"/>`;
     const [nx, ny] = pt(46.2, i * 18);
-    nums += `<text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="5.6" font-weight="800" fill="${n === 20 ? "#fae4b4" : "#d8bc80"}" font-family="system-ui,sans-serif">${n}</text>`;
+    nums += `<text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="5.6" font-weight="800" fill="${n === 20 ? "#ffffff" : "#d6d8da"}" font-family="system-ui,sans-serif">${n}</text>`;
   });
-  return el("div", { class: "dartb", html: `<svg viewBox="-6 -6 108 108"><circle cx="48" cy="48" r="52.5" fill="#101722" stroke="#ffc247" stroke-width="1.4"/>${segs}<circle cx="48" cy="48" r="5.2" fill="#1f7d47"/><circle cx="48" cy="48" r="2.4" fill="#c83e2b"/>${nums}</svg>` });
+  return el("div", { class: "dartb", html: `<svg viewBox="-6 -6 108 108"><circle cx="48" cy="48" r="52.5" fill="#141719" stroke="#f4f4f2" stroke-width="1.4"/>${segs}<circle cx="48" cy="48" r="5.2" fill="#1f7d47"/><circle cx="48" cy="48" r="2.4" fill="#c83e2b"/>${nums}</svg>` });
 }

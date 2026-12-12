@@ -107,9 +107,9 @@ export function buildBoard({ onThrow, size = 420 } = {}) {
 // Waerme-Farbe der Trefferbild-Skala fuer t = 0..1 ("selten" bis "oft"): dunkles Warmgrau -> Bronze -> Gold.
 // PDC-NIGHT-Palette der Statistik-Seite; Legende in views/stats.js nutzt dieselbe Funktion.
 export function heatRamp(t) {
-  // erst ab der Mitte geht die Flaeche in Bronze/Gold auf — "selten" bleibt dunkles Stahlgrau, "oft" leuchtet
+  // erst ab der Mitte geht die Flaeche in Rot (DartsWorld) auf — "selten" bleibt dunkles Stahlgrau, "oft" leuchtet
   const x = Math.pow(Math.min(1, Math.max(0, Number(t) || 0)), 1.6);
-  const r = Math.round(78 + x * 148), g = Math.round(80 + x * 97), b = Math.round(86 - x * 26);
+  const r = Math.round(70 + x * 131), g = Math.round(74 - x * 7), b = Math.round(78 - x * 11); // KAY 13.12.: Rot wie DartsWorld
   return `rgba(${r},${g},${b},${0.8 + x * 0.2})`;
 }
 

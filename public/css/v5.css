@@ -3,10 +3,15 @@
    ruhige Flaechen, Haarlinien, feste Hoehen im Spielscreen (kein Springen beim Tippen),
    Breitbild mit Seitenleiste statt gestrecktem Handy-Layout. */
 
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+html body, html button, html input, html select, html textarea, html .serif { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; font-feature-settings: 'cv11', 'ss01'; }
+.num, .pc-stat b, .home-kpi b { font-variant-numeric: tabular-nums; }
+
 :root {
-  --v-gold: #FFC247;        /* Gold als Flaeche */
-  --v-gold-ink: #101722;    /* Schrift auf Gold */
-  --v-gold-text: #FFC247;   /* Gold als Schrift */
+  --v-gold: #f4f4f2;        /* Gold als Flaeche */
+  --v-gold-ink: #141719;    /* Schrift auf Gold */
+  --v-gold-text: #f4f4f2;   /* Gold als Schrift */
   --v-hair: rgba(255, 255, 255, .07);
   --v-press: rgba(255, 255, 255, .04);
   --v-r: 16px;
@@ -44,7 +49,7 @@ html .view-home .home-head h1 { margin: 0 !important; }
 .home-hero {
   display: flex; align-items: center; gap: 16px; min-height: 120px; padding: 16px 18px 16px 16px;
   border-radius: 22px; border: 0; background: var(--v-gold); color: var(--v-gold-ink);
-  box-shadow: 0 10px 30px rgba(255, 194, 71, .16); transition: transform .12s ease;
+  box-shadow: 0 10px 30px rgba(244, 244, 242, .16); transition: transform .12s ease;
 }
 .home-hero:active { transform: scale(.985); }
 .home-hero .dartb { width: 88px; height: 88px; flex: 0 0 auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .28)); }
@@ -58,7 +63,7 @@ html .view-home .home-head h1 { margin: 0 !important; }
   display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--v-r);
   background: var(--card); border: 1.5px solid var(--v-gold);
 }
-.home-resume .hr-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--energy, #39C995); flex: 0 0 auto; box-shadow: 0 0 0 4px rgba(57, 201, 149, .18); }
+.home-resume .hr-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--energy, #34a372); flex: 0 0 auto; box-shadow: 0 0 0 4px rgba(52, 163, 114, .18); }
 .home-resume .hr-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .home-resume .hr-text small { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .home-resume .hr-text b { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -142,7 +147,7 @@ html .view .techcard .small { font-size: 13px !important; line-height: 1.45 !imp
 html .view .plancard-nr { text-transform: uppercase; }
 
 /* ---------- Statistik: Pausen-Wochen als eine ruhige Zeile ---------- */
-.wk-pause { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.wk-pause { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .wk-pause .wk-pause-t { font-size: 13px; color: var(--muted); }
 
 /* ---------- Breitbild: Seitenleiste, Inhalt mit Lesebreite ---------- */
@@ -220,14 +225,14 @@ html .view-game #miniboard { container-type: size; container-name: mb; }
   appearance: none; -webkit-appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
   width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 16px;
   border-radius: var(--v-r); background: var(--card); border: 1px solid var(--line);
-  border-left: 3px solid var(--energy, #39C995);
+  border-left: 3px solid var(--energy, #34a372);
 }
 .home-drill .hd-text { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .home-drill .hd-text small { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .home-drill .hd-text b { font-size: 16px; font-weight: 800; color: var(--ink); }
 .home-drill .hd-goal { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .home-drill .hd-go { display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 12px; background: var(--card-2); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; }
-.home-drill .hd-go .ic { width: 16px; height: 16px; color: var(--energy, #39C995); }
+.home-drill .hd-go .ic { width: 16px; height: 16px; color: var(--energy, #34a372); }
 .home-drill:active { background: var(--v-press); }
 @media (min-width: 1024px) {
   html .view-home > .home-drill { grid-column: 1 / -1; }
@@ -238,3 +243,74 @@ html .view-setup .cta-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bott
   background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 12px), transparent 100%) !important; }
 @media (min-width: 1024px) { html .view-setup .cta-bar { bottom: 0 !important; padding-bottom: 20px !important; } }
 html .view-setup .cta-sum { font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; margin: 0 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .01em; }
+
+/* ===================== DARTSWORLD-FAMILIE (KAY 13.12.) =====================
+   Anthrazit + Weiss als Hauptaktion + Rot als sparsamer Akzent, Tastenfeld in Board-Farben. */
+:root {
+  --bg: #141719; --bg-soft: #1b1e21; --card: #222629; --card-2: #292d30;
+  --ink: #f4f4f2; --muted: #a5aaae; --line: #353a3e;
+  --accent: #f4f4f2; --accent-ink: #141719;
+  --rot: #c94343; --v-red: #c94343; --v-red-soft: rgba(201, 67, 67, .14); --v-red-border: rgba(201, 67, 67, .45);
+  --gruen: #34a372; --energy: #34a372;
+  --v-gold: #f4f4f2; --v-gold-ink: #141719; --v-gold-text: #f4f4f2;
+  --v-hair: rgba(255, 255, 255, .06);
+}
+html, body { background: var(--bg) !important; }
+
+/* Marke wie DARTSWORLD: zweiter Teil rot */
+.brand-red { color: var(--v-red) !important; }
+
+/* Hauptaktion weiss, ohne Glow */
+.home-hero { box-shadow: none !important; }
+.home-resume { border-color: var(--v-red-border) !important; background: linear-gradient(90deg, var(--v-red-soft), transparent 60%), var(--card) !important; }
+.home-resume .hr-dot { background: var(--v-red) !important; box-shadow: 0 0 0 4px var(--v-red-soft) !important; }
+.home-resume .hr-go { color: var(--ink) !important; }
+.home-drill { border-left-color: var(--v-red) !important; }
+.home-drill .hd-go .ic { color: var(--v-red) !important; }
+.home-row .ic, html .view .drill .ic { color: var(--ink) !important; opacity: .9; }
+
+/* Ueberschriften mit rotem Strich wie DartsWorld */
+html .view > h2.display, html .view .panel > h2:first-child {
+  position: relative; padding-left: 12px !important;
+}
+html .view > h2.display::before, html .view .panel > h2:first-child::before {
+  content: ""; position: absolute; left: 0; top: .18em; bottom: .18em; width: 3px; border-radius: 2px; background: var(--v-red);
+}
+html .view .sect-head .snr { background: var(--card-2) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
+
+/* Navigation: aktiv = weiss + roter Strich, keine Pille */
+html .rail a.active { background: none !important; color: var(--ink) !important; box-shadow: none !important; position: relative; }
+html .rail a.active .ic, html .rail a.active span { color: var(--ink) !important; }
+html .rail a.active span { font-weight: 800 !important; }
+html .rail a.active::after { content: ""; position: absolute; top: -7px; left: 22%; right: 22%; height: 2px; border-radius: 2px; background: var(--v-red); }
+@media (min-width: 1024px) {
+  html .rail a[data-nav].active { background: var(--card) !important; }
+  html .rail a[data-nav].active::after { top: 10px; bottom: 10px; left: 0; right: auto; width: 3px; height: auto; }
+}
+
+/* Tastenfeld in Board-Farben: DOUBLE rot, TRIPLE gruen */
+html .padact .dbl { background: var(--v-red) !important; color: #fff !important; border-color: var(--v-red) !important; }
+html .padact .trp { background: var(--energy) !important; color: #08140f !important; border-color: var(--energy) !important; }
+html .padact .dbl.on, html .padact .trp.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink) !important; }
+html .pad[data-mode="double"] .padgrid7 .padkey { background: rgba(201, 67, 67, .16) !important; border-color: rgba(201, 67, 67, .6) !important; }
+html .pad[data-mode="triple"] .padgrid7 .padkey { background: rgba(52, 163, 114, .16) !important; border-color: rgba(52, 163, 114, .6) !important; }
+html .padgrid7 .padkey.bullkey { color: #e46a6a !important; }
+
+/* Spielscreen: aktive Karte weiss gerahmt, Checkout mit rotem Akzent */
+html .pc-row.active { border-color: rgba(244, 244, 242, .55) !important; box-shadow: none !important; background: var(--card) !important; }
+html .pc-row.active .pc-t.on { background: var(--ink) !important; color: var(--bg) !important; border-color: var(--ink) !important; }
+html .view-game .checkout-banner:not(:empty) { border: 1px solid var(--v-red-border) !important; border-left: 4px solid var(--v-red) !important; background: linear-gradient(90deg, var(--v-red-soft), transparent 70%), var(--card) !important; }
+html .view-game .checkout-banner .co-match { color: #e46a6a !important; }
+html .statusline > span:first-child::before { background: var(--v-red) !important; }
+html .view-game .statusline .sl-co { color: var(--ink) !important; }
+
+/* Rekorde/180 rot statt gold */
+html .rebadge { border-color: var(--v-red-border) !important; color: #e46a6a !important; background: var(--v-red-soft) !important; }
+
+/* Schalter (Caller an) */
+html .switch input:checked + span, html .toggle.on { background: var(--v-red) !important; }
+html .view .home-head h1 span.brand-red, html .rail a.brand span b.brand-red {
+  font-size: inherit !important; font-weight: inherit !important; letter-spacing: inherit !important;
+  text-transform: none !important; color: var(--v-red) !important;
+}
+html .rail a.brand span { color: var(--ink) !important; }

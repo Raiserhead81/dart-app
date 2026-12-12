@@ -56,17 +56,17 @@ export function renderStats(view, arg) {
     renderCompareTab(view, { games, players, targetOpponent, showReplay });
     return;
   }
-  const ZWEIT = 'font-size:12.5px;line-height:1.5;color:#bfc5ce';
-  const PILL = 'appearance:none;-webkit-appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:10px;background:#223044 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 11px center;color:#f5f7fa;border:1.5px solid #36475d;font-weight:700;max-width:180px';
+  const ZWEIT = 'font-size:12.5px;line-height:1.5;color:#c2c5c8';
+  const PILL = 'appearance:none;-webkit-appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:10px;background:#292d30 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 11px center;color:#f4f4f2;border:1.5px solid #43494e;font-weight:700;max-width:180px';
 
   if (!players.length) {
     const tgt = icon('i-target');
-    tgt.style.cssText = 'width:48px;height:48px;color:#ffc247;flex:none';
+    tgt.style.cssText = 'width:48px;height:48px;color:#f4f4f2;flex:none';
     const tile = (label, wert, erklaerung, gross) => el('div', { class: 'previewtile', style: 'padding:12px 12px 26px' + (gross ? ';text-align:left' : '') },
-      gross ? el('span', { class: 'rebadge', style: 'position:absolute;top:12px;right:12px;border-color:#36475d;color:#d2dae6;font-size:10px' }, L('BEISPIELWERT', 'SAMPLE')) : '',
-      el('div', { style: 'font-size:11px;font-weight:700;color:#a5b0c0;white-space:nowrap' }, label),
-      el('div', { class: 'num', style: 'color:#d2dae6' + ';font-size:' + (gross ? '44px' : '26px') + ';font-weight:900;line-height:1.05;margin:' + (gross ? '4px 0' : '2px 0') }, wert),
-      el('div', { style: 'font-size:11px;line-height:1.35;color:#a5b0c0;min-height:' + (gross ? '0' : '30px') }, erklaerung));
+      gross ? el('span', { class: 'rebadge', style: 'position:absolute;top:12px;right:12px;border-color:#43494e;color:#d6d8da;font-size:10px' }, L('BEISPIELWERT', 'SAMPLE')) : '',
+      el('div', { style: 'font-size:11px;font-weight:700;color:#a5aaae;white-space:nowrap' }, label),
+      el('div', { class: 'num', style: 'color:#d6d8da' + ';font-size:' + (gross ? '44px' : '26px') + ';font-weight:900;line-height:1.05;margin:' + (gross ? '4px 0' : '2px 0') }, wert),
+      el('div', { style: 'font-size:11px;line-height:1.35;color:#a5aaae;min-height:' + (gross ? '0' : '30px') }, erklaerung));
     view.append(
       el('p', { class: 'kicker', style: 'margin:0' }, L('Statistik', 'Stats')),
       el('h1', { style: 'margin:2px 0 10px' }, L('Noch keine Spiele', 'No matches yet')),
@@ -74,7 +74,7 @@ export function renderStats(view, arg) {
       el('div', { class: 'setup-card', style: 'min-height:calc(100dvh - var(--nav-h) - 136px);display:flex;flex-direction:column;padding:28px 16px 18px' },
         el('div', { style: 'text-align:center' },
           tgt,
-          el('div', { style: 'font-size:20px;font-weight:900;color:#f5f7fa;line-height:1.25;margin:14px 0 8px' }, L('Deine Statistik beginnt mit dem ersten Dart.', 'Your stats start with your first dart.')),
+          el('div', { style: 'font-size:20px;font-weight:900;color:#f4f4f2;line-height:1.25;margin:14px 0 8px' }, L('Deine Statistik beginnt mit dem ersten Dart.', 'Your stats start with your first dart.')),
           el('div', { style: ZWEIT + ';text-align:center;max-width:310px;margin:0 auto' }, L('Spiele ein X01 oder ein Training, ab dem ersten Spiel zeigt dir die App deine Werte.', 'Play an X01 match or training drill, and your stats appear right after your first game.'))),
         el('div', { style: 'flex:1;min-height:20px' }),
         el('div', { class: 'kicker', style: 'margin-bottom:10px' }, L('So sieht dein Screen dann aus', 'Preview of your stats screen')),
@@ -110,11 +110,11 @@ export function renderStats(view, arg) {
   const kicker = el('p', { class: 'kicker', style: 'margin:0' }, L('Statistik', 'Stats'));
   const h1 = el('h1', { style: 'margin:2px 0 14px' }, current === MERGED ? mergedLabel : current);
   const card = el('div', { class: 'setup-card' });
-  const sect = (t, n) => el('div', { class: 'sect-head', style: 'font-size:13px;font-weight:800;letter-spacing:.06em;color:#d2dae6 !important;margin-top:14px;padding-top:14px' },
+  const sect = (t, n) => el('div', { class: 'sect-head', style: 'font-size:13px;font-weight:800;letter-spacing:.06em;color:#d6d8da !important;margin-top:14px;padding-top:14px' },
     el('span', { class: 'snr', style: 'margin-right:9px' }, String(n)), ' ' + t);
   const mini = (wert, label, gold) => el('div', { class: 'heromini', style: 'min-width:0' },
-    el('div', { class: 'v', style: 'font-size:17px;font-weight:800;line-height:1.25;color:' + (gold ? '#ffc247' : '#f5f7fa') }, wert),
-    el('div', { class: 'kicker', style: 'margin-top:2px;color:#cdd2da !important;letter-spacing:.04em !important;font-size:12px !important;line-height:1.3' }, label));
+    el('div', { class: 'v', style: 'font-size:17px;font-weight:800;line-height:1.25;color:' + (gold ? '#f4f4f2' : '#f4f4f2') }, wert),
+    el('div', { class: 'kicker', style: 'margin-top:2px;color:#d0d2d4 !important;letter-spacing:.04em !important;font-size:12px !important;line-height:1.3' }, label));
 
   const delta = trend[11]?.delta;
   const badge = (d, invert = false) => {
@@ -153,7 +153,7 @@ export function renderStats(view, arg) {
     card.append(el('div', { class: 'listitem', id: 'lastmatch', style: 'flex-direction:column;align-items:stretch;gap:10px;margin:12px 0 16px' },
       el('div', {},
         el('div', { class: 'kicker' }, L('Letztes Match', 'Last Match') + (lastGame.date ? ' · ' + fmtDateMed(lastGame.date) : '')),
-        el('div', { style: 'font-size:15px;font-weight:800;color:#f5f7fa;margin-top:2px' }, (lastGame.label || 'X01') + (opp ? ' · ' + r.legsWon + ':' + opp.legsWon + L(' gegen ', ' vs ') + opp.player : ''))),
+        el('div', { style: 'font-size:15px;font-weight:800;color:#f4f4f2;margin-top:2px' }, (lastGame.label || 'X01') + (opp ? ' · ' + r.legsWon + ':' + opp.legsWon + L(' gegen ', ' vs ') + opp.player : ''))),
       el('div', { class: 'herominis', style: 'gap:2px' },
         mini(fmt(r.avg3 ?? (r.darts > 0 ? r.points / r.darts * 3 : null)), L('3-Dart-Ø', '3-Dart Avg')),
         mini(co, 'Checkout'),
@@ -175,7 +175,7 @@ export function renderStats(view, arg) {
       card.append(el('div', { class: 'pbcard record', style: 'margin:12px 0 16px' },
         el('div', { class: 'kick' }, L('Neue Bestmarke', 'New Personal Best')),
         el('div', { class: 'big' }, pbAvg ? fmt(last.stats.avg3) : pct(last.stats.checkout.pct)),
-        el('div', { style: 'font-size:13px;line-height:1.45;color:#d2dae6' }, pbAvg
+        el('div', { style: 'font-size:13px;line-height:1.45;color:#d6d8da' }, pbAvg
           ? L('Persönlicher 3-Dart-Avg-Rekord in ' + last.label + ', starke Woche!', 'Personal best 3-dart average in ' + last.label + ', great week!')
           : L('Beste Checkout-Quote aller Zeiten in ' + last.label + ', eiskalt!', 'All-time best checkout rate in ' + last.label + ', ice cold!'))));
     }
@@ -214,7 +214,7 @@ export function renderStats(view, arg) {
       vorher === '?' ? a + L(' jetzt ', ' now ') + jetzt : a + L(' jetzt ', ' now ') + jetzt + L(' (vorher ', ' (was ') + vorher + '%)'))
     .join(' · ');
   const oPos = avgAll > 0 ? Math.min(98, Math.max(2, Math.round(avgAll / maxA * 100))) : null;
-  const spur = (fuellung) => el('div', { style: 'position:relative;height:10px;border-radius:5px;background:#223044;overflow:hidden' },
+  const spur = (fuellung) => el('div', { style: 'position:relative;height:10px;border-radius:5px;background:#292d30;overflow:hidden' },
     fuellung,
     oPos != null ? el('i', { style: 'position:absolute;top:0;bottom:0;left:' + oPos + '%;width:2px;margin-left:-1px;background:rgba(236,238,242,.78)' }) : '');
   card.append(
@@ -224,7 +224,7 @@ export function renderStats(view, arg) {
       : L('3-Dart-Ø je Kalenderwoche, neueste zuerst. Der helle Strich im Balken markiert dein Wochen-Ø, darunter stehen Änderung zur Vorwoche und deine Quoten.', '3-dart average per week, newest first. The light marker shows your overall weekly average, with week-over-week changes below.')),
     el('div', { class: 'avgline', style: 'padding:2px 0 6px' },
       el('span', { class: 'avglbl', style: ZWEIT }, withData.length === 1 ? L('Ø deiner aktiven Woche', 'Avg of your active week') : L('Ø aller ' + withData.length + ' Wochen mit Würfen', 'Avg across ' + withData.length + ' active weeks')),
-      el('span', { class: 'num', style: 'font-size:20px;font-weight:900;color:#f5f7fa' }, avgAll > 0 ? fmt(Math.round(avgAll * 10) / 10) : '-')));
+      el('span', { class: 'num', style: 'font-size:20px;font-weight:900;color:#f4f4f2' }, avgAll > 0 ? fmt(Math.round(avgAll * 10) / 10) : '-')));
   const pauseRun = [];
   for (const t of rows) {
     const hatDaten = t.stats.darts > 0;
@@ -240,9 +240,9 @@ export function renderStats(view, arg) {
     const v = t.stats.darts > 0 ? (t.stats.avg3 || 0) : 0;
     const breite = v > 0 ? Math.max(6, Math.round(v / maxA * 100)) : 0;
     const istBest = trend.indexOf(t) === bestIdx && v > 0;
-    card.append(el('div', { style: 'display:grid;grid-template-columns:54px minmax(0,1fr) 52px;align-items:center;column-gap:10px;row-gap:6px;padding:10px 0;border-bottom:1px solid #2b394b' },
-      el('div', { class: 'kicker', style: 'white-space:nowrap' + (istJetzt ? ';color:#ffc247' : '') }, kwLabel(t)),
-      spur(el('div', { style: 'height:100%;width:' + breite + '%;border-radius:5px;background:' + (istBest ? '#ffc247' : '#5b6270') })),
+    card.append(el('div', { style: 'display:grid;grid-template-columns:54px minmax(0,1fr) 52px;align-items:center;column-gap:10px;row-gap:6px;padding:10px 0;border-bottom:1px solid #353a3e' },
+      el('div', { class: 'kicker', style: 'white-space:nowrap' + (istJetzt ? ';color:#f4f4f2' : '') }, kwLabel(t)),
+      spur(el('div', { style: 'height:100%;width:' + breite + '%;border-radius:5px;background:' + (istBest ? '#f4f4f2' : '#5b6270') })),
       el('div', { class: 'num', style: 'font-weight:800;text-align:right;font-size:17px' }, fmt(Math.round(v * 10) / 10)),
       el('div', { style: 'grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:2px' },
         badge(t.delta?.avg),
@@ -258,7 +258,7 @@ export function renderStats(view, arg) {
     card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Nächste Woche wächst hier dein erster Verlaufs-Balken', 'Next week your first trend bar will appear here')));
   }
   if (withData.length >= 2) card.append(el('div', { class: 'legend', style: 'margin-top:12px;row-gap:6px' },
-    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#ffc247' }), L('Beste Woche', 'Best week')),
+    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#f4f4f2' }), L('Beste Woche', 'Best week')),
     el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#5b6270' }), L('übrige Wochen', 'other weeks')),
     el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { style: 'display:inline-block;width:2px;height:12px;background:rgba(236,238,242,.78)' }), L('Ø aller Wochen', 'Overall avg')),
     el('span', { style: ZWEIT }, L('Volle Balkenlänge = ' + fmt(maxA) + ' (beste Woche)', 'Full bar = ' + fmt(maxA) + ' (best week)'))));
@@ -270,13 +270,13 @@ export function renderStats(view, arg) {
     const kw = weekLabel(isoWeekKey(bis));
     const glyph = proj.direction === 'up' ? '↗' : proj.direction === 'down' ? '↘' : '→';
     const wort = proj.direction === 'up' ? L('steigend', 'rising') : proj.direction === 'down' ? L('fallend', 'falling') : L('stabil', 'steady');
-    const farbe = proj.direction === 'up' ? '#ffc247' : proj.direction === 'down' ? '#ef5a6f' : '#a5b0c0';
-    card.append(el('div', { class: 'pa', style: 'display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#223044;border:1px solid #2b394b' },
+    const farbe = proj.direction === 'up' ? '#f4f4f2' : proj.direction === 'down' ? '#ef5a6f' : '#a5aaae';
+    card.append(el('div', { class: 'pa', style: 'display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#292d30;border:1px solid #353a3e' },
       el('span', { style: 'font-size:18px;font-weight:900;color:' + farbe + ';flex:none' }, glyph),
       el('span', { style: ZWEIT + ';flex:1;min-width:0' },
         L('Tendenz der letzten 12 Wochen: ' + wort + '. Hält sie an, liegst du in ' + proj.horizon + ' Wochen (' + kw + ') bei einem 3-Dart-Ø von ',
           '12-week trend: ' + wort + '. At this pace, in ' + proj.horizon + ' weeks (' + kw + ') your 3-dart avg reaches '),
-        el('b', { style: 'font-size:17px;font-weight:900;color:#ffc247;white-space:nowrap' }, fmtDec(proj.projected)), '.')));
+        el('b', { style: 'font-size:17px;font-weight:900;color:#f4f4f2;white-space:nowrap' }, fmtDec(proj.projected)), '.')));
   })();
 
   // E SEKTION 3 Rekorde
@@ -292,9 +292,9 @@ export function renderStats(view, arg) {
     erreicht.length
       ? el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, ...erreicht.map(([l, v, d]) => el('div', { class: 'listitem', style: 'padding:10px 12px !important' },
         el('span', { class: 'rebadge', style: 'flex:none' }, L('REKORD', 'RECORD')),
-        el('div', { class: 'num', style: 'font-size:24px;font-weight:900;color:#ffc247;min-width:76px;text-align:right;flex:none' }, v),
+        el('div', { class: 'num', style: 'font-size:24px;font-weight:900;color:#f4f4f2;min-width:76px;text-align:right;flex:none' }, v),
         el('div', { class: 'grow', style: 'min-width:0' },
-          el('div', { style: 'font-size:14px;font-weight:800;color:#f5f7fa;white-space:nowrap' }, l),
+          el('div', { style: 'font-size:14px;font-weight:800;color:#f4f4f2;white-space:nowrap' }, l),
           el('div', { style: ZWEIT }, d)))))
       : el('p', { style: ZWEIT + ';margin:0' }, L('Noch keine Rekorde, dein erstes X01-Spiel schreibt die ersten.', 'No records yet, your first X01 match sets them.')));
 
@@ -312,11 +312,11 @@ export function renderStats(view, arg) {
     const sb = computePlayerStats(games, bName);
     const h2h = headToHead(games, current, bName);
     const row = (label, va, vb, na, nb) => {
-      const gold = 'color:#ffc247;font-weight:900';
+      const gold = 'color:#f4f4f2;font-weight:900';
       const norm = 'font-weight:700';
       const aBest = na != null && nb != null && na > nb;
       const bBest = na != null && nb != null && nb > na;
-      return el('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #2b394b;font-size:14px' },
+      return el('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #353a3e;font-size:14px' },
         el('div', { style: 'text-align:left;' + (aBest ? gold : norm) }, va),
         el('div', { class: 'kicker' }, label),
         el('div', { style: 'text-align:right;' + (bBest ? gold : norm) }, vb));
@@ -329,11 +329,11 @@ export function renderStats(view, arg) {
         el('div', { class: 'cmphead', style: 'margin-top:6px' },
           el('div', { class: 'name' }, current),
           el('div', { style: 'text-align:center' },
-            el('div', { class: 'h2h num', style: 'font-size:22px;font-weight:900;color:#ffc247' }, h2h.games ? h2h.winsA + ':' + h2h.winsB : '–:–'),
+            el('div', { class: 'h2h num', style: 'font-size:22px;font-weight:900;color:#f4f4f2' }, h2h.games ? h2h.winsA + ':' + h2h.winsB : '–:–'),
             el('div', { class: 'kicker', style: 'margin-top:2px' }, L('Siege', 'Wins'))),
           el('div', { class: 'name right' }, bName)),
         el('div', { style: ZWEIT + ';margin:6px 0 12px;text-align:center' },
-          (h2h.games ? h2h.games + L(' gemeinsame Spiele', ' matches played together') : L('Noch kein gemeinsames Spiel', 'No head-to-head match yet')) + L(' · Gold = der bessere Wert', ' · Gold = higher stat')),
+          (h2h.games ? h2h.games + L(' gemeinsame Spiele', ' matches played together') : L('Noch kein gemeinsames Spiel', 'No head-to-head match yet')) + L(' · hervorgehoben = der bessere Wert', ' · highlighted = higher stat')),
         el('div', { style: 'display:flex;flex-direction:column;gap:6px' },
           row(L('3-Dart-Ø', '3-Dart Avg'), fmt(stats.avg3), fmt(sb.avg3), stats.avg3, sb.avg3),
           row('First 9', fmt(stats.first9), fmt(sb.first9), stats.first9, sb.first9),
@@ -371,36 +371,36 @@ export function renderStats(view, arg) {
       ix,
       el('div', { class: 'grow' },
         el('div', { class: 'kicker' }, L('Größte Baustelle', 'Top Focus Area')),
-        el('div', { style: 'font-size:18px;font-weight:900;color:#f5f7fa;margin:2px 0 4px' }, w.title),
-        el('div', { style: 'font-size:13px;line-height:1.5;color:#d2dae6' }, w.detail))));
+        el('div', { style: 'font-size:18px;font-weight:900;color:#f4f4f2;margin:2px 0 4px' }, w.title),
+        el('div', { style: 'font-size:13px;line-height:1.5;color:#d6d8da' }, w.detail))));
   } else {
     card.append(el('div', { class: 'listitem', style: 'align-items:flex-start' },
-      genug ? zi('i-check', '#ffc247') : zi('i-target', '#a5b0c0'),
-      el('div', { style: 'font-size:13.5px;line-height:1.5;color:#d2dae6' }, headlineFinding(analysis) + (genug ? '' : L(' Regeln greifen ab ca. 60 Darts.', ' Analysis kicks in after ~60 darts.')))));
+      genug ? zi('i-check', '#f4f4f2') : zi('i-target', '#a5aaae'),
+      el('div', { style: 'font-size:13.5px;line-height:1.5;color:#d6d8da' }, headlineFinding(analysis) + (genug ? '' : L(' Regeln greifen ab ca. 60 Darts.', ' Analysis kicks in after ~60 darts.')))));
   }
   card.append(el('div', { class: 'list', style: 'margin-top:10px' },
     ...(genug && schwach.length ? schwach.slice(1, 3) : schwach.slice(0, 3)).map(w => el('div', { class: 'listitem weak' },
       zi('i-x', '#ef5a6f'),
       el('div', { class: 'grow' },
         el('div', { class: 'title', style: 'font-size:15px' }, w.title),
-        el('div', { style: 'font-size:12.5px;line-height:1.45;color:#a5b0c0' }, w.detail)))),
+        el('div', { style: 'font-size:12.5px;line-height:1.45;color:#a5aaae' }, w.detail)))),
     ...stark.slice(0, 3).map(w => el('div', { class: 'listitem strong' },
-      zi('i-check', '#ffc247'),
+      zi('i-check', '#f4f4f2'),
       el('div', { class: 'grow' },
         el('div', { class: 'title', style: 'font-size:15px' }, w.title),
-        el('div', { style: 'font-size:12.5px;line-height:1.45;color:#a5b0c0' }, w.detail))))));
+        el('div', { style: 'font-size:12.5px;line-height:1.45;color:#a5aaae' }, w.detail))))));
 
   if (tips.length) {
     card.append(el('div', { class: 'list', style: 'margin-top:12px' },
       ...tips.map(tip => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:8px' },
         el('div', { class: 'kicker' }, L('Tipp ', 'Tip ') + tip.rank + ' · ' + tip.weakness),
-        el('div', { style: 'font-size:16px;font-weight:800;color:#f5f7fa' }, tip.title),
+        el('div', { style: 'font-size:16px;font-weight:800;color:#f4f4f2' }, tip.title),
         ...(() => {
           const teile = String(tip.text).split(/(?=(?:Ziel|Regel|Target|Rule):\s)/);
           const kern = teile.slice(1).join(' ').trim();
           return [
             el('p', { style: 'margin:0;font-size:13.5px;line-height:1.55;color:#dfe3ea' }, teile[0].trim()),
-            kern ? el('div', { style: 'margin-top:8px;padding:8px 12px;border-left:3px solid #ffc247;background:#223044;border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.5;color:#f5f7fa;font-weight:700' }, kern) : ''
+            kern ? el('div', { style: 'margin-top:8px;padding:8px 12px;border-left:3px solid #f4f4f2;background:#292d30;border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.5;color:#f4f4f2;font-weight:700' }, kern) : ''
           ];
         })(),
         el('button', { class: 'btn', onclick: () => { location.hash = '#/training/' + tip.training; } },
@@ -419,16 +419,16 @@ export function renderStats(view, arg) {
   card.append(sect(L('Trefferbild', 'Hit Map'), 6),
     heatEntries
       ? el('div', { style: 'display:flex;align-items:baseline;gap:10px;margin-bottom:10px' },
-        el('span', { class: 'num', style: 'font-size:30px;font-weight:900;color:#ffc247;line-height:1' }, String(heatEntries)),
+        el('span', { class: 'num', style: 'font-size:30px;font-weight:900;color:#f4f4f2;line-height:1' }, String(heatEntries)),
         el('span', { style: ZWEIT }, heatEntries === 1 ? L('gewerteter Dart auf dem Board', 'scored dart on the board') : L('gewertete Darts auf dem Board', 'scored darts on the board')))
       : el('div', { style: ZWEIT + ';margin-bottom:10px' }, L('Erscheint, sobald du über das Board wirfst', 'Appears once you throw darts on the board')));
   if (heatEntries >= 5) {
     const heat = buildHeatmap(boardCounts, { size: 440 });
     heat.style.cssText = 'display:block;width:100%;max-width:440px;height:auto;margin:0 auto';
     card.append(heat,
-      el('div', { class: 'heat-legend mt', style: 'justify-content:center;gap:5px;font-size:12px;color:#d2dae6;margin-top:16px' },
+      el('div', { class: 'heat-legend mt', style: 'justify-content:center;gap:5px;font-size:12px;color:#d6d8da;margin-top:16px' },
         el('span', { style: 'margin-right:5px' }, L('selten', 'rare')),
-        ...[0, 0.25, 0.5, 0.75, 1].map(x => el('i', { class: 'heat-swatch', style: 'width:26px;height:16px;border-radius:4px;background:' + heatRamp(x) + (x === 0 ? ';outline:1px solid #36475d' : '') })),
+        ...[0, 0.25, 0.5, 0.75, 1].map(x => el('i', { class: 'heat-swatch', style: 'width:26px;height:16px;border-radius:4px;background:' + heatRamp(x) + (x === 0 ? ';outline:1px solid #43494e' : '') })),
         el('span', { style: 'margin-left:5px' }, L('oft', 'often'))));
   } else {
     card.append(el('p', { style: ZWEIT }, L('Wirf über das Board ein, dann erscheint hier, welche Felder du triffst und welche verfehlst.', 'Enter throws on the board to see which segments you hit most often.')));
@@ -462,8 +462,8 @@ export function renderStats(view, arg) {
             : el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none;border-color:#8a3a48 !important;color:#ef5a6f !important' }, L('Niederlage', 'Loss')))
           : el('span', { class: 'badge progchip', style: 'font-size:10px;padding:3px 9px;flex:none' }, 'Training'),
         g.kind === 'x01'
-          ? el('div', { class: 'num', style: 'font-size:17px;font-weight:800;color:' + (erg?.avg3 != null && erg.avg3 === beste ? '#ffc247' : '#f5f7fa') }, fmt(erg?.avg3))
-          : el('div', { class: 'num', style: 'font-size:17px;font-weight:800;color:#f5f7fa' }, trainingWert(g)));
+          ? el('div', { class: 'num', style: 'font-size:17px;font-weight:800;color:' + (erg?.avg3 != null && erg.avg3 === beste ? '#f4f4f2' : '#f4f4f2') }, fmt(erg?.avg3))
+          : el('div', { class: 'num', style: 'font-size:17px;font-weight:800;color:#f4f4f2' }, trainingWert(g)));
     })));
   } else {
     card.append(el('p', { style: ZWEIT }, L('Noch keine Spiele für dieses Profil.', 'No matches for this profile yet.')));
@@ -502,7 +502,7 @@ export function renderStats(view, arg) {
       const pctW = Math.round(hits / maxHits * 100);
       card.append(el('div', { class: 'row', style: 'align-items:center;gap:8px;margin:4px 0' },
         el('span', { style: 'font-weight:900;min-width:30px' }, 'D' + n),
-        el('div', { style: 'height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc247,#ffc247);width:' + pctW + '%;flex:1;min-width:2px' }),
+        el('div', { style: 'height:8px;border-radius:4px;background:linear-gradient(90deg,#f4f4f2,#f4f4f2);width:' + pctW + '%;flex:1;min-width:2px' }),
         el('span', { style: 'font-variant-numeric:tabular-nums;' + ZWEIT }, String(hits))));
     }
   }
@@ -520,7 +520,7 @@ export function renderStats(view, arg) {
       const pctW = Math.round(d.h / d.a * 100);
       card.append(el('div', { class: 'row', style: 'align-items:center;gap:8px;margin:4px 0' },
         el('span', { style: 'font-weight:900;min-width:62px;font-variant-numeric:tabular-nums' }, k),
-        el('div', { style: 'height:8px;border-radius:4px;background:linear-gradient(90deg,#ffc247,#ffc247);width:' + Math.max(2, Math.round(d.a / maxA * 100)) + '%;flex:0 0 auto;min-width:2px' }),
+        el('div', { style: 'height:8px;border-radius:4px;background:linear-gradient(90deg,#f4f4f2,#f4f4f2);width:' + Math.max(2, Math.round(d.a / maxA * 100)) + '%;flex:0 0 auto;min-width:2px' }),
         el('span', { style: 'font-weight:800;min-width:56px;font-variant-numeric:tabular-nums' }, pctW + '%'),
         el('span', { style: 'font-variant-numeric:tabular-nums;' + ZWEIT }, d.h + '/' + d.a)));
     }
@@ -571,10 +571,10 @@ export function animateStatsFx(view) {
 function showReplay(g, erg) {
   document.getElementById('replay')?.remove();
   const ov = el('div', { id: 'replay', style: 'position:fixed;inset:0;z-index:90;background:rgba(12,23,18,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px' },
-    el('div', { style: 'width:100%;max-width:420px;max-height:80vh;overflow:auto;background:#1b2635;border:1px solid #2b394b;border-radius:20px;padding:20px 16px' },
+    el('div', { style: 'width:100%;max-width:420px;max-height:80vh;overflow:auto;background:#222629;border:1px solid #353a3e;border-radius:20px;padding:20px 16px' },
       el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;gap:10px' },
-        el('h2', { style: 'margin:0;font-size:18px;font-weight:900;color:#f5f7fa' }, g.label || '501'),
-        el('span', { style: 'font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a5b0c0' }, 'REPLAY')),
+        el('h2', { style: 'margin:0;font-size:18px;font-weight:900;color:#f4f4f2' }, g.label || '501'),
+        el('span', { style: 'font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a5aaae' }, 'REPLAY')),
       el('div', { style: 'font-size:12px;color:#a7aeb9;margin:2px 0 10px' },
         fmtDateTime(g.date) + (g.online ? ' · Online' : '')),
       el('table', { class: 'ck-tbl', style: 'width:100%;border-collapse:collapse;margin-top:6px' },

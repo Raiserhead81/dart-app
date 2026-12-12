@@ -187,7 +187,7 @@ export function renderTraining(view, arg) {
   const planPanel = el('div', { class: 'panel' },
     el('h2', {}, L('Dein Wochenplan', 'Your Weekly Plan'), el('span', { class: 'sub', style: 'margin-top:4px;display:block' }, L('3 × 20 Min. aus deinen Schwächen', '3 × 20 min tailored to your weak spots'))),
     el('div', { class: 'plan-grid' },
-      ...plan.map(s => el('div', { class: 'plancard', style: `--pc:${['#ff7f2a', '#2dd4bf', '#e8b64c'][s.day - 1]}` },
+      ...plan.map(s => el('div', { class: 'plancard', style: `--pc:${['#ff7f2a', '#2dd4bf', '#f4f4f2'][s.day - 1]}` },
         el('div', { class: 'plancard-nr' }, L('Session ', 'Session ') + s.day),
         el('div', { class: 'plancard-title' }, s.title),
         el('ul', { class: 'planlist' }, ...s.plan.map(step => el('li', {}, step))),
@@ -242,7 +242,7 @@ export function renderTraining(view, arg) {
         el('div', { class: 'title' }, label),
         el('div', { class: 'sub', style: 'margin:4px 0' }, d.rules),
         el('div', { class: 'small' }, el('strong', {}, L('Trainiert: ', 'Trains: ')), d.trains),
-        el('div', { class: 'small', style: 'color:#e8b64c;font-weight:700' }, L('Ziel: ', 'Goal: ') + d.goal)
+        el('div', { class: 'small', style: 'color:#f4f4f2;font-weight:700' }, L('Ziel: ', 'Goal: ') + d.goal)
       ),
       icon('i-bolt')
     );
@@ -259,7 +259,7 @@ export function renderTraining(view, arg) {
         el('div', { class: 'title' }, chapter.t),
         chapter.text ? el('p', { class: 'sub', style: 'margin:6px 0' }, chapter.text) : '',
         chapter.list ? el('ul', { class: 'planlist', style: 'margin:6px 0 6px 18px' }, ...chapter.list.map(x => el('li', {}, x))) : '',
-        chapter.check ? el('div', { class: 'small', style: 'color:#39c995;font-weight:700' }, chapter.check) : '',
+        chapter.check ? el('div', { class: 'small', style: 'color:#34a372;font-weight:700' }, chapter.check) : '',
         chapter.wrong ? el('div', { class: 'small muted' }, chapter.wrong) : ''
       )
     ));
@@ -397,7 +397,7 @@ function finishTraining(session) {
     el('p', { class: 'kicker' }, L('Training beendet', 'Training Complete')),
     el('div', { class: 'panel center' },
       el('h2', {}, lbl),
-      el('div', { class: 'value num', style: 'font-size:40px;font-weight:800;color:#f5f7fa' }, sum.headline),
+      el('div', { class: 'value num', style: 'font-size:40px;font-weight:800;color:#f4f4f2' }, sum.headline),
       sum.detail ? el('div', { class: 'muted' }, sum.detail) : '',
       el('div', { class: 'muted small mt' }, L(`${s.throws.length} Darts, Ergebnis zählt für deine Wochen-Statistik`, `${s.throws.length} darts, result counts toward your weekly stats`))
     ),

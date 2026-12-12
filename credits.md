@@ -16,3 +16,5 @@
 
 - Alle Icons/SVGs: selbst gezeichnet (inline SVG, kein Fremdmaterial).
 - Dartboard-SVG, Heatmap, Charts: eigenes Rendering.
+
+- Schrift Inter (Rasmus Andersson), SIL Open Font License 1.1, https://rsms.me/inter/
