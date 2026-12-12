@@ -29,4 +29,7 @@ describe('v5 Layout-Runde', () => {
     expect(play).toMatch(/' · BO' \+ st\.setsTo \+ ' Sets'/);
     expect(play).not.toMatch(/bis zum Aus/);
   });
+  it('Spielstart aus #/play/neu wechselt auf die Spielansicht (nicht zurueck ins Setup)', () => {
+    expect(read('public/js/views/play.js')).toMatch(/if \(location\.hash !== '#\/play'\) location\.hash = '#\/play'; else rerender\(\);/);
+  });
 });

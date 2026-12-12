@@ -276,7 +276,8 @@ function renderSetup(view) {
       warmAudioPool(6);
       warmClipCache(2);
       if (sel.mode === 'x01') preloadForRest(sel.start);
-      rerender();
+      // KAY 13.12.: aus "#/play/neu" heraus gestartet -> zurueck auf #/play, sonst zeigt der Router wieder das Setup
+      if (location.hash !== '#/play') location.hash = '#/play'; else rerender();
     }
   }, icon('i-plus'), L('Spiel starten', 'Start Match'));
 

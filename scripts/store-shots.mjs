@@ -1,5 +1,5 @@
 // PLAY-STORE-Bilder (1080x1920) + Feature Graphic (1024x500) + Icon (512x512) + Landing-Hero-Phone.
-// Jedes Bild: tiefgruener Grund (#0c1712), Gold-Akzent (#c9ab72), klare Headline + 1 Zeile Text,
+// Jedes Bild (KAY 13.12.): Anthrazit wie DartsWorld (#141719), roter Akzent (#c94343), klare Headline + 1 Zeile Text,
 // darunter die echte laufende App im Android-Rahmen mit Tiefe (Rim, Punch-Hole, Tasten, Schatten).
 // Run: node bin/build-store.mjs && node scripts/store-shots.mjs
 import { chromium } from "playwright";
@@ -14,8 +14,11 @@ mkdirSync(OUT, { recursive: true });
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
 const ROOT = new URL("../build/store/www/", import.meta.url).pathname;
 
+// KAY 13.12.: Rahmen-Seiten vom selben Ursprung ausliefern, sonst sperrt Chrome den Speicher im iframe
+const WRAPS = new Map(); let wrapNo = 0;
 const server = createServer((req, res) => {
   const u = new URL(req.url, "http://x");
+  if (u.pathname.startsWith("/__wrap/")) { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); return res.end(WRAPS.get(u.pathname) || ""); }
   if (u.pathname === "/caller/manifest.json") { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(readFileSync(join(ROOT, "caller-manifest.json"))); }
   if (u.pathname.startsWith("/caller/")) { res.writeHead(404); return res.end(); }
   if (u.pathname.startsWith("/api/")) { res.writeHead(503, { "Content-Type": "application/json" }); return res.end("{\"error\":\"offline\"}"); }
@@ -26,49 +29,51 @@ const server = createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = "http://127.0.0.1:" + server.address().port;
+const showWrap = async (pg, html, opts) => { const k = "/__wrap/" + (++wrapNo); WRAPS.set(k, html); await pg.goto(BASE + k, opts); };
 
 const SHOTS = [
-  { id: "1-spielen", route: "play", h: "One Hundred and Eighty!", p: "Der Caller sagt jeden Wurf an – mit echter Studio-Stimme wie im TV.", live180: true },
+  { id: "1-spielen", route: "play", h: "One Hundred and Eighty!", p: "Der Caller sagt jeden Wurf an, mit echter Studio-Stimme wie im TV.", live180: true },
   { id: "2-checkout", route: "play", h: "Checkout direkt im Blick", p: "Restpunkte, Finish-Weg und 3-Dart-Average live am Board." },
-  { id: "3-statistik", route: "stats", h: "Statistik, die zählt", p: "3-Dart-Schnitt, Doppel-Quote, Verlauf und Trefferbild – alles lokal." },
+  { id: "3-statistik", route: "stats", h: "Statistik, die zählt", p: "3-Dart-Schnitt, Doppel-Quote, Verlauf und Trefferbild. Alles lokal." },
   { id: "4-training", route: "training", h: "Gezielt besser werden", p: "Trainingsplan für Doppel, Scoring und sichere Finishes." },
-  { id: "5-profil", route: "profile", light: true, h: "Dein Stil, deine Stimme", p: "Hell oder dunkel, eigene Stimme, kein Konto, keine Werbung." },
+  { id: "5-profil", route: "profile", h: "Dein Stil, deine Stimme", p: "Studio-Caller, Sprache und Profile. Kein Konto, keine Werbung." },
   { id: "6-start", route: "home", h: "Sofort am Oche", p: "Einmaliger Kauf im Play Store. Alle Funktionen frei, kein Abo." },
 ];
 
 // 390x740 Mobile-Viewport * 1.75 = 683x1295: gestochen scharf, echte Android-Proportionen.
 const wrap = (s) => `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;font-weight:100 900;src:url(${BASE}/fonts/inter-latin.woff2) format("woff2")}
 *{box-sizing:border-box}
-body{margin:0;width:1080px;height:1920px;background:#0c1712;color:#f3ecd9;overflow:hidden;position:relative;
-font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-.bg{position:absolute;inset:0;background:radial-gradient(ellipse 72% 48% at 50% 46%,#182c22 0%,#0c1712 74%)}
-.glow{position:absolute;inset:0;background:radial-gradient(ellipse 48% 36% at 50% 55%,rgba(201,171,114,.22),rgba(201,171,114,0) 70%)}
+body{margin:0;width:1080px;height:1920px;background:#141719;color:#f4f4f2;overflow:hidden;position:relative;
+font-family:Inter,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 72% 48% at 50% 46%,#24282b 0%,#141719 74%)}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 48% 36% at 50% 55%,rgba(201,67,67,.14),rgba(201,67,67,0) 70%)}
 .head{position:absolute;left:72px;right:72px;top:100px;text-align:center}
-.kicker{display:inline-flex;align-items:center;gap:14px;font-size:22px;font-weight:750;letter-spacing:.28em;text-transform:uppercase;color:#e6cc93;margin-bottom:20px}
-.kicker:before,.kicker:after{content:"";width:44px;height:2px;background:#c9ab72;opacity:.75}
-h1{font-size:70px;line-height:1.06;font-weight:800;margin:0 0 20px;letter-spacing:-.022em;color:#faf4e4;text-wrap:balance}
-p{font-size:31px;line-height:1.38;color:#e5decb;margin:0 auto;max-width:820px;text-wrap:balance}
+.kicker{display:inline-flex;align-items:center;gap:14px;font-size:22px;font-weight:750;letter-spacing:.28em;text-transform:uppercase;color:#e46a6a;margin-bottom:20px}
+.kicker:before,.kicker:after{content:"";width:44px;height:2px;background:#c94343;opacity:.75}
+h1{font-size:70px;line-height:1.06;font-weight:800;margin:0 0 20px;letter-spacing:-.022em;color:#f4f4f2;text-wrap:balance}
+p{font-size:31px;line-height:1.38;color:#b9bdc0;margin:0 auto;max-width:820px;text-wrap:balance}
 .stage{position:absolute;left:50%;transform:translateX(-50%);top:510px;width:1460px;height:1460px;opacity:.14;filter:saturate(.85)}
 .floor{position:absolute;left:50%;transform:translateX(-50%);top:1765px;width:860px;height:140px;border-radius:50%;
 background:radial-gradient(ellipse at center,rgba(0,0,0,.78),rgba(0,0,0,0) 68%)}
 .phone{position:absolute;left:50%;transform:translateX(-50%);top:434px;width:699px;height:1311px;border-radius:60px;padding:8px;
-background:linear-gradient(150deg,#7a705e 0%,#2a2c27 28%,#4e4a41 52%,#15181a 78%,#454036 100%);
-box-shadow:0 60px 120px rgba(0,0,0,.8),0 0 0 2.5px rgba(230,204,147,.75),inset 0 2px 2px rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.6)}
-.phone:before,.phone:after{content:"";position:absolute;right:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#958b78,#3a3830)}
+background:linear-gradient(150deg,#6b7075 0%,#2a2d30 28%,#4a4e52 52%,#15181a 78%,#3f4347 100%);
+box-shadow:0 60px 120px rgba(0,0,0,.8),0 0 0 2.5px rgba(255,255,255,.16),inset 0 2px 2px rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.6)}
+.phone:before,.phone:after{content:"";position:absolute;right:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#8d9297,#3a3d40)}
 .phone:before{top:250px;height:74px}.phone:after{top:350px;height:74px}
-.btn{position:absolute;left:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#3a3830,#958b78);top:210px;height:120px}
-.screen{width:683px;height:1295px;border-radius:53px;overflow:hidden;background:${s.light ? "#f4efe2" : "#0c1712"};position:relative}
+.btn{position:absolute;left:-4px;width:4px;border-radius:3px;background:linear-gradient(90deg,#3a3d40,#8d9297);top:210px;height:120px}
+.screen{width:683px;height:1295px;border-radius:53px;overflow:hidden;background:${s.light ? "#141719" : "#141719"};position:relative}
 .screen:before{content:"";position:absolute;left:50%;top:16px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;
 background:#000;box-shadow:inset 0 0 0 3px #14181a,0 0 0 1px rgba(255,255,255,.1);z-index:5}
 .glass{position:absolute;inset:0;border-radius:53px;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 28%)}
-iframe{display:block;width:390px;height:740px;border:0;transform:scale(1.75);transform-origin:0 0;background:${s.light ? "#f4efe2" : "#0c1712"}}
+iframe{display:block;width:390px;height:740px;border:0;transform:scale(1.75);transform-origin:0 0;background:${s.light ? "#141719" : "#141719"}}
 </style></head><body>
 <div class="bg"></div><img class="stage" src="${BASE}/icons/board-stage.png" alt=""><div class="glow"></div><div class="floor"></div>
 <div class="head"><div class="kicker">DartPro</div><h1>${s.h}</h1><p>${s.p}</p></div>
 <div class="phone"><div class="btn"></div><div class="screen"><iframe src="${BASE}/?theme=${s.light ? "light" : "dark"}#/${s.route}"></iframe><div class="glass"></div></div></div>
 </body></html>`;
 
-const browser = await chromium.launch({ args: ["--mute-audio"] });
+const browser = await chromium.launch({ args: ["--mute-audio"], ...(process.env.DARTPRO_BROWSER === "chromium" ? {} : { channel: "chrome" }) });
 const ctx = await browser.newContext({ deviceScaleFactor: 1 });
 await ctx.addInitScript(() => {
   window.__DARTPRO_STUMM = true;
@@ -112,7 +117,8 @@ if (await leonCard.getByRole("button", { name: "aktiv setzen" }).count()) {
 console.log("Profile angelegt: Leon (aktiv), Mara");
 
 const startGame = async (names, mode = "501", firstTo = 1) => {
-  await prep.goto(BASE + "/#/play", { waitUntil: "domcontentloaded" });
+  // KAY 13.12.: #/play/neu oeffnet das Setup auch bei laufendem Spiel
+  await prep.goto(BASE + "/#/play/neu", { waitUntil: "domcontentloaded" });
   await sleep(650);
   if (!(await prep.locator("input[data-pi]:visible").count())) {
     await prep.getByRole("button", { name: "Neues Spiel" }).first().click().catch(() => {});
@@ -120,7 +126,8 @@ const startGame = async (names, mode = "501", firstTo = 1) => {
   }
   await prep.waitForSelector("input[data-pi]:visible", { timeout: 15000 });
   await prep.locator(".chip", { hasText: new RegExp("^" + mode + "$") }).first().click();
-  await prep.locator(".chip", { hasText: new RegExp("^First to " + firstTo + "$") }).first().click().catch(() => {});
+  // First to: Zahlen-Chips direkt nach dem Label "Legs ... (First to)"
+  await prep.evaluate((ft) => { const lab = [...document.querySelectorAll(".setup-card .small.muted")].find(e => /First to/i.test(e.textContent)); const row = lab && lab.nextElementSibling; const c = row && [...row.querySelectorAll(".chip")].find(b => b.textContent.trim() === String(ft)); c && c.click(); }, firstTo);
   if (names.length > 1 && (await prep.locator("input[data-pi]:visible").count()) < names.length) {
     await prep.locator(".chip", { hasText: /^2$/ }).first().click().catch(() => {});
     await sleep(250);
@@ -202,7 +209,7 @@ async function shot(s) {
   console.log("START", s.id);
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 1080, height: 1920 });
-  await page.setContent(wrap(s), { waitUntil: "domcontentloaded" });
+  await showWrap(page, wrap(s), { waitUntil: "domcontentloaded" });
   await page.waitForSelector("iframe", { timeout: 10000 });
   await sleep(1000);
   const f = page.frames().find(fr => fr.url().startsWith(BASE)) || page.frames().find(fr => fr !== page.mainFrame());
@@ -258,15 +265,16 @@ if (ONLY) { await browser.close(); process.exit(0); }
 {
   const hp = await ctx.newPage();
   await hp.setViewportSize({ width: 460, height: 870 });
-  await hp.setContent(`<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
-  *{box-sizing:border-box}
+  await showWrap(hp, `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+  @font-face{font-family:Inter;font-weight:100 900;src:url(${BASE}/fonts/inter-latin.woff2) format("woff2")}
+*{box-sizing:border-box}
   html,body{margin:0;width:460px;height:870px;background:transparent;overflow:hidden;display:grid;place-items:center}
   .phone{width:410px;height:820px;border-radius:46px;padding:7px;position:relative;
-  background:linear-gradient(150deg,#7a705e 0%,#2a2c27 28%,#4e4a41 52%,#15181a 78%,#454036 100%);
-  box-shadow:0 24px 44px rgba(0,0,0,.65),0 0 0 2px rgba(230,204,147,.7),inset 0 2px 2px rgba(255,255,255,.3)}
-  .sc{width:396px;height:806px;border-radius:40px;overflow:hidden;background:#0c1712;position:relative}
+  background:linear-gradient(150deg,#6b7075 0%,#2a2d30 28%,#4a4e52 52%,#15181a 78%,#3f4347 100%);
+  box-shadow:0 24px 44px rgba(0,0,0,.65),0 0 0 2px rgba(255,255,255,.16),inset 0 2px 2px rgba(255,255,255,.3)}
+  .sc{width:396px;height:806px;border-radius:40px;overflow:hidden;background:#141719;position:relative}
   .sc:before{content:"";position:absolute;left:50%;top:11px;transform:translateX(-50%);width:13px;height:13px;border-radius:50%;background:#000;z-index:5}
-  iframe{display:block;width:390px;height:794px;border:0;transform:scale(1.015);transform-origin:0 0;background:#0c1712}
+  iframe{display:block;width:390px;height:794px;border:0;transform:scale(1.015);transform-origin:0 0;background:#141719}
   </style></head><body>
   <div class="phone"><div class="sc"><iframe src="${BASE}/?theme=dark#/play"></iframe></div></div>
   </body></html>`, { waitUntil: "domcontentloaded" });
@@ -280,28 +288,29 @@ if (ONLY) { await browser.close(); process.exit(0); }
 {
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 1024, height: 500 });
-  await page.setContent(`<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
-  *{box-sizing:border-box}
-  body{margin:0;width:1024px;height:500px;overflow:hidden;background:#0c1712;color:#f3ecd9;
-  font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;position:relative}
-  .bg{position:absolute;inset:0;background:radial-gradient(ellipse 64% 105% at 75% 50%,#1d372a 0%,#0c1712 72%)}
-  .glow{position:absolute;inset:0;background:radial-gradient(circle 280px at 74% 52%,rgba(201,171,114,.18),rgba(201,171,114,0) 72%)}
+  await showWrap(page, `<!doctype html><html lang="de"><head><meta charset="utf-8"><style>
+  @font-face{font-family:Inter;font-weight:100 900;src:url(${BASE}/fonts/inter-latin.woff2) format("woff2")}
+*{box-sizing:border-box}
+  body{margin:0;width:1024px;height:500px;overflow:hidden;background:#141719;color:#f4f4f2;
+  font-family:Inter,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;position:relative}
+  .bg{position:absolute;inset:0;background:radial-gradient(ellipse 64% 105% at 75% 50%,#26292c 0%,#141719 72%)}
+  .glow{position:absolute;inset:0;background:radial-gradient(circle 280px at 74% 52%,rgba(201,67,67,.12),rgba(201,67,67,0) 72%)}
   .board{position:absolute;right:-170px;top:-115px;width:730px;height:730px;opacity:.14;filter:saturate(.9)}
-  .b{position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#9e7f47,#f0d79d,#9e7f47)}
+  .b{position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#c94343,#e46a6a,#c94343)}
   .l{position:absolute;left:54px;top:66px;width:438px}
   .brandrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
   .brandrow img{width:40px;height:40px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
-  .k{font-size:16px;font-weight:800;letter-spacing:.24em;color:#e6cc93;text-transform:uppercase}
-  h1{font-size:54px;line-height:1.04;margin:0 0 16px;font-weight:800;letter-spacing:-.025em;color:#fbf6e7}
-  p{font-size:20px;line-height:1.42;color:#dfd8c5;margin:0 0 26px}
-  .chip{display:inline-block;padding:11px 18px;border-radius:999px;background:linear-gradient(180deg,#ebd094,#c9ab72);color:#19160e;font-size:15.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .k{font-size:16px;font-weight:800;letter-spacing:.24em;color:#e46a6a;text-transform:uppercase}
+  h1{font-size:54px;line-height:1.04;margin:0 0 16px;font-weight:800;letter-spacing:-.025em;color:#f4f4f2}
+  p{font-size:20px;line-height:1.42;color:#b9bdc0;margin:0 0 26px}
+  .chip{display:inline-block;padding:11px 18px;border-radius:999px;background:#f4f4f2;color:#141719;font-size:15.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.4)}
   /* Zwei vollstaendige Handys mit echtem 390x740 Viewport (scale 0.54 -> 211x400 + 12px Rahmen = 223x412) */
   .ph{position:absolute;width:225px;height:414px;border-radius:28px;padding:7px;
-  background:linear-gradient(150deg,#7a705e,#2a2c27 30%,#15181a 75%,#454036);
-  box-shadow:0 24px 50px rgba(0,0,0,.78),0 0 0 1.5px rgba(230,204,147,.6),inset 0 1px 1px rgba(255,255,255,.3)}
-  .sc{width:211px;height:400px;border-radius:22px;overflow:hidden;background:#0c1712;position:relative}
+  background:linear-gradient(150deg,#6b7075,#2a2d30 30%,#15181a 75%,#3f4347);
+  box-shadow:0 24px 50px rgba(0,0,0,.78),0 0 0 1.5px rgba(255,255,255,.16),inset 0 1px 1px rgba(255,255,255,.3)}
+  .sc{width:211px;height:400px;border-radius:22px;overflow:hidden;background:#141719;position:relative}
   .sc:before{content:"";position:absolute;left:50%;top:6px;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#000;z-index:5}
-  iframe{display:block;width:390px;height:740px;border:0;transform:scale(.541);transform-origin:0 0;background:#0c1712}
+  iframe{display:block;width:390px;height:740px;border:0;transform:scale(.541);transform-origin:0 0;background:#141719}
   #a{right:262px;top:36px;transform:rotate(-3.5deg);z-index:2}
   #b{right:34px;top:52px;transform:rotate(3.5deg);z-index:1}
   </style></head><body>
