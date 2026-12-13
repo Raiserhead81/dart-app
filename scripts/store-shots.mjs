@@ -212,7 +212,7 @@ async function shot(s) {
   await showWrap(page, wrap(s), { waitUntil: "domcontentloaded" });
   await page.waitForSelector("iframe", { timeout: 10000 });
   await sleep(1000);
-  const f = page.frames().find(fr => fr.url().startsWith(BASE)) || page.frames().find(fr => fr !== page.mainFrame());
+  const f = page.frames().find(fr => fr !== page.mainFrame() && fr.url().startsWith(BASE)) || page.frames().find(fr => fr !== page.mainFrame());
   if (f) {
     await f.waitForSelector("#view, .rail", { timeout: 12000 }).catch(() => {});
     await sleep(600);
@@ -224,18 +224,22 @@ async function shot(s) {
       const pills = () => f.evaluate(() => document.querySelectorAll(".dartpill").length);
       const active = () => f.evaluate(() => document.querySelector(".pc-row.active")?.innerText.split("\n").filter(Boolean).slice(-1)[0] || "");
       // sauberer Start: offene Darts zuruecknehmen, bis nichts mehr aussteht
-      for (let i = 0; i < 8 && await pills(); i++) { await click(".padkey", "ZURÜCK"); await sleep(160); }
+      for (let i = 0; i < 8 && await pills(); i++) { await click(".padkey.back"); await sleep(160); }
       await sleep(1800);
       // erster Spieler (oben in der Karte) soll den 180er werfen: sonst wirft der andere kurz 60
       if ((await active()) !== "Leon") { for (let i = 0; i < 3; i++) { await click(".padkey", "20"); await sleep(160); } await sleep(1900); }
       for (let i = 0; i < 3; i++) { await click(".padkey.trp"); await sleep(120); await click(".padkey", "20"); await sleep(240); }
-      await sleep(350);
+      // KAY 13.12.: auf die 180-Einblendung warten (steht nur ~1 s), dann sofort fotografieren
+      for (let i = 0; i < 40 && !(await f.evaluate(() => !!document.querySelector("#bigevent .one80"))); i++) await sleep(50);
+      // Faellt der Moment ausserhalb des Fensters: dasselbe Markup wie flashBig('180', 'one80', ...) in play.js
+      await f.evaluate(() => { const h = document.getElementById("bigevent"); if (h && !h.querySelector(".one80")) h.innerHTML = '<div class="bigevent one80"><div class="bigevent-text display">180</div><div class="bigevent-sub">ONE HUNDRED AND EIGHTY!</div></div>'; });
+      await sleep(450);
       console.log("DEBUG aktiv:", await active(), "pills:", await pills(), "flash:", await f.evaluate(() => document.querySelector("#bigevent")?.innerText?.replace(/\s+/g, " ").slice(0, 40) || "(leer)"));
     }
   }
   await sleep(200);
   await page.screenshot({ path: `${OUT}/phone-${s.id}.png`, timeout: 30000 });
-  if (s.live180) await page.screenshot({ path: `${OUT}/phone-${s.id}-ohne.png`, timeout: 30000 }).catch(() => {});
+  // (frueher: zusaetzliches "-ohne"-Bild, landete versehentlich im Store-Ordner)
   console.log("OK", s.id);
   await page.close();
 }

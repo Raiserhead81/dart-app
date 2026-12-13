@@ -12,6 +12,7 @@ import { buildX01GameRecord } from '/js/core/result.js';
 import { makeThrow } from '/js/core/segments.js';
 import { checkoutAlternatives, suggestCheckout } from '/js/core/checkout.js';
 import { addGame } from '/js/core/storage.js';
+import { computePlayerStats } from '/js/core/stats.js';
 import { buildBoard, buildHeatmap } from '/js/board.js';
 import { el, icon, toast, uid } from '/js/util.js';
 import { getAuth } from '/js/api.js';
@@ -29,7 +30,7 @@ import { lerneAusKorrektur } from '/js/core/camera-engine.js';
 
 const STARTS = [101, 170, 301, 501, 701, 1001];
 const restTickMemo = {}; // letzter Rest je Spieler — fuer den Score-Tick beim Wechsel
-export const PLAYER_COLORS = ['#ff7f2a', '#ff4757', '#2dd4bf', '#a78bfa'];
+export const PLAYER_COLORS = ['#c94343', '#f4f4f2', '#5aa9c9', '#a58bd6']; // KAY 13.12.: DartsWorld-ruhig (Rot, Weiss, Stahlblau, Flieder)
 
 function buzz(pattern) {
   try { navigator.vibrate && navigator.vibrate(pattern); } catch (e) { /* egal */ }
@@ -644,7 +645,15 @@ function paintMiniboard(view, session) {
     el('div', { class: 'mb-cap' },
       el('span', { class: 'mb-name' }, st.players[i].name),
       // KAY 10.12.: Match-Average gross ueber dem Trefferbild (ganze Partie, alle Legs)
-      el('div', { class: 'mb-avg' + (avg == null ? ' empty' : '') }, el('b', { class: 'num' }, f(avg)), el('span', {}, L('Ø pro 3 Darts im ganzen Spiel', 'Match 3-dart avg'))),
+      // KAY 13.12.: vor dem ersten Wurf statt leerem "-" den bisherigen Schnitt als Ziel zeigen
+      (() => {
+        if (avg != null) return el('div', { class: 'mb-avg' }, el('b', { class: 'num' }, f(avg)), el('span', {}, L('Ø pro 3 Darts im ganzen Spiel', 'Match 3-dart avg')));
+        let prev = null;
+        try { const ps = computePlayerStats(store.state.games || [], st.players[i].name); prev = ps && ps.avg3 != null ? ps.avg3 : null; } catch (e) { prev = null; }
+        return prev != null
+          ? el('div', { class: 'mb-avg pre' }, el('b', { class: 'num' }, fmtDec(prev)), el('span', {}, L('Dein Ø bisher. Schlag ihn!', 'Your avg so far. Beat it!')))
+          : el('div', { class: 'mb-avg pre' }, el('b', {}, L('Los geht\'s', 'Game on')), el('span', {}, L('Dein erster Schnitt entsteht ab dem ersten Wurf', 'Your average starts with the first dart')));
+      })(),
       el('span', { class: 'mb-sub num' }, total ? L(`Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}`, `This match · ${total} ${total === 1 ? 'dart' : 'darts'}`) : L('Trefferbild entsteht beim Werfen', 'Hit map builds as you throw')),
       statGrid(st, i))
   );

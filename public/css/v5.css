@@ -386,3 +386,17 @@ html .view-game .kpi.tr-focus .small { margin-top: 6px; }
 html .view-game .tr-darts { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
 html .view-game .boardwrap { display: flex; justify-content: center; width: 100%; overflow: hidden; }
 html .view-game .boardwrap svg.dartboard { width: 100% !important; max-width: min(100%, calc(100dvh - 330px), 520px); height: auto !important; display: block; }
+
+/* Vor dem ersten Wurf: bisheriger Schnitt als Ziel; Kopfzeile kuerzt statt unter die Symbole zu laufen */
+html .view-game .mb-avg.pre b { color: var(--muted) !important; }
+html .view-game .gtop .glabel { overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important; letter-spacing: .08em !important; }
+
+/* Momente (180, Game Shot, Bust) im DartsWorld-Look (KAY 13.12.) */
+html .bigevent { background: radial-gradient(60% 45% at 50% 48%, rgba(201,67,67,.20), transparent 70%), rgba(12,13,15,.95) !important; }
+html .bigevent-text { font-size: 104px !important; letter-spacing: -.04em; line-height: .95; color: var(--ink) !important; }
+html .bigevent.one80 .bigevent-text { font-size: 148px !important; color: #fff !important; text-shadow: 0 0 40px rgba(201,67,67,.55), 0 6px 0 var(--v-red); }
+html .bigevent.one80 .bigevent-sub { color: #e46a6a !important; font-size: 16px !important; letter-spacing: .2em; }
+html .bigevent.gameshot .bigevent-text { font-size: 72px !important; }
+html .bigevent.bust .bigevent-text { color: #e46a6a !important; }
+html .bigevent.hundreds .bigevent-text { font-size: 120px !important; }
+html .bigevent-sub { color: var(--muted) !important; }
