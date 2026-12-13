@@ -320,7 +320,7 @@ function renderSetup(view) {
   const paintSum = () => {
     const parts = sel.mode === 'x01'
       ? [String(sel.start), sel.doubleOut ? 'Double Out' : 'Single Out', sel.doubleIn ? 'Double In' : null,
-        'First to ' + sel.firstTo, sel.setsTo ? 'Best of ' + sel.setsTo + ' Sets' : null]
+        sel.setsTo ? L('Best of ' + sel.setsTo + ' Sätze, je FT' + sel.firstTo, 'Best of ' + sel.setsTo + ' sets, FT' + sel.firstTo) : 'First to ' + sel.firstTo]
       : [MODE_LBL[sel.mode] || sel.mode];
     const n = sel.count || 1;
     parts.push(n === 1 ? L('1 Spieler', '1 player') : n + L(' Spieler', ' players'));
