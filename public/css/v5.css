@@ -733,3 +733,44 @@ html .stats-leer { margin: 24px 0 0 !important; padding-top: 16px; border-top: 1
 /* Wochenplan-Start: zweizeilig sauber statt Umbruch mitten im Satz (Handy 360dp) */
 html .plan-start-l { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
 html .plan-start-l small { font-size: 12px; font-weight: 600; opacity: .7; }
+
+/* ---------- Runde 3 (13.12.) ---------- */
+/* Killer-Feldwahl: Kopf, Spieler-Chips, Scheibe mit freien Feldern, Regel, Tasten unten */
+html .view-game.kwahl { display: flex !important; flex-direction: column !important; min-height: 100dvh !important; gap: 0 !important; }
+html .kwahl .kw-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; margin: 8px 0 14px; }
+html .kwahl .kw-kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+html .kwahl .kw-name { font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .kwahl .kw-sub { font-size: 13.5px; color: var(--muted); }
+html .kwahl .kw-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+html .kwahl .kw-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 13px; color: var(--muted); max-width: 100%; }
+html .kwahl .kw-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16ch; }
+html .kwahl .kw-chip b { font-weight: 800; color: var(--muted); }
+html .kwahl .kw-chip.fix b { color: var(--ink); }
+html .kwahl .kw-chip.on { border-color: var(--ink); color: var(--ink); }
+html .kwahl .kw-chip.on b { color: var(--ink); }
+html .kwahl .kw-board { flex: 1 1 auto !important; display: flex !important; align-items: center !important; justify-content: center !important; min-height: 0; padding: 8px 0; }
+html .kwahl .kw-board svg.dartboard { max-width: min(100%, calc(100dvh - 430px), 480px) !important; }
+html .kwahl .kw-regel { margin: 0 0 12px !important; text-align: center; font-size: 13px; line-height: 1.45; color: var(--muted); }
+html .kwahl .padgrid7.wahl { flex: 0 0 auto; }
+
+/* Setup: 5 Spielmodi ohne Waise, oben 3, unten 2 breitere */
+html .view-setup .setup-card .row.seg3:has(> .chip:nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+html .view-setup .setup-card .row.seg3:has(> .chip:nth-child(5):last-child) > .chip { grid-column: span 2; }
+html .view-setup .setup-card .row.seg3:has(> .chip:nth-child(5):last-child) > .chip:nth-child(n+4) { grid-column: span 3; }
+
+/* Profil: gewaehlte Caller-Stimme als Radio mit weissem Rand */
+html #voicesets .list .listitem > .chip.opt { position: relative; padding-left: 44px !important; min-height: 52px; border: 1px solid var(--line) !important; background: var(--card) !important; color: var(--ink) !important; }
+html #voicesets .list .listitem > .chip.opt::before { content: ''; position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; border: 2px solid #6b7176; box-sizing: border-box; }
+html #voicesets .list .listitem > .chip.opt.on { border-color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--ink); }
+html #voicesets .list .listitem > .chip.opt.on::before { border-color: var(--ink); background: radial-gradient(circle, var(--ink) 0 4.5px, transparent 5.5px); }
+html .kwahl .padgrid7.wahl .padkey { height: 88px !important; }
+html .kwahl .kw-name { font-size: 40px; }
+html .kwahl .kw-head { margin: 12px 0 16px; }
+html .kwahl .kw-board svg.dartboard { max-width: min(100%, calc(100dvh - 440px), 480px) !important; }
+/* Schmale Handys (um 360 px): nichts bricht um, nichts stoesst an */
+@media (max-width: 380px) {
+  html .padgrid7 .padkey.bullkey.txt, html .view-game .padgrid7.wahl .padkey.bullkey.txt { font-size: 12.5px !important; letter-spacing: 0 !important; }
+  html .home-drill { gap: 10px !important; padding-right: 12px !important; }
+  html .home-drill .hd-text b { font-size: 15px !important; letter-spacing: -.01em; }
+  html .home-drill .hd-go { min-width: 0 !important; padding: 0 10px !important; font-size: 13px !important; }
+}

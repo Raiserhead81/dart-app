@@ -12,14 +12,14 @@ function avgLevels() {
 }
 
 export function avgToLevel(avg) {
-  if (avg == null) return { label: '—', note: L('noch keine Daten', 'No data yet'), next: 40 };
+  if (avg == null) return { label: L('Offen', 'Open'), note: L('noch keine Daten', 'No data yet'), next: 40 };
   for (const l of avgLevels()) if (avg >= l.min) return { ...l, value: avg };
   return { label: L('Anfänger', 'Beginner'), note: L('Basis steht', 'Building the basics'), next: 40, value: avg };
 }
 
 // Checkout-%-Ziele pro Level
 export function checkoutToLevel(pct) {
-  if (pct == null) return { label: '—', next: 25 };
+  if (pct == null) return { label: L('Offen', 'Open'), next: 25 };
   if (pct >= 50) return { label: L('Sehr gut', 'Very Good'), note: L('50%+ heißt: Legs laufen dir zu', '50%+ means legs fall your way'), next: 60, value: pct };
   if (pct >= 35) return { label: L('Gut', 'Good'), note: L('solide im Finish', 'Solid on the finish'), next: 50, value: pct };
   if (pct >= 25) return { label: 'OK', note: L('Ausbaufähig', 'Room to grow'), next: 35, value: pct };
@@ -28,7 +28,7 @@ export function checkoutToLevel(pct) {
 
 // Doppel-%-Ziele
 export function doublesToLevel(pct) {
-  if (pct == null) return { label: '—', next: 20 };
+  if (pct == null) return { label: L('Offen', 'Open'), next: 20 };
   if (pct >= 40) return { label: L('Sehr gut', 'Very Good'), next: 50, value: pct };
   if (pct >= 30) return { label: L('Gut', 'Good'), next: 40, value: pct };
   if (pct >= 20) return { label: 'OK', next: 30, value: pct };
@@ -37,7 +37,7 @@ export function doublesToLevel(pct) {
 
 // T20-%-Ziele
 export function t20ToLevel(pct) {
-  if (pct == null) return { label: '—', next: 8 };
+  if (pct == null) return { label: L('Offen', 'Open'), next: 8 };
   if (pct >= 15) return { label: L('Sehr gut', 'Very Good'), note: L('konstantes Triple-Hitting', 'Consistent treble hitting'), next: 20, value: pct };
   if (pct >= 12) return { label: L('Gut', 'Good'), note: L('über Club-Durchschnitt', 'Above club average'), next: 15, value: pct };
   if (pct >= 8) return { label: 'OK', note: L('Basis da', 'Good foundation'), next: 12, value: pct };
@@ -46,7 +46,7 @@ export function t20ToLevel(pct) {
 
 // First-9-Ziel: 2 Punkte unter dem Schnitt ist ein guter Einstieg
 export function first9Verdict(avg, first9) {
-  if (avg == null || first9 == null) return { label: '—' };
+  if (avg == null || first9 == null) return { label: L('Offen', 'Open') };
   const diff = Math.round((avg - first9) * 10) / 10;
   if (diff > 5) return { label: L('Langsamer Starter', 'Slow Starter'), note: L(`${diff} Pkt unter Schnitt`, `${diff} pts below avg`), target: Math.round(avg) };
   if (diff < -3) return { label: L('Starker Einstieg', 'Fast Starter'), note: L('du startest besser als dein Schnitt', 'You open stronger than your avg'), target: Math.round(avg) };

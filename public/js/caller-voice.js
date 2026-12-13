@@ -42,7 +42,7 @@ export async function loadCallerManifest() {
     } catch (e) { /* offline */ }
     manifest = manifest || { sets: [{ id: 'edge', label: L('Caller (Standard)', 'Caller (Default)'), provider: 'edge', full: true }] };
     if (!manifest.sets.some(s => s.id === DEVICE_SET)) {
-      manifest.sets.push({ id: DEVICE_SET, label: L('Gerätstimme', 'Device Voice'), provider: 'device', full: true });
+      manifest.sets.push({ id: DEVICE_SET, label: L('Gerätestimme', 'Device Voice'), provider: 'device', full: true });
     }
   }
   // STIMM-MIGRATION (Kay-Hard-Stopp): gespeichertes voiceSet zeigt auf ein UNVOLLSTÄNDIGES

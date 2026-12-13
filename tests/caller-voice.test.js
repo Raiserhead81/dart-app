@@ -151,7 +151,7 @@ describe('Caller-Voice: Zahlen + Momente (KAY 04.12.)', () => {
     const m = await loadModule();
     const mf = await m.loadCallerManifest();
     expect(mf.sets.map(s => s.id)).toContain('device');
-    expect(mf.sets[mf.sets.length - 1].label).toBe('Gerätstimme');
+    expect(mf.sets[mf.sets.length - 1].label).toBe('Gerätestimme');
     delete globalThis.fetch;
   });
 });

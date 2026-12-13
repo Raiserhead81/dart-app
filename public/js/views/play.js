@@ -1233,17 +1233,32 @@ function renderKillerGame(view) {
   view.append(top);
 
   if (st.phase === 'wahl') {
-    const zeilen = st.players.map((pl, i) => el('tr', { class: 'ck-row' },
-      el('td', { class: 'ck-num' + (i === st.wahlIdx ? ' on' : '') }, pl.name),
-      el('td', { class: 'ck-pts num' }, st.felder[i] != null ? feldLabel(st.felder[i]) : '-')));
-    view.append(el('div', { class: 'ck-table' },
-      el('table', { class: 'ck-tbl' },
-        el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, L('Spieler', 'Player')), el('th', { class: 'ck-name' }, L('Feld', 'Target')))),
-        el('tbody', {}, ...zeilen))));
+    // 13.12.: Feld-Wahl komponiert statt leerer Riesenkarte: wer waehlt, wer hat was, Scheibe mit den freien Feldern, Regel in zwei Zeilen
     view.classList.add('kwahl');
-    const wahlFocus = gFocus({ kicker: L('Feld-Wahl', 'Pick target'), big: st.players[st.wahlIdx].name, sub: L('wählt ein Feld. Vergebene Felder sind gesperrt.', 'picks a target. Taken numbers are locked.') });
-    wahlFocus.classList.add('nodarts');
-    view.append(wahlFocus);
+    const waehle = (f) => {
+      const ev = killerChooseField(st, f);
+      if (ev.type === 'taken') { toast(L('Feld vergeben', 'Target already taken')); return; }
+      buzz(HAPTIC.tap);
+      store.save();
+      renderKillerGame(document.getElementById('view'));
+    };
+    const frei = KILLER_FIELDS.filter(f => !st.felder.includes(f));
+    view.append(
+      el('div', { class: 'kw-head' },
+        el('span', { class: 'kw-kicker' }, L('Feld-Wahl ' + (st.wahlIdx + 1) + ' von ' + st.players.length, 'Pick ' + (st.wahlIdx + 1) + ' of ' + st.players.length)),
+        el('b', { class: 'kw-name' }, st.players[st.wahlIdx].name),
+        el('span', { class: 'kw-sub' }, L('wählt ein Feld. Helle Felder sind frei.', 'picks a target. Bright numbers are free.'))),
+      el('div', { class: 'kw-chips' }, ...st.players.map((pl, i) => el('span', { class: 'kw-chip' + (i === st.wahlIdx ? ' on' : '') + (st.felder[i] != null ? ' fix' : '') },
+        el('span', { class: 'kw-chip-name' }, pl.name),
+        el('b', { class: 'num' }, st.felder[i] != null ? feldLabel(st.felder[i]) : (i === st.wahlIdx ? L('wählt', 'picking') : L('offen', 'open')))))));
+    const wb = el('div', { class: 'boardwrap kw-board' });
+    wb.append(buildBoard({
+      onThrow: (seg) => { const f = (seg.kind === 'bull' || seg.kind === 'outer') ? 25 : seg.number; if (KILLER_FIELDS.includes(f)) waehle(f); },
+      highlight: frei.flatMap(f => f === 25 ? ['25', '50'] : ['' + f, 'D' + f, 'T' + f])
+    }));
+    view.append(wb, el('p', { class: 'kw-regel' },
+      L('Triff dein Feld dreimal, dann bist du Killer. Als Killer nimmst du den anderen auf ihrem Feld die Leben.',
+        'Hit your number three times to become a Killer. As a Killer you take lives on the other players\' numbers.')));
     const wahl = el('div', { class: 'padgrid7 wahl' });
     for (const f of KILLER_FIELDS) {
       const vergeben = st.felder.includes(f);
@@ -1251,13 +1266,7 @@ function renderKillerGame(view) {
         class: 'padkey num' + (f === 25 ? ' bullkey txt' : '') + (vergeben ? ' dead' : ''),
         style: vergeben ? 'opacity:.3' : '',
         disabled: vergeben ? '' : null,
-        onclick: () => {
-          const ev = killerChooseField(st, f);
-          if (ev.type === 'taken') { toast(L('Feld vergeben', 'Target already taken')); return; }
-          buzz(HAPTIC.tap);
-          store.save();
-          renderKillerGame(document.getElementById('view'));
-        }
+        onclick: () => waehle(f)
       }, feldLabel(f)));
     }
     view.append(wahl);

@@ -214,7 +214,7 @@ export function renderProfile(view) {
       tgl('applause', L('Applaus bei Game Shot', 'Crowd applause on Game Shot'), L('Publikums-Beifall wie im TV', 'TV-style crowd cheer'))
     ),
     voicesets,
-    el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:4px;margin-top:12px' }, el('span', {}, L('Gerätstimme (nur bei Set „Gerätstimme“)', 'Device voice (only when "Device Voice" is selected)')), voiceSelect),
+    el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:4px;margin-top:12px' }, el('span', {}, L('Gerätestimme (nur bei Set „Gerätestimme“)', 'Device voice (only when "Device Voice" is selected)')), voiceSelect),
     el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:6px;margin-top:12px' }, tempoLabel,
       el('input', {
         type: 'range', min: '0.8', max: '1.4', step: '0.05', value: caller.rate ?? 1, style: 'width:100%;accent-color:#f4f4f2',
@@ -242,13 +242,16 @@ export function renderProfile(view) {
       : (mf.sets || []).filter(s => s.full === false && !/kay-gemma|plan-upgrade/i.test(String(s.id) + ' ' + String(s.label)));
     const voll = el('div', { class: 'list' });
     voicesets.append(blockTitel(L('Stimme', 'Voice')), voll);
+    // gewaehlte Stimme: gespeicherte, sonst Standard, sonst die erste der Liste (damit immer genau eine markiert ist)
+    const gewaehlt = [caller.voiceSet, 'elevenlabs-brian'].find(id => full.some(s => s.id === id)) || (full[0] && full[0].id);
     for (const s of full) {
       const tags = [s.complete === false ? L('läuft noch ein', 'loading') : '', s.provider === 'elevenlabs' ? 'Premium' : ''].filter(Boolean).join(' · ');
       voll.append(el('div', { class: 'listitem' },
         el('button', {
-          class: 'chip opt' + ((caller.voiceSet || 'elevenlabs-brian') === s.id ? ' on' : ''),
+          class: 'chip opt' + (gewaehlt === s.id ? ' on' : ''),
+          role: 'radio', 'aria-checked': gewaehlt === s.id ? 'true' : 'false',
           style: 'flex:1 1 auto;justify-content:flex-start;padding:6px 12px',
-          onclick: (e) => { caller.voiceSet = s.id; configureCaller(caller); store.save(); voicesets.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); e.currentTarget.classList.add('on'); }
+          onclick: (e) => { caller.voiceSet = s.id; configureCaller(caller); store.save(); voicesets.querySelectorAll('.chip.opt[role=radio]').forEach(c => { c.classList.remove('on'); c.setAttribute('aria-checked', 'false'); }); e.currentTarget.classList.add('on'); e.currentTarget.setAttribute('aria-checked', 'true'); }
         },
           el('span', {},
             el('span', { style: 'display:block' }, s.label),

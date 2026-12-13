@@ -8,7 +8,7 @@ describe('Benchmark-Einstufung', () => {
     expect(avgToLevel(65).label).toBe('Sehr gut');
     expect(avgToLevel(85).label).toBe('Profi-Niveau');
     expect(avgToLevel(45).next).toBe(60);
-    expect(avgToLevel(null).label).toBe('—');
+    expect(avgToLevel(null).label).toBe('Offen');
   });
 
   it('Checkout-Level mit naechstem Ziel', () => {
