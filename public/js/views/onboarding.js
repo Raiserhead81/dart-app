@@ -69,7 +69,7 @@ export function showOnboarding() {
     text.textContent = s.text;
     mockWrap.innerHTML = '';
     mockWrap.append(s.mock());
-    next.textContent = idx === total - 1 ? L("LOS GEHT'S", "LET'S PLAY") : L('WEITER', 'NEXT');
+    next.textContent = idx === total - 1 ? L("Los geht's", "Let's play") : L('Weiter', 'Next');
   }
 
   next.onclick = () => { idx === total - 1 ? finish() : (idx++, render()); };

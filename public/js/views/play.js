@@ -217,18 +217,19 @@ function renderSetup(view) {
 
   const outBtn = toggleChip('Double Out', true, v => sel.doubleOut = v);
   const inBtn = toggleChip('Double In', false, v => sel.doubleIn = v);
-  const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), L('Dartboard-Eingabe', 'Dartboard Input'));
-  const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), L('Kamera zählt selbst', 'Camera Auto-Score'));
+  const boardBtn = el('button', { class: 'chip opt', onclick: () => { sel.useBoard = !sel.useBoard; boardBtn.classList.toggle('on', sel.useBoard); } }, icon('i-target'), L('Dartboard', 'Dartboard'));
+  const camBtn = el('button', { class: 'chip opt', onclick: () => { sel.useCamera = !sel.useCamera; camBtn.classList.toggle('on', sel.useCamera); } }, icon('i-camera'), L('Kamera zählt', 'Camera scores'));
   const x01opts = el('div', { style: 'display:' + (sel.mode === 'x01' ? '' : 'none') },
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '2'), ' ' + L('Startpunktzahl', 'Starting Score')),
-    el('div', { class: 'row' }, ...startChips),
+    el('div', { class: 'row seg seg6' }, ...startChips),
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '3'), ' Match'),
-    el('div', { class: 'row' }, outBtn, inBtn),
+    el('div', { class: 'row seg seg2' }, outBtn, inBtn),
     ftLabel,
-    el('div', { class: 'row' }, ...ftChips),
+    el('div', { class: 'row seg seg4' }, ...ftChips),
     setsLabel,
-    el('div', { class: 'row' }, ...setChips),
-    el('div', { class: 'row' }, boardBtn, ...(isStore() ? [] : [camBtn]))
+    el('div', { class: 'row seg seg4' }, ...setChips),
+    el('div', { class: 'small muted mt', style: 'margin:0 0 6px' }, L('Eingabe', 'Input')),
+    el('div', { class: 'row seg seg2 optrow' }, boardBtn, ...(isStore() ? [] : [camBtn]))
   );
 
   const startBtn = el('button', {
@@ -280,7 +281,7 @@ function renderSetup(view) {
       // KAY 13.12.: aus "#/play/neu" heraus gestartet -> zurueck auf #/play, sonst zeigt der Router wieder das Setup
       if (location.hash !== '#/play') location.hash = '#/play'; else rerender();
     }
-  }, icon('i-plus'), L('Spiel starten', 'Start Match'));
+  }, icon('i-target'), L('Spiel starten', 'Start Match'));
 
   const warmLine = el('p', { class: 'setup-warmline', id: 'clipwarm' }, '');
   const ctaSum = el('div', { class: 'cta-sum num', 'aria-live': 'polite' });
@@ -303,10 +304,10 @@ function renderSetup(view) {
     openGamesPanel(),
     el('div', { class: 'setup-card' },
       el('div', { class: 'sect-head first' }, el('span', { class: 'snr' }, '1'), ' ' + L('Spielmodus', 'Game Mode')),
-      el('div', { class: 'row' }, ...modeChips),
+      el('div', { class: 'row seg seg3' }, ...modeChips),
       x01opts,
       el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, '4'), ' ' + L('Spieler', 'Players')),
-      el('div', { class: 'row' }, ...countChips),
+      el('div', { class: 'row seg seg4' }, ...countChips),
       friendRows,
       profileRows,
       ...nameRows
@@ -1180,7 +1181,7 @@ function showResultDialog(record, aborted) {
   view.className = 'view view-result';
   const winner = record.results?.find(r => r.won);
   const x01 = record.kind === 'x01';
-  const pct = (h, a) => a ? Math.round(h / a * 100) + ' %' : '-';
+  const pct = (h, a) => a ? Math.round(h / a * 100) + '%' : '-';
   const legs = x01 && record.results.length > 1 ? record.results.map(r => r.legsWon ?? 0).join(':') + L(' Legs', ' legs') : '';
   const sub = [record.label, legs].filter(Boolean).join(' · ');
   const hero = el('div', { class: 'res-hero' },
@@ -1233,13 +1234,17 @@ function renderKillerGame(view) {
 
   if (st.phase === 'wahl') {
     const zeilen = st.players.map((pl, i) => el('tr', { class: 'ck-row' },
-      el('td', { class: 'ck-num' + (i === st.wahlIdx ? ' on' : '') }, pl.name + (i === st.wahlIdx ? L(' wählt', ' picks') : '')),
+      el('td', { class: 'ck-num' + (i === st.wahlIdx ? ' on' : '') }, pl.name),
       el('td', { class: 'ck-pts num' }, st.felder[i] != null ? feldLabel(st.felder[i]) : '-')));
     view.append(el('div', { class: 'ck-table' },
       el('table', { class: 'ck-tbl' },
         el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, L('Spieler', 'Player')), el('th', { class: 'ck-name' }, L('Feld', 'Target')))),
         el('tbody', {}, ...zeilen))));
-    const wahl = el('div', { class: 'padgrid7 wahl', style: 'margin-top:12px' });
+    view.classList.add('kwahl');
+    const wahlFocus = gFocus({ kicker: L('Feld-Wahl', 'Pick target'), big: st.players[st.wahlIdx].name, sub: L('wählt ein Feld. Vergebene Felder sind gesperrt.', 'picks a target. Taken numbers are locked.') });
+    wahlFocus.classList.add('nodarts');
+    view.append(wahlFocus);
+    const wahl = el('div', { class: 'padgrid7 wahl' });
     for (const f of KILLER_FIELDS) {
       const vergeben = st.felder.includes(f);
       wahl.append(el('button', {
@@ -1256,18 +1261,17 @@ function renderKillerGame(view) {
       }, feldLabel(f)));
     }
     view.append(wahl);
-    view.append(el('div', { class: 'statusline killer-wahl' }, el('span', {}, el('b', {}, st.players[st.wahlIdx].name), L(' wählt sein Feld. Freie Felder sind aktiv.', ' picks a target. Open numbers are active.'))));
     return;
   }
 
   const zeilen = st.players.map((pl, i) => el('tr', { class: 'ck-row' + (st.lives[i] <= 0 ? ' dead' : '') },
     el('td', { class: 'ck-num' + (i === st.current && !st.finished ? ' on' : '') }, pl.name),
     el('td', { class: 'ck-pts num' }, feldLabel(st.felder[i])),
-    el('td', { class: 'ck-pts num' }, st.lives[i] + L(' Leben', ' lives')),
-    el('td', { class: 'ck-pts num' }, st.marks[i] >= 3 ? 'KILLER' : st.marks[i] > 0 ? '/'.repeat(st.marks[i]) : '')));
+    el('td', { class: 'ck-pts ck-lives', 'aria-label': st.lives[i] + L(' Leben', ' lives') }, ...Array.from({ length: Math.max(3, st.lives[i]) }, (_, k) => el('i', { class: 'life' + (k < st.lives[i] ? ' on' : '') }))),
+    el('td', { class: 'ck-pts num ck-kstat' + (st.marks[i] >= 3 ? ' is-killer' : '') }, st.marks[i] >= 3 ? 'Killer' : st.marks[i] + '/3')));
   view.append(el('div', { class: 'ck-table' + (st.players.length >= 4 ? ' crowd' : '') },
     el('table', { class: 'ck-tbl' },
-      el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, L('Spieler', 'Player')), el('th', { class: 'ck-name' }, L('Feld', 'Target')), el('th', { class: 'ck-name' }, L('Leben', 'Lives')), el('th', { class: 'ck-name' }, 'Status'))),
+      el('thead', {}, el('tr', { class: 'ck-head' }, el('th', { class: 'ck-name' }, L('Spieler', 'Player')), el('th', { class: 'ck-name' }, L('Feld', 'Target')), el('th', { class: 'ck-name' }, L('Leben', 'Lives')), el('th', { class: 'ck-name' }, 'Killer'))),
       el('tbody', {}, ...zeilen))));
 
   const visitbar = el('div', { class: 'visitbar', id: 'visitbar' });
@@ -1277,7 +1281,7 @@ function renderKillerGame(view) {
   const killer = st.marks[st.current] >= 3;
   view.append(el('div', { class: 'statusline', id: 'statusline' },
     el('span', {}, st.finished ? L('Sieger: ', 'Winner: ') : L('am Zug: ', 'Up: '), el('b', {}, st.players[st.finished ? st.winner : st.current].name)),
-    el('span', { class: 'sl-co' }, st.finished ? 'GAME SHOT' : (killer ? 'KILLER' : L('Werde Killer: 3x eigenes Feld', 'Become Killer: 3x own target')))));
+    el('span', { class: 'sl-co' }, st.finished ? 'GAME SHOT' : (killer ? 'Killer' : st.marks[st.current] + L('/3 zum Killer', '/3 to Killer')))));
 
   const pad = el('div', { class: 'pad', id: 'pad' });
   pad.dataset.rows = '4'; // 3 Zahlenreihen + Aktionsreihe

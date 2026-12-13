@@ -127,7 +127,7 @@ export function renderHome(view) {
           el('small', {}, L('Dein nächster Drill', 'Your next drill')),
           el('b', {}, next.title),
           next.pass ? el('span', { class: 'hd-goal' }, L('Ziel: ', 'Target: ') + next.pass) : ''),
-        el('span', { class: 'hd-go' }, icon('i-bolt'), L('Training', 'Training'))));
+        el('span', { class: 'hd-go' }, L('Zum Plan', 'Open plan'))));
     }
   } catch (e) { /* ohne Plan keine Karte */ }
 

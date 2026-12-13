@@ -9,7 +9,7 @@ const label = n => n === 25 ? 'Bull' : String(n);
 // Markierung: 0 = leerer Punkt, 1 = '/', 2 = 'X', 3+ = 'X' gefuellt (Gold).
 function markCell(m, dim) {
   const cls = 'ck-mark' + (m >= 3 ? ' full' : m > 0 ? ' open' : ' none') + (dim ? ' dim' : '');
-  return el('td', { class: cls }, el('span', { class: 'ckm' }, m >= 2 ? 'X' : m === 1 ? '/' : '·'));
+  return el('div', { class: cls }, el('span', { class: 'ckm' }, m >= 2 ? 'X' : m === 1 ? '/' : '·'));
 }
 
 export function cricketMarksTable(st) {

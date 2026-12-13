@@ -346,20 +346,24 @@ function renderTrainingGame(view) {
   }
 
   const boardwrap = el('div', { class: 'boardwrap' });
-  const board = buildBoard({
-    onThrow: (seg) => {
-      clearQueue();
-      session.snapshots.push(JSON.stringify(s));
-      const t = makeThrow(seg.kind, seg.number);
-      const ev = applyTrainingDart(s, t);
-      if (ev.message) toast(ev.message, 1400);
-      if (ev.type === 'done') { finishTraining(session); return; }
-      store.save();
-      rerender();
-    }
-  });
+  const werfen = (kind, number) => {
+    clearQueue();
+    session.snapshots.push(JSON.stringify(s));
+    const t = makeThrow(kind, number);
+    const ev = applyTrainingDart(s, t);
+    if (ev.message) toast(ev.message, 1400);
+    if (ev.type === 'done') { finishTraining(session); return; }
+    store.save();
+    rerender();
+  };
+  const board = buildBoard({ onThrow: (seg) => werfen(seg.kind, seg.number) });
   boardwrap.append(board);
-  if (s.type !== 'bogey') view.append(boardwrap);
+  if (s.type !== 'bogey') {
+    // 13.12.: Fehlwurf neben die Scheibe war nicht eintragbar, die Flaeche unter dem Board war leer
+    view.append(boardwrap, el('div', { class: 'tr-foot' },
+      el('p', { class: 'tr-hint' }, L('Tippe das Feld, das du getroffen hast.', 'Tap the segment you hit.')),
+      el('button', { class: 'btn wide tr-miss', type: 'button', onclick: () => werfen('miss', 0) }, L('Daneben', 'Missed the board'))));
+  }
 
 }
 

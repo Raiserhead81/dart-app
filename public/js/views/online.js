@@ -65,7 +65,7 @@ async function loadNetwork(matchesBox, friendsBox, rankBox) {
   const me = getAuth();
   // Freund hinzufuegen (immer sichtbar, auch ohne Netz)
   const codeInput = el('input', { type: 'text', placeholder: 'Code eingeben', inputmode: 'numeric', maxlength: 6, 'aria-label': 'Freundescode' });
-  const addRow = el('div', { class: 'net-add' }, codeInput, el('button', { class: 'btn primary', onclick: async () => {
+  const addRow = el('div', { class: 'net-add' }, codeInput, el('button', { class: 'btn', onclick: async () => {
     try { await api.addFriend(codeInput.value.trim()); codeInput.value = ''; toast('Freund hinzugefügt'); rerender(); }
     catch (e) { toast(e.message || 'Fehler'); }
   } }, icon('i-plus'), 'Hinzufügen'));
@@ -90,7 +90,7 @@ async function loadNetwork(matchesBox, friendsBox, rankBox) {
   if (active.length) {
     active.sort((a, b) => (b.myTurn ? 1 : 0) - (a.myTurn ? 1 : 0));
     const mine = active.filter(m => m.myTurn).length;
-    matchesBox.append(secHead('Online-Matches', mine ? el('span', { class: 'net-pill' }, mine === 1 ? '1 wartet auf dich' : mine + ' warten auf dich') : null));
+    matchesBox.append(secHead('Online-Matches', null));
     const ml = el('div', { class: 'net-list' });
     for (const m of active) {
       ml.append(el('button', { class: 'net-card net-match' + (m.myTurn ? ' turn' : ''), onclick: () => { location.hash = '#/match/' + m.matchId; rerender(); } },
@@ -110,7 +110,7 @@ async function loadNetwork(matchesBox, friendsBox, rankBox) {
     const r = byId.get(f.userId);
     const act = activeByFriend.get(String(f.name).toLowerCase());
     const stat = (v, l) => el('span', { class: 'net-stat' }, el('b', { class: 'num' }, v), el('small', {}, l));
-    const play = el('button', { class: 'btn primary', onclick: async () => {
+    const play = el('button', { class: act ? 'btn primary' : 'btn', onclick: async () => {
       if (act) { location.hash = '#/match/' + act.matchId; rerender(); return; }
       try { const m = await api.createMatch(f.userId, { start: 501, doubleOut: true, firstTo: 3 }); location.hash = '#/match/' + m.matchId; rerender(); }
       catch (e) { toast(e.message || 'Fehler'); }
@@ -129,7 +129,7 @@ async function loadNetwork(matchesBox, friendsBox, rankBox) {
           await api.removeFriend(f.userId); rerender();
         } }, icon('i-x'))),
       r ? el('div', { class: 'net-stats' },
-        stat(num(r.avg3), 'Ø 3 Darts'), stat(r.checkoutPct != null ? r.checkoutPct + ' %' : '-', 'Checkout'), stat(String(r.max180 ?? 0), '180er'), stat(String(r.wins ?? 0), 'Siege'))
+        stat(num(r.avg3), 'Ø 3 Darts'), stat(r.checkoutPct != null ? r.checkoutPct + '%' : '-', 'Checkout'), stat(String(r.max180 ?? 0), '180er'), stat(String(r.wins ?? 0), 'Siege'))
         : el('p', { class: 'net-note' }, 'Noch keine Statistik synchronisiert.'),
       el('div', { class: 'net-actions' }, play, ...more)));
   }
@@ -142,7 +142,7 @@ async function loadNetwork(matchesBox, friendsBox, rankBox) {
       rl.append(el('div', { class: 'net-rrow' + (isMe ? ' me' : '') },
         el('span', { class: 'net-rpos num' + (i === 0 ? ' top' : '') }, String(i + 1)),
         el('span', { class: 'net-rname' }, el('b', {}, r.name + (isMe ? ' (du)' : '')),
-          el('small', { class: 'num' }, `Checkout ${r.checkoutPct != null ? r.checkoutPct + ' %' : '-'} · ${r.max180 ?? 0}× 180 · ${r.wins ?? 0} Siege`)),
+          el('small', { class: 'num' }, `Checkout ${r.checkoutPct != null ? r.checkoutPct + '%' : '-'} · ${r.max180 ?? 0}× 180 · ${r.wins ?? 0} ${(r.wins ?? 0) === 1 ? 'Sieg' : 'Siege'}`)),
         el('span', { class: 'net-ravg num' }, num(r.avg3), el('small', {}, 'Ø'))));
     });
     rankBox.append(secHead('Rangliste'), rl);

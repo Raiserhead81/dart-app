@@ -27,7 +27,7 @@ export function renderProfile(view) {
   let secNr = 0;
   const nextNr = () => String(++secNr);
   const card = el('div', { class: 'setup-card', style: 'background:#222629;border:1px solid #353a3e;color:#f4f4f2' });
-  const blockTitel = (t) => el('div', { style: 'font-size:14px;font-weight:800;color:#f4f4f2;line-height:1.3;margin:18px 0 6px;border-left:3px solid #f4f4f2;padding-left:10px' }, t);
+  const blockTitel = (t) => el('div', { class: 'blocktitel2', style: 'font-size:15px;font-weight:800;color:#f4f4f2;line-height:1.3;margin:24px 0 8px' }, t);
   const desc = (t, m) => el('p', { style: 'font-size:13px;color:#d6d8da;line-height:1.5;margin:' + (m || '0 0 10px') }, t);
 
   // ---------- SEKTION 1: PROFILE ----------
@@ -39,7 +39,7 @@ export function renderProfile(view) {
       ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#f4f4f2 !important' : '') },
         el('div', { class: 'row' },
           el('div', { class: 'title grow', style: 'font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, p.name),
-          s.activeProfile === p.name ? el('span', { class: 'chip on small' }, L('aktiv', 'active')) : ''
+          s.activeProfile === p.name ? el('span', { class: 'state-pill' }, L('Aktiv', 'Active')) : ''
         ),
         el('div', { class: 'sub' }, p.accountId ? L('Konto: ', 'Account: ') + (p.accountName || L('verbunden', 'connected')) : L('lokal', 'local'),
           p.friendCode ? [' · ', el('span', { class: 'mono', style: 'color:#f4f4f2;font-weight:800' }, 'Code ' + p.friendCode)] : ''),
@@ -168,7 +168,7 @@ export function renderProfile(view) {
   if (!isStore()) card.append(
     el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, nextNr()), ' ' + L('Kamera-Kalibrierung', 'Camera Calibration')),
     kameraSektion(),
-    el('a', { href: '#/camera', style: 'display:inline-block;margin-top:10px;font-size:13px' }, L('Kamera-Assistent', 'Camera Wizard'))
+    el('a', { href: '#/camera', class: 'textlink', style: 'display:inline-flex;align-items:center;min-height:44px;margin-top:4px' }, L('Kamera-Assistent öffnen', 'Open camera wizard'), ' ›')
   );
 
   // ---------- CALLER ----------
@@ -211,7 +211,7 @@ export function renderProfile(view) {
       tgl('enabled', L('Caller aktiv', 'Caller active'), L('Punkte und Momente nach jeder Aufnahme, wie im TV', 'Announces scores and highlights after every visit like on TV')),
       tgl('checkout', L('Checkout-Ansage', 'Checkout calls'), L('„Double twenty for the match“ / Route ab Rest 170', 'Calls finish routes and "for the match" from 170 down')),
       tgl('dartCalls', L('Wurfpunkte je Dart', 'Per-dart calls'), L('„Treble twenty“, 180 mit Schmackes', '"Treble twenty", 180 with punch')),
-      tgl('applause', L('Applaus bei Game Shot', 'Crowd applause on Game Shot'), L('Publikums-Beifall wie im TV (Mixkit CC0)', 'TV-style crowd cheer (Mixkit CC0)'))
+      tgl('applause', L('Applaus bei Game Shot', 'Crowd applause on Game Shot'), L('Publikums-Beifall wie im TV', 'TV-style crowd cheer'))
     ),
     voicesets,
     el('label', { class: 'field', style: 'display:flex;flex-direction:column;gap:4px;margin-top:12px' }, el('span', {}, L('Gerätstimme (nur bei Set „Gerätstimme“)', 'Device voice (only when "Device Voice" is selected)')), voiceSelect),
@@ -222,7 +222,7 @@ export function renderProfile(view) {
         onchange: (e) => { caller.rate = Math.min(1.4, Math.max(.8, parseFloat(e.target.value) || 1)); configureCaller(caller); store.save(); }
       })),
     el('div', { class: 'row mt' },
-      el('button', { class: 'btn wide', style: 'border-color:#f4f4f2 !important', onclick: () => {
+      el('button', { class: 'btn wide', onclick: () => {
         unlockAudio();
         import('/js/caller-voice.js').then(m => { m.clearQueue(); m.callVisitEnd(170, { forMatch: true }); });
       } }, icon('i-mic'), L('Caller testen (Rest 170)', 'Test Caller (170 Finish)')))
@@ -306,7 +306,7 @@ export function renderProfile(view) {
 
   const inApp = isStore() || /; wv\)/.test(navigator.userAgent) || !!window.DartProNative;
   const installiert = standalone || inApp || store.state.settings.installed;
-  card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, nextNr()), ' ' + L('Einstellungen', 'Settings')));
+  card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, nextNr()), ' ' + L('Sprache', 'Language')));
 
 
   // Language switcher
@@ -315,14 +315,11 @@ export function renderProfile(view) {
     ...[['en', 'English'], ['de', 'Deutsch']].map(([code, label]) =>
       el('button', { type: 'button', role: 'radio', 'aria-checked': String(curLang === code), class: 'theme-opt' + (curLang === code ? ' on' : ''),
         onclick: () => { if (getLang() === code) return; setLang(code); rerender(); } }, label)));
-  card.append(blockTitel(L('Sprache', 'Language')), langSeg);
+  card.append(langSeg);
 
   card.append(el('div', { class: 'sect-head' }, el('span', { class: 'snr' }, nextNr()), ' App'));
   card.append(el('button', { class: 'btn wide mt', type: 'button',
     onclick: () => { localStorage.removeItem('dartpro-onboarded'); location.hash = '#/home'; } }, L('Einführung nochmal zeigen', 'Show Intro Again')));
-  if (!isStore()) {
-    card.append(el('div', { class: 'small muted', style: 'margin:6px 0 0' }, L('Zuletzt gesichert: ', 'Last backup: ') + vorX(store.state.lastAutoSyncOk || store.state.lastSyncAt)));
-  }
 
   card.append(
     ...(inApp ? [] : [blockTitel(installiert ? 'App' : L('Als App installieren', 'Install App'))]),
@@ -337,12 +334,12 @@ export function renderProfile(view) {
   // Daten
   card.append(
     blockTitel(L('Daten', 'Data')),
-    desc(L(`${s.games.length} Spiele lokal (localStorage)`, `${s.games.length} matches stored locally on this device`)),
-    el('div', { style: 'display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:8px' },
-      el('button', { class: 'btn', onclick: () => { download(`dartpro-export-${new Date().toISOString().slice(0, 10)}.json`, exportJSON(s)); } }, icon('i-download'), L('Export (JSON)', 'Export (JSON)')),
+    desc(L(`${s.games.length} Spiele auf diesem Gerät gespeichert`, `${s.games.length} matches stored on this device`) + (isStore() ? '' : L(' · zuletzt gesichert: ', ' · last backup: ') + vorX(store.state.lastAutoSyncOk || store.state.lastSyncAt))),
+    el('div', { class: 'data-actions', style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' },
+      el('button', { class: 'btn', onclick: () => { download(`dartpro-export-${new Date().toISOString().slice(0, 10)}.json`, exportJSON(s)); } }, icon('i-download'), L('Export', 'Export')),
       el('button', { class: 'btn', onclick: () => fileInput.click() }, icon('i-upload'), L('Import', 'Import')),
       fileInput,
-      el('button', { class: 'btn danger', style: 'grid-column:1/-1', onclick: () => {
+      el('button', { class: 'btn danger', style: 'grid-column:1/-1;margin-top:8px', onclick: () => {
         if (confirm(L('Wirklich ALLE lokalen Daten löschen?', 'Really delete ALL local data?'))) {
           localStorage.removeItem('dartpro.v1');
           location.reload();
@@ -366,7 +363,7 @@ export function renderProfile(view) {
   }).catch(() => {});
 
   view.append(
-    el('p', { class: 'kicker', style: 'padding-top:10px' }, L('Profil & Einstellungen', 'Profile & Settings')),
+    el('p', { class: 'kicker', style: 'padding-top:10px' }, L('Profil', 'Profile')),
     el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px;color:#f4f4f2' }, L('Einstellungen', 'Settings')),
     card,
     el('p', { class: 'footline', style: 'margin-top:24px' },

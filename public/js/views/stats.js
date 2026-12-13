@@ -221,7 +221,7 @@ export function renderStats(view, arg) {
     sect(L('Wochenverlauf', 'Weekly Trend'), 2),
     el('p', { style: ZWEIT + ';margin:0 0 10px' }, withData.length < 2
       ? L('Deine Woche auf einen Blick', 'Your week at a glance')
-      : L('3-Dart-Ø je Kalenderwoche, neueste zuerst. Der helle Strich im Balken markiert dein Wochen-Ø, darunter stehen Änderung zur Vorwoche und deine Quoten.', '3-dart average per week, newest first. The light marker shows your overall weekly average, with week-over-week changes below.')),
+      : L('3-Dart-Ø je Kalenderwoche, neueste zuerst.', '3-dart average per week, newest first.')),
     el('div', { class: 'avgline', style: 'padding:2px 0 6px' },
       el('span', { class: 'avglbl', style: ZWEIT }, withData.length === 1 ? L('Ø deiner aktiven Woche', 'Avg of your active week') : L('Ø aller ' + withData.length + ' Wochen mit Würfen', 'Avg across ' + withData.length + ' active weeks')),
       el('span', { class: 'num', style: 'font-size:20px;font-weight:900;color:#f4f4f2' }, avgAll > 0 ? fmt(Math.round(avgAll * 10) / 10) : '-')));
@@ -242,7 +242,7 @@ export function renderStats(view, arg) {
     const istBest = trend.indexOf(t) === bestIdx && v > 0;
     card.append(el('div', { style: 'display:grid;grid-template-columns:54px minmax(0,1fr) 52px;align-items:center;column-gap:10px;row-gap:6px;padding:10px 0;border-bottom:1px solid #353a3e' },
       el('div', { class: 'kicker', style: 'white-space:nowrap' + (istJetzt ? ';color:#f4f4f2' : '') }, kwLabel(t)),
-      spur(el('div', { style: 'height:100%;width:' + breite + '%;border-radius:5px;background:' + (istBest ? '#f4f4f2' : '#5b6270') })),
+      spur(el('div', { style: 'height:100%;width:' + breite + '%;border-radius:5px;background:' + (istBest ? '#f4f4f2' : '#6b7176') })),
       el('div', { class: 'num', style: 'font-weight:800;text-align:right;font-size:17px' }, fmt(Math.round(v * 10) / 10)),
       el('div', { style: 'grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:2px' },
         badge(t.delta?.avg),
@@ -259,7 +259,7 @@ export function renderStats(view, arg) {
   }
   if (withData.length >= 2) card.append(el('div', { class: 'legend', style: 'margin-top:12px;row-gap:6px' },
     el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#f4f4f2' }), L('Beste Woche', 'Best week')),
-    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#5b6270' }), L('übrige Wochen', 'other weeks')),
+    el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { class: 'heat-swatch', style: 'background:#6b7176' }), L('übrige Wochen', 'other weeks')),
     el('span', { style: ZWEIT + ';display:inline-flex;align-items:center;gap:6px' }, el('i', { style: 'display:inline-block;width:2px;height:12px;background:rgba(236,238,242,.78)' }), L('Ø aller Wochen', 'Overall avg')),
     el('span', { style: ZWEIT }, L('Volle Balkenlänge = ' + fmt(maxA) + ' (beste Woche)', 'Full bar = ' + fmt(maxA) + ' (best week)'))));
 
@@ -291,11 +291,10 @@ export function renderStats(view, arg) {
   card.append(sect(L('Rekorde', 'Records'), 3),
     erreicht.length
       ? el('div', { style: 'display:flex;flex-direction:column;gap:8px' }, ...erreicht.map(([l, v, d]) => el('div', { class: 'listitem', style: 'padding:10px 12px !important' },
-        el('span', { class: 'rebadge', style: 'flex:none' }, L('REKORD', 'RECORD')),
-        el('div', { class: 'num', style: 'font-size:24px;font-weight:900;color:#f4f4f2;min-width:76px;text-align:right;flex:none' }, v),
         el('div', { class: 'grow', style: 'min-width:0' },
           el('div', { style: 'font-size:14px;font-weight:800;color:#f4f4f2;white-space:nowrap' }, l),
-          el('div', { style: ZWEIT }, d)))))
+          el('div', { style: ZWEIT }, d)),
+        el('div', { class: 'num', style: 'font-size:24px;font-weight:800;color:#f4f4f2;text-align:right;flex:none' }, v))))
       : el('p', { style: ZWEIT + ';margin:0' }, L('Noch keine Rekorde, dein erstes X01-Spiel schreibt die ersten.', 'No records yet, your first X01 match sets them.')));
 
   // F SEKTION 4 Gegeneinander
@@ -312,8 +311,8 @@ export function renderStats(view, arg) {
     const sb = computePlayerStats(games, bName);
     const h2h = headToHead(games, current, bName);
     const row = (label, va, vb, na, nb) => {
-      const gold = 'color:#f4f4f2;font-weight:900';
-      const norm = 'font-weight:700';
+      const gold = 'color:#f4f4f2;font-weight:800';
+      const norm = 'font-weight:600;color:#a5aaae';
       const aBest = na != null && nb != null && na > nb;
       const bBest = na != null && nb != null && nb > na;
       return el('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #353a3e;font-size:14px' },
@@ -326,14 +325,14 @@ export function renderStats(view, arg) {
         el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:10px' },
           el('div', { class: 'kicker' }, L('Gegner', 'Opponent')),
           cmpSel),
-        el('div', { class: 'cmphead', style: 'margin-top:6px' },
+        el('div', { class: 'cmphead', style: 'margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:10px' },
           el('div', { class: 'name' }, current),
           el('div', { style: 'text-align:center' },
             el('div', { class: 'h2h num', style: 'font-size:22px;font-weight:900;color:#f4f4f2' }, h2h.games ? h2h.winsA + ':' + h2h.winsB : '–:–'),
             el('div', { class: 'kicker', style: 'margin-top:2px' }, L('Siege', 'Wins'))),
-          el('div', { class: 'name right' }, bName)),
+          el('div', { class: 'name right', style: 'text-align:right' }, bName)),
         el('div', { style: ZWEIT + ';margin:6px 0 12px;text-align:center' },
-          (h2h.games ? h2h.games + L(' gemeinsame Spiele', ' matches played together') : L('Noch kein gemeinsames Spiel', 'No head-to-head match yet')) + L(' · hervorgehoben = der bessere Wert', ' · highlighted = higher stat')),
+          (h2h.games ? h2h.games + L(' gemeinsame Spiele', ' matches played together') : L('Noch kein gemeinsames Spiel', 'No head-to-head match yet')) + L(' · der bessere Wert ist hell', ' · the better stat is bright')),
         el('div', { style: 'display:flex;flex-direction:column;gap:6px' },
           row(L('3-Dart-Ø', '3-Dart Avg'), fmt(stats.avg3), fmt(sb.avg3), stats.avg3, sb.avg3),
           row('First 9', fmt(stats.first9), fmt(sb.first9), stats.first9, sb.first9),
@@ -421,7 +420,7 @@ export function renderStats(view, arg) {
       ? el('div', { style: 'display:flex;align-items:baseline;gap:10px;margin-bottom:10px' },
         el('span', { class: 'num', style: 'font-size:30px;font-weight:900;color:#f4f4f2;line-height:1' }, String(heatEntries)),
         el('span', { style: ZWEIT }, heatEntries === 1 ? L('gewerteter Dart auf dem Board', 'scored dart on the board') : L('gewertete Darts auf dem Board', 'scored darts on the board')))
-      : el('div', { style: ZWEIT + ';margin-bottom:10px' }, L('Erscheint, sobald du über das Board wirfst', 'Appears once you throw darts on the board')));
+      : '');
   if (heatEntries >= 5) {
     const heat = buildHeatmap(boardCounts, { size: 440 });
     heat.style.cssText = 'display:block;width:100%;max-width:440px;height:auto;margin:0 auto';
