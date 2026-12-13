@@ -729,3 +729,7 @@ html .stats-leer { margin: 24px 0 0 !important; padding-top: 16px; border-top: 1
   html.im-spiel .view.view-game:has(> .boardwrap) > .boardwrap { flex: 1 1 auto !important; display: flex !important; align-items: center !important; justify-content: center !important; }
   html.im-spiel .view.view-game:has(> .boardwrap) > .tr-foot { margin-top: 0 !important; }
 }
+
+/* Wochenplan-Start: zweizeilig sauber statt Umbruch mitten im Satz (Handy 360dp) */
+html .plan-start-l { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+html .plan-start-l small { font-size: 12px; font-weight: 600; opacity: .7; }

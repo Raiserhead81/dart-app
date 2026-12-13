@@ -197,7 +197,7 @@ export function renderTraining(view, arg) {
         el('div', { class: 'planpass' }, L('Geschafft: ', 'Target: ') + s.pass),
         el('div', { class: 'planworld muted' }, L('Weltklasse: ', 'World class: ') + s.world),
         PLAN_DRILL[s.key] ? el('button', { class: 'btn wide planstart' + (s.day === 1 ? ' primary' : ''), type: 'button', onclick: () => startTraining(PLAN_DRILL[s.key]) },
-          icon('i-bolt'), L('Starten: ', 'Start: ') + trainingLabel(PLAN_DRILL[s.key])) : ''
+          icon('i-bolt'), el('span', { class: 'plan-start-l' }, L('Starten', 'Start'), el('small', {}, trainingLabel(PLAN_DRILL[s.key])))) : ''
       ))
     )
   );

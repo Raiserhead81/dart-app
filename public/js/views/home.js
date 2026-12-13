@@ -189,7 +189,7 @@ function formBars(vals, avg, istWoche) {
     el('i', { class: 'ht-bar', style: 'height:' + Math.max(24, Math.round(v / hi * HOEHE)) + 'px' }))));
   if (avg != null) bars.append(el('i', { class: 'ht-avg', style: 'bottom:' + Math.min(HOEHE, Math.round(avg / hi * HOEHE)) + 'px' }));
   box.append(bars, el('span', { class: 'ht-cap' },
-    el('span', {}, L('3-Dart-Ø deiner letzten ' + n + ' Spiele', '3-dart avg, last ' + n + ' matches')),
+    el('span', {}, L('Letzte ' + n + ' Spiele', 'Last ' + n + ' matches')),
     avg != null ? el('span', { class: 'ht-cap-avg' }, el('i', {}), istWoche ? L('7-Tage-Schnitt', '7-day average') : L('Schnitt', 'Average')) : ''));
   return box;
 }
