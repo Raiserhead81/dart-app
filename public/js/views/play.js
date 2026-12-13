@@ -11,7 +11,7 @@ import { newKiller, killerChooseField, applyKillerDart, KILLER_FIELDS } from '/j
 import { buildX01GameRecord } from '/js/core/result.js';
 import { makeThrow } from '/js/core/segments.js';
 import { checkoutAlternatives, suggestCheckout } from '/js/core/checkout.js';
-import { addGame } from '/js/core/storage.js';
+import { addGame, nothingThrown } from '/js/core/storage.js';
 import { computePlayerStats } from '/js/core/stats.js';
 import { buildBoard, buildHeatmap } from '/js/board.js';
 import { el, icon, toast, uid } from '/js/util.js';
@@ -1126,8 +1126,7 @@ export function finishSession(session, aborted, ev = null) {
   if (session.type === 'x01') {
     record = buildX01GameRecord(st, { id: st.id || uid(), date });
     record.durationSec = Math.round((Date.now() - new Date(date).getTime()) / 1000);
-    addGame(store.state, record);
-    autoSync('game');
+    if (!(aborted && nothingThrown('x01', st, record))) { addGame(store.state, record); autoSync('game'); }
   } else if (session.type === 'killer') {
     record = {
       id: uid(), kind: 'killer', mode: 'killer',
@@ -1139,8 +1138,7 @@ export function finishSession(session, aborted, ev = null) {
       finished: st.finished,
       aborted
     };
-    addGame(store.state, record);
-    autoSync('game');
+    if (!(aborted && nothingThrown(session.type, st, record))) { addGame(store.state, record); autoSync('game'); }
   } else if (session.type === 'halveit') {
     record = {
       id: uid(), kind: 'halveit', mode: 'halveit',
@@ -1152,8 +1150,7 @@ export function finishSession(session, aborted, ev = null) {
       finished: st.finished,
       aborted
     };
-    addGame(store.state, record);
-    autoSync('game');
+    if (!(aborted && nothingThrown(session.type, st, record))) { addGame(store.state, record); autoSync('game'); }
   } else {
     record = {
       id: uid(), kind: session.type === 'cricket' ? 'cricket' : 'cutthroat', mode: st.mode,
@@ -1165,8 +1162,7 @@ export function finishSession(session, aborted, ev = null) {
       finished: st.finished,
       aborted
     };
-    addGame(store.state, record);
-    autoSync('game');
+    if (!(aborted && nothingThrown(session.type, st, record))) { addGame(store.state, record); autoSync('game'); }
   }
   if (store.state.session === session) store.state.session = null;
   store.save();

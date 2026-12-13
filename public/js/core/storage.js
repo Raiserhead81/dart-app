@@ -99,3 +99,18 @@ export function importJSON(text, current) {
 export function gamesOfPlayer(state, name) {
   return state.games.filter(g => (g.results || []).some(r => r.player === name) || g.player === name);
 }
+
+// KAY 13.12.: Abgebrochene Spiele ohne einen einzigen Wurf werden nicht gespeichert
+// (sonst landet ein "Spiel" mit 0 Darts in Statistik und "Letztes Match").
+export function nothingThrown(type, st, record) {
+  if (!st) return true;
+  if (type === 'x01') {
+    const res = (record && record.results) || [];
+    return res.length > 0 && res.every(r => !Number(r.darts));
+  }
+  if (type === 'killer') return (st.marks || []).every(m => !m);
+  if (type === 'halveit') return !st.round && !st.dartsInTurn && (st.hits || []).every(h => !h) && (st.points || []).every(p => !p);
+  // Cricket / Cut-Throat
+  const keineMarks = (st.marks || []).every(m => Object.values(m || {}).every(v => !v));
+  return keineMarks && (st.points || []).every(p => !p);
+}
