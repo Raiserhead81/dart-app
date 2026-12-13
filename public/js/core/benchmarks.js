@@ -5,8 +5,8 @@ import { L } from './i18n.js';
 function avgLevels() {
   return [
     { min: 80, label: L('Profi-Niveau', 'Pro Level'), note: L('Turnier-Standard (80+)', 'Tournament standard (80+)'), next: null },
-    { min: 60, label: L('Sehr gut', 'Very Good'), note: L('Club-Spitze (60–79)', 'Top club player (60–79)'), next: 80 },
-    { min: 40, label: L('Hobby', 'Club / Hobby'), note: L('solider Freizeitspieler (40–59)', 'Solid casual player (40–59)'), next: 60 },
+    { min: 60, label: L('Sehr gut', 'Very Good'), note: L('Club-Spitze (60 bis 79)', 'Top club player (60–79)'), next: 80 },
+    { min: 40, label: L('Hobby', 'Club / Hobby'), note: L('solider Freizeitspieler (40 bis 59)', 'Solid casual player (40–59)'), next: 60 },
     { min: 0, label: L('Anfänger', 'Beginner'), note: L('Basis steht', 'Building the basics'), next: 40 }
   ];
 }
@@ -74,7 +74,7 @@ function getDrills() {
       training: 'checkout',
       plan: [
         L('5 Standard-Reste je 3 Visits: 40, 32, 36, 50, 64', '5 key checkouts, 3 visits each: 40, 32, 36, 50, 64'),
-        L('Checkout-Training 61–100 komplett durchgehen', 'Run through Checkout Training 61–100'),
+        L('Checkout-Training 61 bis 100 komplett durchgehen', 'Run through Checkout Training 61–100'),
         L("Bob's 27 komplett spielen (21 Runden)", "Play a full Bob's 27 (21 rounds)")
       ],
       pass: L('3/5 Reste ausgemacht, Bob\'s 27 über 0', "3/5 finishes checked out, Bob's 27 above 0"),
@@ -138,15 +138,17 @@ export function buildWeeklyPlan(analysis) {
   }));
 }
 
-// 2-Wochen-Vergleich: "Doppel-% letzte 2 Wochen: +6% (24% -> 30%)"
+// Wochenvergleich in einem lesbaren Satz: "Doppel-Quote: 30%, 6 Punkte besser als in der Vorwoche (24%)".
+// 13.12.: vorher "Doppel-% letzte 2 Wochen: 0% (33% -> 33%)", das las sich wie eine Quote von 0%.
 export function fortniteLine(prevPct, curPct, label) {
   if (prevPct == null || curPct == null) {
-    return L(`${label}: noch keine Vergleichswerte aus den letzten 2 Wochen`, `${label}: no comparison data from the last 2 weeks yet`);
+    return L(`${label}: noch kein Vergleich zur Vorwoche`, `${label}: no comparison with last week yet`);
   }
   const d = curPct - prevPct;
-  const sign = d > 0 ? '+' : '';
+  if (d === 0) return L(`${label}: ${curPct}%, wie in der Vorwoche`, `${label}: ${curPct}%, same as last week`);
+  const n = Math.abs(d);
   return L(
-    `${label} letzte 2 Wochen: ${sign}${d}% (${prevPct}% → ${curPct}%)`,
-    `${label} last 2 weeks: ${sign}${d}% (${prevPct}% → ${curPct}%)`
+    `${label}: ${curPct}%, ${n} ${n === 1 ? 'Punkt' : 'Punkte'} ${d > 0 ? 'besser' : 'schwächer'} als in der Vorwoche (${prevPct}%)`,
+    `${label}: ${curPct}%, ${n} ${n === 1 ? 'point' : 'points'} ${d > 0 ? 'up' : 'down'} on last week (${prevPct}%)`
   );
 }

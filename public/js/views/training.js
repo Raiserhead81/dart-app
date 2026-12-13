@@ -1,7 +1,7 @@
 // Training: Wochenplan (aus Schwaechen), echte Benchmarks, 6 Drills mit Regelwerk,
 // Technik-Grundlagen (6 Kapitel mit Line-Art), Start der Drills.
 
-import { applyBogeyAnswer, newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES, trainingLabel } from '/js/core/training.js';
+import { applyBogeyAnswer, newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES, trainingLabel, trainingTargetCodes } from '/js/core/training.js';
 import { checkoutTableFull } from '/js/core/checkout.js';
 import { addGame } from '/js/core/storage.js';
 import { buildBoard } from '/js/board.js';
@@ -160,6 +160,9 @@ function techSvg(name) {
   return `<svg viewBox="0 0 120 100" class="techsvg" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${SVG[name] || ''}</svg>`;
 }
 
+// Wochenplan-Session -> passender Drill im Trainingsspiel
+const PLAN_DRILL = { doubles: 'doublesAtc', scoring: 't20', t20: 't20', checkout: 'checkout', first9: 'atc' };
+
 export function renderTraining(view, arg) {
   const session = store.state.session;
   if (session && session.type === 'training') return renderTrainingGame(view);
@@ -192,14 +195,16 @@ export function renderTraining(view, arg) {
         el('div', { class: 'plancard-title' }, s.title),
         el('ul', { class: 'planlist' }, ...s.plan.map(step => el('li', {}, step))),
         el('div', { class: 'planpass' }, L('Geschafft: ', 'Target: ') + s.pass),
-        el('div', { class: 'planworld muted' }, L('Weltklasse: ', 'World class: ') + s.world)
+        el('div', { class: 'planworld muted' }, L('Weltklasse: ', 'World class: ') + s.world),
+        PLAN_DRILL[s.key] ? el('button', { class: 'btn wide planstart' + (s.day === 1 ? ' primary' : ''), type: 'button', onclick: () => startTraining(PLAN_DRILL[s.key]) },
+          icon('i-bolt'), L('Starten: ', 'Start: ') + trainingLabel(PLAN_DRILL[s.key])) : ''
       ))
     )
   );
   if (prev && cur) {
     planPanel.append(el('div', { class: 'mt small' },
-      el('div', {}, fortniteLine(prev.doubles.pct, cur.doubles.pct, L('Doppel-%', 'Doubles %'))),
-      el('div', {}, fortniteLine(prev.checkout.pct, cur.checkout.pct, L('Checkout-%', 'Checkout %')))
+      el('div', {}, fortniteLine(prev.doubles.pct, cur.doubles.pct, L('Doppel-Quote', 'Doubles'))),
+      el('div', {}, fortniteLine(prev.checkout.pct, cur.checkout.pct, L('Checkout-Quote', 'Checkout')))
     ));
   }
   view.append(planPanel);
@@ -356,7 +361,7 @@ function renderTrainingGame(view) {
     store.save();
     rerender();
   };
-  const board = buildBoard({ onThrow: (seg) => werfen(seg.kind, seg.number) });
+  const board = buildBoard({ onThrow: (seg) => werfen(seg.kind, seg.number), highlight: trainingTargetCodes(s) });
   boardwrap.append(board);
   if (s.type !== 'bogey') {
     // 13.12.: Fehlwurf neben die Scheibe war nicht eintragbar, die Flaeche unter dem Board war leer

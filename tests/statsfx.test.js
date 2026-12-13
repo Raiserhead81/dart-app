@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { easeOutCubic, countFormat, trendProjection } from '../src/statsfx.js';
+import { easeOutCubic, countFormat, trendProjection, weeklyAvgSeries } from '../src/statsfx.js';
 import { bestRecords, newRecordsBroken } from '../src/records.js';
 
 describe('Statistik-Effekte (pure)', () => {
@@ -20,6 +20,29 @@ describe('Statistik-Effekte (pure)', () => {
     const r = trendProjection([52, 54, 55, 58, 60, 61], 4);
     expect(r.direction).toBe('up');
     expect(r.projected).toBeGreaterThan(61);
+  });
+
+  it('weeklyAvgSeries: Pausen-Wochen sind null, nicht Schnitt 0', () => {
+    const w = (darts, avg3) => ({ stats: { darts, avg3 } });
+    expect(weeklyAvgSeries([w(0, 0), w(38, 33.2), w(0, 0), w(30, 50.1), w(69, 42.7)])).toEqual([null, 33.2, null, 50.1, 42.7]);
+    expect(weeklyAvgSeries(null)).toEqual([]);
+  });
+
+  it('trendProjection: Pausen verfaelschen die Richtung nicht', () => {
+    // fallende Form mit Pause davor: mit 0 statt null waere das "steigend"
+    const mitNull = trendProjection([null, null, null, 60, 55, 50], 4);
+    expect(mitNull.direction).toBe('down');
+    expect(mitNull.points).toBe(3);
+  });
+
+  it('trendProjection: nennt die letzte Veraenderung und markiert den Widerspruch', () => {
+    const r = trendProjection([null, 33.2, null, null, null, null, 50.1, 42.7], 4);
+    expect(r.direction).toBe('up');
+    expect(r.lastDelta).toBe(-7.4);
+    expect(r.mixed).toBe(true);
+    const klar = trendProjection([52, 54, 55, 58, 60, 61], 4);
+    expect(klar.mixed).toBe(false);
+    expect(klar.lastDelta).toBe(1);
   });
 
   it('trendProjection: zu wenige Daten -> null', () => {

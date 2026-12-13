@@ -182,7 +182,6 @@ html .view .plancard-nr { text-transform: uppercase; }
   html #app { padding-left: var(--v-side); }
   html .view { max-width: 1040px !important; margin: 0 auto !important; padding: 36px 40px 56px !important; }
   html .view.view-game { max-width: 620px !important; padding-top: 20px !important; padding-bottom: 20px !important; }
-  html .view.view-setup { max-width: 760px !important; }
   html .view-setup .cta-bar { bottom: 16px !important; }
   html .cta-bar { left: auto !important; right: auto !important; }
 
@@ -687,3 +686,46 @@ html .view-game .tr-hint { margin: 0; text-align: center; font-size: 13px; color
 html .view-game .tr-miss { min-height: 56px !important; font-size: 16px !important; border-radius: var(--v-r) !important; }
 html .view-result .res-actions .btn { min-height: 52px !important; font-size: 16px !important; }
 @media (min-width: 1024px) { html .view-home > .home-trend { grid-column: 1 / -1 !important; } }
+
+/* ---------- Startseite: Schnitt-Karte mit Balkenreihe der letzten Spiele (13.12.) ---------- */
+html .home-trend { flex-direction: column !important; align-items: stretch !important; gap: 14px !important; padding: 16px 18px !important; }
+html .ht-form { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+html .ht-bars { position: relative; display: grid; align-items: end; gap: 6px; height: 64px; }
+html .ht-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; min-width: 0; }
+html .ht-col small { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 1; font-size: 11px; font-weight: 700; line-height: 1; text-align: center; color: #d6d8da; }
+html .ht-col.neu small { color: #141719; }
+html .ht-col.neu .ht-bar { background: var(--ink); }
+html .ht-bar { display: block; border-radius: 4px; background: #43494e; min-height: 4px; }
+html .ht-avg { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed rgba(244, 244, 242, .55); pointer-events: none; }
+html .ht-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.3; }
+html .ht-cap-avg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+html .ht-cap-avg i { display: inline-block; width: 16px; border-top: 1.5px dashed rgba(244, 244, 242, .55); }
+html .ht-form.leer .ht-cap { justify-content: flex-start; font-size: 13px; }
+@media (min-width: 1024px) {
+  html .home-trend { flex-direction: row !important; align-items: flex-end !important; justify-content: space-between !important; gap: 32px !important; }
+  html .ht-form { flex: 0 1 380px; }
+  html .ht-form.leer { flex: 0 1 auto; align-self: center; }
+}
+
+/* Trainingsspiel: Zielfeld hell umrandet, Rest der Scheibe tritt zurueck */
+html svg.dartboard .seg.neben { opacity: .6; }
+html svg.dartboard .seg.ziel { filter: drop-shadow(0 0 6px rgba(244, 244, 242, .45)); }
+html svg.dartboard text.zahl.neben { opacity: .75; }
+html svg.dartboard text.zahl.ziel { fill: #f4f4f2; font-weight: 800; }
+/* Training: Start-Knopf je Session */
+html .view .plancard .planstart { margin-top: 14px !important; min-height: 48px !important; }
+/* Statistik: Bereiche ohne Daten als eine kompakte Liste */
+html .stats-leer { margin: 24px 0 0 !important; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+/* ---------- Im Spiel: untere Leiste weg (alle Modi + Trainingsspiel), X oben ist der Ausweg ---------- */
+@media (max-width: 1023px) {
+  html.im-spiel .rail, html:has(#view.view-game) .rail { display: none !important; }
+  html.im-spiel .view.view-game { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.im-spiel .view-game .boardwrap svg.dartboard { max-width: min(100%, calc(100dvh - 290px), 520px); }
+}
+/* Trainingsspiel ohne Leiste: Scheibe mittig im freien Raum, "Daneben" unten am Daumen */
+@media (max-width: 1023px) {
+  html.im-spiel .view.view-game:has(> .boardwrap) { display: flex !important; flex-direction: column !important; min-height: 100dvh !important; }
+  html.im-spiel .view.view-game:has(> .boardwrap) > .boardwrap { flex: 1 1 auto !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+  html.im-spiel .view.view-game:has(> .boardwrap) > .tr-foot { margin-top: 0 !important; }
+}

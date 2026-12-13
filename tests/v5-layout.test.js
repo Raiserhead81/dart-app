@@ -63,5 +63,23 @@ describe('v5 Layout-Runde', () => {
     expect(on).not.toMatch(/rank-table/);
     expect(on).not.toMatch(/}, 'X'\)/);
   });
+  it('Im Spiel ist die untere Leiste ausgeblendet, fitGameScreen rechnet ohne sie', () => {
+    const app = read('public/js/app.js');
+    expect(app).toMatch(/classList\.toggle\('im-spiel', !!g\)/);
+    expect(app).toMatch(/railFixed \? rail\.offsetHeight \+ 6 : 12/);
+    const css = read('public/css/v5.css');
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{[^@]*html\.im-spiel \.rail[^{]*\{ display: none !important; \}/s);
+    expect(css).toMatch(/html\.im-spiel \.view\.view-game \{ padding-bottom: /);
+  });
+  it('Trainingsspiel markiert das Zielfeld, Scheibe nutzt Tasten-Rot und Tasten-Gruen', () => {
+    const board = read('public/js/board.js');
+    expect(board).toMatch(/highlight = null/);
+    expect(board).toMatch(/red: '#c94343', green: '#34a372'/);
+    expect(read('public/js/views/training.js')).toMatch(/highlight: trainingTargetCodes\(s\)/);
+  });
+  it('Breitbild: Inhaltsseiten und Setup teilen eine Spaltenbreite', () => {
+    const css = read('public/css/v5.css');
+    expect(css).not.toMatch(/\.view\.view-setup \{ max-width: 760px/);
+  });
 });
 

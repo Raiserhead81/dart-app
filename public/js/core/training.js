@@ -207,6 +207,35 @@ export function applyTrainingDart(state, thr) {
   return ev;
 }
 
+// Zielfelder des aktuellen Wurfs als Segment-Codes (fuer die Markierung auf der Scheibe).
+// Leere Liste = kein festes Ziel (Training fertig, Quiz).
+export function trainingTargetCodes(state) {
+  if (!state || state.finished) return [];
+  const alle = n => ['' + n, 'D' + n, 'T' + n];
+  switch (state.type) {
+    case 'atc': {
+      const t = state.targets[state.idx];
+      if (t == null) return [];
+      return t === 'BULL' ? ['50'] : alle(t);
+    }
+    case 'doublesAtc': {
+      const t = state.targets[state.idx];
+      if (t == null) return [];
+      return t === 'BULL' ? ['50'] : [String(t)];
+    }
+    case 'shanghai': return alle(state.round);
+    case 'bob27': return state.round <= 20 ? ['D' + state.round] : ['50'];
+    case 't20': return ['T20'];
+    case 'checkout': {
+      const route = state.route || checkoutTableFull(state.rests[state.pos]) || ['D20'];
+      const want = route[state.route ? state.idx : 0];
+      if (!want) return [];
+      return [want === 'Bull' ? '50' : String(want)];
+    }
+    default: return [];
+  }
+}
+
 // Kenzahlen eines Trainings
 export function trainingSummary(state) {
   const t = state.throws;

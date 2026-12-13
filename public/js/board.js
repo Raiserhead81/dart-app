@@ -26,8 +26,8 @@ function ringPath(a0, a1, r0, r1) {
 }
 
 const COL = {
-  black: '#15181a', cream: '#e8dfc8', red: '#c0392b', green: '#1d7a44',
-  wire: '#3d4a42', text: '#0c0f0d', bull: '#2a7a4a', bullIn: '#b03227'
+  black: '#15181a', cream: '#e8dfc8', red: '#c94343', green: '#34a372', // 13.12.: Rot/Gruen wie die Tasten DOUBLE/TRIPLE
+  wire: '#353a3e', text: '#0c0f0d', bull: '#34a372', bullIn: '#c94343'
 };
 
 function segColor(kind, number) {
@@ -44,7 +44,11 @@ function textPathFor(i) {
   return null; // Zahlen als <text> positioniert
 }
 
-export function buildBoard({ onThrow, size = 420 } = {}) {
+// highlight: Segment-Codes des aktuellen Ziels ('T20', 'D5', '7', '50'). Diese Felder bekommen einen hellen Rand,
+// der Rest der Scheibe tritt zurueck. Ohne highlight bleibt die Scheibe wie bisher.
+export function buildBoard({ onThrow, size = 420, highlight = null } = {}) {
+  const ziel = highlight && highlight.length ? new Set(highlight.map(String)) : null;
+  const zielSegs = [];
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `-30 -30 ${C * 2 + 60} ${C * 2 + 60}`);
   svg.setAttribute('class', 'dartboard');
@@ -75,6 +79,7 @@ export function buildBoard({ onThrow, size = 420 } = {}) {
         class: 'seg', stroke: COL.wire, 'stroke-width': 1.2
       });
     const code = segmentCode(kind, number);
+    if (ziel) { if (ziel.has(code)) { p.classList.add('ziel'); zielSegs.push(p); } else p.classList.add('neben'); }
     const val = kind === 'double' ? number * 2 : kind === 'triple' ? number * 3 : number;
     p.addEventListener('click', () => onThrow && onThrow({ code, kind, number, value: val, label: label || segmentLabel(kind, number) }));
     if (label !== false) {
@@ -94,6 +99,10 @@ export function buildBoard({ onThrow, size = 420 } = {}) {
   addSeg('outer', 25, 0, RINGS.bullOut, 0, false);
   addSeg('bull', 50, 0, RINGS.bullIn, 0, false);
 
+  // Zielfelder zuletzt zeichnen, damit ihr Rand nicht von Nachbarn ueberdeckt wird (Bull bleibt obenauf)
+  for (const p of zielSegs) { if (p.tagName !== 'circle') svg.append(p); p.setAttribute('stroke', '#f4f4f2'); p.setAttribute('stroke-width', 3.5); }
+  const zielZahlen = ziel ? new Set([...ziel].map(c => c.replace(/^[DT]/, ''))) : null;
+
   // Zahlen
   SECTOR_ORDER.forEach((number, i) => {
     const a = sectorAngle(i);
@@ -102,6 +111,7 @@ export function buildBoard({ onThrow, size = 420 } = {}) {
       x: x.toFixed(1), y: (y + 7).toFixed(1), 'text-anchor': 'middle',
       fill: COL.cream, 'font-size': 19, 'font-weight': 700
     });
+    if (zielZahlen) t.setAttribute('class', zielZahlen.has(String(number)) ? 'zahl ziel' : 'zahl neben');
     t.textContent = number;
   });
 

@@ -16,7 +16,7 @@ function getCatalog() {
     checkout: {
       title: L('Standard-Checkouts automatisieren', 'Automate standard checkouts'),
       text: L(
-        'Trainiere die häufigsten Reste (32, 40, 36, 24, 50, 61–100) mit dem Checkout-Training. Immer denselben Weg spielen, damit unter Druck nichts überlegt werden muss.',
+        'Trainiere die häufigsten Reste (32, 40, 36, 24, 50, 61 bis 100) mit dem Checkout-Training. Immer denselben Weg spielen, damit unter Druck nichts überlegt werden muss.',
         'Drill the most common finishes (32, 40, 36, 24, 50, 61–100) with Checkout Training. Stick to one route per score so you never hesitate under pressure.'
       ),
       training: 'checkout',
@@ -43,7 +43,7 @@ function getCatalog() {
     first9: {
       title: L('Kurz-Warmup vor jedem Match', 'Quick warm-up before every match'),
       text: L(
-        'Vor dem ersten Leg 1x "Around the Clock" werfen (1–20 + Bull). Danach sind Griff und Release da und die ersten 9 Darts sitzen.',
+        'Vor dem ersten Leg 1x "Around the Clock" werfen (1 bis 20 + Bull). Danach sind Griff und Release da und die ersten 9 Darts sitzen.',
         'Throw one quick Around the Clock (1–20 + Bull) before your first leg. Your grip and release will be dialed in from the first visit.'
       ),
       training: 'atc',

@@ -62,8 +62,10 @@ describe('Wochenplan-Generator', () => {
 
 describe('2-Wochen-Vergleich', () => {
   it('formatiert Deltas messbar', () => {
-    expect(fortniteLine(24, 30, 'Doppel-%')).toBe('Doppel-% letzte 2 Wochen: +6% (24% → 30%)');
-    expect(fortniteLine(30, 26, 'Checkout-%')).toContain('-4%');
-    expect(fortniteLine(null, 30, 'Doppel-%')).toContain('keine Vergleichswerte');
+    expect(fortniteLine(24, 30, 'Doppel-Quote')).toBe('Doppel-Quote: 30%, 6 Punkte besser als in der Vorwoche (24%)');
+    expect(fortniteLine(30, 26, 'Checkout-Quote')).toContain('4 Punkte schwächer');
+    expect(fortniteLine(33, 33, 'Doppel-Quote')).toBe('Doppel-Quote: 33%, wie in der Vorwoche');
+    expect(fortniteLine(33, 34, 'Doppel-Quote')).toContain('1 Punkt besser');
+    expect(fortniteLine(null, 30, 'Doppel-Quote')).toContain('noch kein Vergleich');
   });
 });

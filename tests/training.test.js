@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES } from '../src/training.js';
+import { newTraining, applyTrainingDart, trainingSummary, TRAINING_TYPES, trainingTargetCodes } from '../src/training.js';
 import { makeThrow } from '../src/segments.js';
 
 const T = n => makeThrow('triple', n);
@@ -101,5 +101,37 @@ describe('training summary', () => {
     applyTrainingDart(s, T(20));
     const sum = trainingSummary(s);
     expect(sum.headline).toContain('1/25');
+  });
+});
+
+describe('Zielfelder fuer die Markierung auf der Scheibe', () => {
+  it('Around the Clock: alle Ringe der Zielzahl, nach Treffer die naechste', () => {
+    const s = newTraining('atc');
+    expect(trainingTargetCodes(s)).toEqual(['1', 'D1', 'T1']);
+    applyTrainingDart(s, S(1));
+    expect(trainingTargetCodes(s)).toEqual(['2', 'D2', 'T2']);
+  });
+  it('Doubles Around the Clock: nur das Doppel, am Ende Bull', () => {
+    const s = newTraining('doublesAtc');
+    expect(trainingTargetCodes(s)).toEqual(['D1']);
+    s.idx = 20;
+    expect(trainingTargetCodes(s)).toEqual(['50']);
+  });
+  it("Bob's 27, T20, Shanghai", () => {
+    expect(trainingTargetCodes(newTraining('bob27'))).toEqual(['D1']);
+    expect(trainingTargetCodes(newTraining('t20'))).toEqual(['T20']);
+    expect(trainingTargetCodes(newTraining('shanghai'))).toEqual(['1', 'D1', 'T1']);
+  });
+  it('Checkout: der naechste Dart der Route, jedes markierte Feld zaehlt als Treffer', () => {
+    const s = newTraining('checkout');
+    const ziel = trainingTargetCodes(s);
+    expect(ziel).toEqual(['T20']); // 170 = T20 T20 Bull
+    const ev = applyTrainingDart(s, T(20));
+    expect(ev.hit).toBe(true);
+  });
+  it('fertig oder Quiz: nichts markiert', () => {
+    const s = newTraining('atc'); s.finished = true;
+    expect(trainingTargetCodes(s)).toEqual([]);
+    expect(trainingTargetCodes(newTraining('bogey'))).toEqual([]);
   });
 });

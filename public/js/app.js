@@ -115,6 +115,9 @@ export function fitGameScreen() {
     v.style.removeProperty('--kh'); v.classList.remove('compact', 'ultra');
   }
   const g = document.querySelector('.view-game');
+  // 13.12.: im Spiel (alle Modi, auch Trainingsspiel) ist die untere Leiste weg, das X oben ist der Ausweg.
+  // Die Klasse schaltet das per CSS; auf Breitbild bleibt die Seitenleiste stehen.
+  document.documentElement.classList.toggle('im-spiel', !!g);
   if (!g) return;
   const rail = document.querySelector('.rail');
   // Breitbild: Rail ist eine Seitenleiste (hoch statt breit) und nimmt unten keinen Platz weg
@@ -129,7 +132,8 @@ export function fitGameScreen() {
   if (gf) { gf.style.display = 'none'; gf.style.height = ''; }
   // Unterkante des Pads (natuerliche Hoehe, ohne min-height-Streckung) gegen Rail-Oberkante
   // Grenze in Dokument-Koordinaten (ohne Scroll): Viewport-Hoehe minus feste Leiste
-  const limit = () => window.innerHeight - (railFixed ? rail.offsetHeight : 0) - 6;
+  // ohne Leiste (im Spiel ausgeblendet oder Seitenleiste): 12px Luft zum unteren Rand
+  const limit = () => window.innerHeight - (railFixed ? rail.offsetHeight + 6 : 12);
   const over = () => {
     g.style.setProperty('min-height', '0px', 'important');
     const pb = pad.getBoundingClientRect().bottom + window.scrollY;

@@ -9,7 +9,7 @@ import { buildHeatmap, heatRamp } from '/js/board.js';
 import { lineChart } from '/js/charts.js';
 import { el, icon, pct } from '/js/util.js';
 import { bestRecords } from '/js/core/records.js';
-import { countFormat, trendProjection } from '/js/core/statsfx.js';
+import { countFormat, trendProjection, weeklyAvgSeries } from '/js/core/statsfx.js';
 import { store, navigate, rerender } from '/js/app.js';
 import { L, fmtDec, fmtDateMed, fmtDateTime } from '/js/core/i18n.js';
 import { isStore } from '/js/store.js';
@@ -264,7 +264,7 @@ export function renderStats(view, arg) {
     el('span', { style: ZWEIT }, L('Volle Balkenlänge = ' + fmt(maxA) + ' (beste Woche)', 'Full bar = ' + fmt(maxA) + ' (best week)'))));
 
   (() => {
-    const proj = trendProjection(trend.map(t => t.stats.avg3), 4);
+    const proj = trendProjection(weeklyAvgSeries(trend), 4);
     if (!proj) return;
     const bis = new Date(); bis.setDate(bis.getDate() + 7 * proj.horizon);
     const kw = weekLabel(isoWeekKey(bis));
@@ -274,8 +274,10 @@ export function renderStats(view, arg) {
     card.append(el('div', { class: 'pa', style: 'display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:#292d30;border:1px solid #353a3e' },
       el('span', { style: 'font-size:18px;font-weight:900;color:' + farbe + ';flex:none' }, glyph),
       el('span', { style: ZWEIT + ';flex:1;min-width:0' },
-        L('Tendenz der letzten 12 Wochen: ' + wort + '. Hält sie an, liegst du in ' + proj.horizon + ' Wochen (' + kw + ') bei einem 3-Dart-Ø von ',
-          '12-week trend: ' + wort + '. At this pace, in ' + proj.horizon + ' weeks (' + kw + ') your 3-dart avg reaches '),
+        L('Über deine ' + proj.points + ' Wochen mit Würfen: ' + wort + '.', 'Across your ' + proj.points + ' active weeks: ' + wort + '.'),
+        proj.mixed ? L(' Die letzte Woche lag ' + fmtDec(Math.abs(proj.lastDelta)) + (proj.lastDelta < 0 ? ' darunter' : ' darüber') + ', das ändert die Richtung noch nicht.', ' Last week was ' + fmtDec(Math.abs(proj.lastDelta)) + (proj.lastDelta < 0 ? ' lower' : ' higher') + ', which does not change the direction yet.') : '',
+        L(' Hält die Richtung an, liegst du in ' + proj.horizon + ' Wochen (' + kw + ') bei einem 3-Dart-Ø von ',
+          ' At this pace, in ' + proj.horizon + ' weeks (' + kw + ') your 3-dart avg reaches '),
         el('b', { style: 'font-size:17px;font-weight:900;color:#f4f4f2;white-space:nowrap' }, fmtDec(proj.projected)), '.')));
   })();
 
@@ -415,7 +417,10 @@ export function renderStats(view, arg) {
     }
   }
   const heatEntries = Object.values(boardCounts).reduce((a, b) => a + b, 0);
-  card.append(sect(L('Trefferbild', 'Hit Map'), 6),
+  // 13.12.: Bereiche ohne Daten nicht je mit eigener Ueberschrift, sondern am Ende als EINE kompakte Liste
+  const leer = [];
+  if (!heatEntries) leer.push([L('Trefferbild', 'Hit Map'), L('mit Dartboard-Eingabe', 'with dartboard input')]);
+  else card.append(sect(L('Trefferbild', 'Hit Map'), 6),
     heatEntries
       ? el('div', { style: 'display:flex;align-items:baseline;gap:10px;margin-bottom:10px' },
         el('span', { class: 'num', style: 'font-size:30px;font-weight:900;color:#f4f4f2;line-height:1' }, String(heatEntries)),
@@ -429,12 +434,13 @@ export function renderStats(view, arg) {
         el('span', { style: 'margin-right:5px' }, L('selten', 'rare')),
         ...[0, 0.25, 0.5, 0.75, 1].map(x => el('i', { class: 'heat-swatch', style: 'width:26px;height:16px;border-radius:4px;background:' + heatRamp(x) + (x === 0 ? ';outline:1px solid #43494e' : '') })),
         el('span', { style: 'margin-left:5px' }, L('oft', 'often'))));
-  } else {
+  } else if (heatEntries) {
     card.append(el('p', { style: ZWEIT }, L('Wirf über das Board ein, dann erscheint hier, welche Felder du triffst und welche verfehlst.', 'Enter throws on the board to see which segments you hit most often.')));
   }
 
   // I SEKTION 7 Letzte Spiele
-  const mine = games.filter(g => (g.results || []).some(r => r.player === current)).slice(-8).reverse();
+  const mine = games.filter(g => (g.results || []).some(r => r.player === current))
+    .slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 8); // neueste zuerst, auch nach Sync
   card.append(sect(L('Letzte Spiele', 'Recent Matches'), 7));
   if (mine.length) {
     const ergVon = (g) => g.results?.find(r => r.player === current);
@@ -469,17 +475,18 @@ export function renderStats(view, arg) {
   }
 
   // A4: SEKTION 8 Formkurve
-  const formSpiele = games.filter(g => g.kind === 'x01' && (g.results || []).some(r => r.player === current)).slice(-20);
-  card.append(sect(L('Formkurve', 'Form Curve'), 8));
-  if (formSpiele.length) {
-    card.append(el('div', { style: 'margin-top:8px' },
-      lineChart([{ values: formSpiele.map(g => {
-        const r = (g.results || []).find(x => x.player === current);
-        return r && r.darts > 0 ? Math.round(r.points / r.darts * 300) / 100 : null;
-      }) }], { height: 160 })),
-      el('span', { style: ZWEIT }, L('3-Dart-Ø je Spiel, die letzten 20 (ältere links, neueste rechts)', '3-dart avg per match, last 20 (oldest left, newest right)')));
-  } else {
-    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Noch keine Spiele', 'No matches yet')));
+  const formSpiele = games.filter(g => g.kind === 'x01' && (g.results || []).some(r => r.player === current))
+    .slice().sort((a, b) => new Date(a.date) - new Date(b.date)).slice(-20);
+  if (formSpiele.length < 2) leer.push([L('Formkurve', 'Form Curve'), L('ab 2 X01-Spielen', 'from 2 X01 matches')]);
+  else {
+    const kurve = lineChart([{ color: '#f4f4f2', values: formSpiele.map(g => {
+      const r = (g.results || []).find(x => x.player === current);
+      return r && r.darts > 0 ? Math.round(r.points / r.darts * 300) / 100 : null;
+    }) }], { height: 200 });
+    // Achsenwerte lesbar: die Grafik wird auf dem Handy auf die halbe Breite skaliert
+    kurve.querySelectorAll('text').forEach(t => { t.setAttribute('font-size', 22); t.setAttribute('fill', '#a5aaae'); t.textContent = String(Math.round(Number(t.textContent))); });
+    card.append(sect(L('Formkurve', 'Form Curve'), 8), el('div', { style: 'margin-top:8px' }, kurve),
+      el('span', { style: ZWEIT }, L('3-Dart-Ø je Spiel, deine letzten ' + formSpiele.length + ' X01-Spiele (ältere links, neueste rechts)', '3-dart avg per match, your last ' + formSpiele.length + ' X01 matches (oldest left, newest right)')));
   }
 
   // A4: SEKTION 9 Doppel je Feld
@@ -492,10 +499,9 @@ export function renderStats(view, arg) {
     }
   }
   const eintraege = Object.entries(doppel).sort((a, b) => b[1] - a[1]);
-  card.append(sect(L('Doppel je Feld', 'Doubles by Bed'), 9));
-  if (!eintraege.length) {
-    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Noch keine Doppel-Darts aufgezeichnet', 'No double darts recorded yet')));
-  } else {
+  if (!eintraege.length) leer.push([L('Doppel je Feld', 'Doubles by Bed'), L('mit Dartboard-Eingabe', 'with dartboard input')]);
+  else {
+    card.append(sect(L('Doppel je Feld', 'Doubles by Bed'), 9));
     const maxHits = eintraege[0][1];
     for (const [n, hits] of eintraege.slice(0, 8)) {
       const pctW = Math.round(hits / maxHits * 100);
@@ -507,13 +513,12 @@ export function renderStats(view, arg) {
   }
 
   // E1: SEKTION 10 Checkout nach Rest
-  card.append(sect(L('Checkout nach Rest', 'Checkout by Range'), 10));
   const rg = stats.ranges || {};
   const rgKeys = ['2-40', '41-80', '81-120', '121-170'];
   const rgDaten = rgKeys.map(k => [k, rg[k] || { h: 0, a: 0 }]).filter(([, d]) => d.a > 0);
-  if (!rgDaten.length) {
-    card.append(el('div', { style: ZWEIT + ';margin-top:8px' }, L('Noch keine Checkout-Versuche je Rest-Bereich (neue Spiele liefern die Werte).', 'No checkout attempts by range yet (new matches record these automatically).')));
-  } else {
+  if (!rgDaten.length) leer.push([L('Checkout nach Rest', 'Checkout by Range'), L('mit dem nächsten Spiel', 'with your next match')]);
+  else {
+    card.append(sect(L('Checkout nach Rest', 'Checkout by Range'), 10));
     const maxA = Math.max(...rgDaten.map(([, d]) => d.a));
     for (const [k, d] of rgDaten) {
       const pctW = Math.round(d.h / d.a * 100);
@@ -525,6 +530,9 @@ export function renderStats(view, arg) {
     }
     card.append(el('div', { style: ZWEIT + ';margin-top:4px' }, L('Treffer je Rest-Bereich beim Doppel-Versuch, Balkenlänge = Anzahl Versuche.', 'Hits per remaining range on double attempts, bar length = attempts.')));
   }
+
+  if (leer.length) card.append(el('p', { class: 'stats-leer' },
+    L('Noch ohne Daten: ', 'No data yet: ') + leer.map(([t, wann]) => t + ' (' + wann + ')').join(', ') + '.'));
 
   h1.style.margin = '2px 0 10px';
   view.append(kicker, h1, statsTabs(), card);
