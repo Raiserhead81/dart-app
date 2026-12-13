@@ -490,3 +490,4 @@ html .net-logout { align-self: flex-start; background: none; border: 0; padding:
   html .view-net > .kicker, html .view-net > h1 { grid-column: 1 / -1; }
   html .view-net > .net-sec:last-child { grid-column: 2; grid-row: 3 / span 3; }
 }
+html .net-actions .btn { white-space: nowrap; gap: 6px; padding-left: 10px !important; padding-right: 10px !important; }
