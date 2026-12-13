@@ -57,7 +57,7 @@ export function renderStats(view, arg) {
     return;
   }
   const ZWEIT = 'font-size:12.5px;line-height:1.5;color:#c2c5c8';
-  const PILL = 'appearance:none;-webkit-appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:10px;background:#292d30 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 11px center;color:#f4f4f2;border:1.5px solid #43494e;font-weight:700;max-width:180px';
+  const PILL = 'appearance:none;-webkit-appearance:none;min-height:40px;padding:0 34px 0 12px;border-radius:10px;background:#292d30 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'9\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23a5aaae\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 11px center;color:#f4f4f2;border:1.5px solid #43494e;font-weight:700;max-width:180px';
 
   if (!players.length) {
     const tgt = icon('i-target');
@@ -122,7 +122,7 @@ export function renderStats(view, arg) {
     const good = invert ? d < 0 : d > 0;
     return el('span', {
       class: 'badge' + (good ? '' : ' down'),
-      style: good ? null : 'border-color:#8a3a48 !important;color:#ef5a6f !important'
+      style: good ? null : 'border-color:rgba(201,67,67,.45) !important;color:#e46a6a !important'
     }, (good ? '▲ ' : '▼ ') + fmt(Math.abs(d)));
   };
 
@@ -455,11 +455,11 @@ export function renderStats(view, arg) {
       return el('div', { class: 'listitem', style: (g.kind === 'x01' && erg && erg.legs && erg.legs.length ? 'cursor:pointer' : ''), onclick: (g.kind === 'x01' && erg && erg.legs && erg.legs.length) ? () => showReplay(g, erg) : null },
         el('div', { class: 'grow' },
           el('div', { class: 'title', style: 'font-size:15px' }, g.label || g.kind),
-          el('div', { style: 'font-size:12px;line-height:1.4;color:#a7aeb9' },
+          el('div', { style: 'font-size:12px;line-height:1.4;color:#a5aaae' },
             fmtDateTime(g.date) + (g.online ? ' · Online' : ''))),
         g.kind === 'x01' && erg
           ? (erg.won ? el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none' }, L('Sieg', 'Win'))
-            : el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none;border-color:#8a3a48 !important;color:#ef5a6f !important' }, L('Niederlage', 'Loss')))
+            : el('span', { class: 'badge', style: 'font-size:10px;padding:3px 9px;flex:none;border-color:rgba(201,67,67,.45) !important;color:#e46a6a !important' }, L('Niederlage', 'Loss')))
           : el('span', { class: 'badge progchip', style: 'font-size:10px;padding:3px 9px;flex:none' }, 'Training'),
         g.kind === 'x01'
           ? el('div', { class: 'num', style: 'font-size:17px;font-weight:800;color:' + (erg?.avg3 != null && erg.avg3 === beste ? '#f4f4f2' : '#f4f4f2') }, fmt(erg?.avg3))

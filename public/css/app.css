@@ -72,7 +72,7 @@ a{color:inherit;text-decoration:none}
 .l{color:var(--rot)}
 .wk,.wl{font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px}
 .wk{background:rgba(46,164,79,.16);color:var(--gruen)}
-.wl{background:rgba(200,16,46,.16);color:#ef5a6f}
+.wl{background:rgba(200,16,46,.16);color:#e46a6a}
 .won{color:var(--accent)}
 .turn,.now{color:var(--accent);font-weight:800}
 .delta{font-size:12px;font-weight:800}
@@ -187,7 +187,7 @@ a{color:inherit;text-decoration:none}
 }
 .padkey:active{transform:scale(.97)}
 .padkey.hot{border-color:var(--accent);color:var(--accent);background:transparent}
-.padkey.miss{border-color:var(--rot);color:#e2667a;background:transparent}
+.padkey.miss{border-color:var(--rot);color:#e46a6a;background:transparent}
 .padspecial{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .padmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .padmode{
@@ -498,7 +498,7 @@ ul li { color: #d6d8da; }
 /* === Letzte Runde: Gold nur fuer 3 Kerne (Nav-aktiv, aktive Karte, Rest-Ring) === */
 .sb-circle::before { color: #f4f4f2 !important; font-size: 9px; font-weight: 900; }
 .padmode.on { background: #292d30 !important; color: #f4f4f2 !important; border: 1.5px solid #3d3320 !important; }
-.padkey.miss { border-color: #3a1d26 !important; color: #ef5a6f !important; background: #222629 !important; }
+.padkey.miss { border-color: #3a1d26 !important; color: #e46a6a !important; background: #222629 !important; }
 .sb-row.active .sb-throws { border-color: #43494e !important; }
 .sb-row.active .sb-t { background: #292d30 !important; color: #f4f4f2 !important; border: 1px solid #3d3320 !important; }
 /* DartPro Tab-Screens-Reparatur – Anhang zur PDC-v3 app.css */
@@ -565,7 +565,7 @@ html[lang="en"] .previewtile::after { content: "PREVIEW" !important; }
 .previewtile .kicker { opacity: .7; }
 .weekbar .bar { min-height: 8px; border-radius: 4px; }
 .weekrow .badge { border-radius: 6px; font-size: 10px; padding: 2px 6px; font-weight: 800; }
-.weekrow .badge.neg { color: #ef5a6f; border: 1px solid #3a1d26; background: rgba(200,16,46,.08); }
+.weekrow .badge.neg { color: #e46a6a; border: 1px solid #3a1d26; background: rgba(200,16,46,.08); }
 .weekrow .badge.pos { color: #34a372; border: 1px solid #153b31; background: rgba(52, 163, 114,.08); }
 .view h2 { font-size: 20px; margin: 12px 0 6px; }
 .snre { font-variant-numeric: tabular-nums; }
@@ -788,7 +788,7 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .padact .miss { background: linear-gradient(180deg, #222629, #222629) !important; border: 1px solid rgba(255,255,255,.045) !important; color: #f4f4f2 !important; font-size: 22px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
 .padact .dbl { background: linear-gradient(180deg, #f4f4f2, #f4f4f2) !important; border: none !important; color: #141719 !important; }
 .padact .trp { background: linear-gradient(180deg, #34a372, #2eb886) !important; border: none !important; color: #fff7ee !important; }
-.padact .back { background: transparent !important; border: 1px solid rgba(226,102,122,.45) !important; color: #ef5a6f !important; }
+.padact .back { background: transparent !important; border: 1px solid rgba(226,102,122,.45) !important; color: #e46a6a !important; }
 .padact .dbl.on, .padact .trp.on { box-shadow: 0 0 0 2px #141719, 0 0 0 3.5px #f4f4f2 !important; filter: none !important; }
 .pad[data-mode="double"] .padgrid7 .padkey { background: linear-gradient(180deg, rgba(244, 244, 242,.20), rgba(244, 244, 242,.12)) !important; border-color: rgba(244, 244, 242,.45) !important; }
 .pad[data-mode="triple"] .padgrid7 .padkey { background: linear-gradient(180deg, rgba(52, 163, 114,.26), rgba(52, 163, 114,.16)) !important; border-color: rgba(52, 163, 114,.55) !important; }
@@ -1019,7 +1019,7 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 
 /* v6 runde 6 KAY-FIX NETZ: Button-Texte unlesbar-IMMUN (alle Engines, alle Zustaende) */
 .chip.on, .btn.primary, .ob-next, .cta-bar .btn.primary { background-image: linear-gradient(#f4f4f2, #f4f4f2) !important; background-color: #f4f4f2 !important; color: #141719 !important; font-weight: 800; }
-.chip.on:active, .btn.primary:active { background-image: linear-gradient(#e6ad3a, #d19b2e) !important; }
+.chip.on:active, .btn.primary:active { background-image: linear-gradient(#d6d8da, #c2c5c8) !important; }
 .rail a { color: #d6d8da !important; font-weight: 800; }
 .rail a .ic { color: #d6d8da !important; }
 .view input::placeholder, .spinput input::placeholder { color: #8b9095 !important; opacity: 1 !important; }
@@ -1215,7 +1215,7 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
   background: #292d30; color: #a5aaae;
 }
 .cmp-diff.pos { background: rgba(244, 244, 242, .18); color: #f4f4f2; }
-.cmp-diff.neg { background: rgba(224, 102, 119, .16); color: #ef5a6f; }
+.cmp-diff.neg { background: rgba(224, 102, 119, .16); color: #e46a6a; }
 .cmp-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .cmp-track { height: 7px; border-radius: 99px; background: #292d30; overflow: hidden; display: flex; }
 .cmp-track.left { justify-content: flex-end; }
@@ -1273,7 +1273,7 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
   --accent-ink: #141719;
   --gruen: #34a372;
   --energy: #34a372;
-  --rot: #EF5A6F;
+  --rot: #e46a6a;
 }
 
 /* Ruhige, flache Apple-Premium-Flaechen: keine uebertriebenen Verlaeufe oder grelle Glows */
@@ -1396,5 +1396,5 @@ h1, .serif { font-weight: 800 !important; letter-spacing: -.02em !important; }
 .btn.danger {
   background: rgba(239, 90, 111, .12) !important;
   border: 1px solid rgba(239, 90, 111, .45) !important;
-  color: #FF7A8C !important;
+  color: #e46a6a !important;
 }

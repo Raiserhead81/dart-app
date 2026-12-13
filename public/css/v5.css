@@ -491,3 +491,35 @@ html .net-logout { align-self: flex-start; background: none; border: 0; padding:
   html .view-net > .net-sec:last-child { grid-column: 2; grid-row: 3 / span 3; }
 }
 html .net-actions .btn { white-space: nowrap; gap: 6px; padding-left: 10px !important; padding-right: 10px !important; }
+
+/* Trainingsplan: Ziel-Chips ohne Altgruen (KAY 13.12.) */
+html .planworld { color: var(--ink) !important; background: transparent !important; border: 1px solid var(--line) !important; }
+html .planpass { color: var(--ink) !important; background: var(--card-2) !important; border: 1px solid var(--line) !important; }
+
+/* "Wo stehst du?": Wert rechts gross, Einordnung darunter statt gequetschter Spalten */
+html .benchrow { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l v" "lvl lvl" "n n"; gap: 6px 12px !important; align-items: center; }
+html .benchrow .bench-label { grid-area: l; font-weight: 800; font-size: 15px; white-space: nowrap; }
+html .benchrow .bench-value { grid-area: v; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+html .benchrow .bench-lvl { grid-area: lvl; justify-self: start; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); color: var(--ink); }
+html .benchrow .bench-note { grid-area: n; font-size: 13px; color: var(--muted); }
+html .benchrow .bench-note:empty { display: none; }
+
+/* Spielscreen: Schnitt-Zeile lesbar, Mini-Trefferbild kontrastreicher (Waechter 13.12.) */
+html .view-game .mb-avg { flex-wrap: wrap; row-gap: 2px; }
+html .view-game .mb-avg span { font-size: 10.5px !important; letter-spacing: .06em !important; text-transform: none !important; font-weight: 600 !important; color: var(--muted) !important; }
+html .view-game .mb-avg.pre b { color: var(--ink) !important; opacity: .55; }
+html .view-game #miniboard .heatseg { stroke: #3a3f44 !important; }
+html .view-game #miniboard svg text { fill: #d6d8da !important; }
+
+/* Startseite: Schnitt-Karte mit Formkurve */
+html .home-trend { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; text-align: left; padding: 16px 16px 16px 18px; border-radius: var(--v-r); border: 1px solid var(--line); color: var(--ink);
+  background: radial-gradient(90% 140% at 100% 100%, rgba(201,67,67,.14), transparent 60%), var(--card); }
+html .ht-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html .ht-txt small { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+html .ht-txt b { font-size: 44px; font-weight: 800; letter-spacing: -.035em; line-height: 1.02; }
+html .ht-delta { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+html .ht-delta.up { color: #4cc38a; }
+html .ht-delta.down { color: #e46a6a; }
+html .ht-spark { flex: 0 0 auto; width: 132px; height: 56px; }
+@media (min-width: 1024px) { html .home-trend { grid-column: span 3; } }
+html .home-kpis .home-kpi { justify-content: flex-start !important; align-items: flex-start !important; }

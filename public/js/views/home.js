@@ -78,10 +78,26 @@ export function renderHome(view) {
     const statsRecent = computePlayerStats(recent, cur);
     const kpi = (val, label, gold) => el('button', { class: 'home-kpi' + (gold ? ' gold' : ''), onclick: () => navigate('#/stats') },
       el('b', { class: 'num' }, val), el('span', {}, label));
+    // KAY 13.12.: Schnitt-Karte mit Formkurve (letzte Spiele) als Blickfang statt drei gleicher Kacheln
+    const prevWeek = games.filter(g => { const t = new Date(g.date).getTime(); return t < now - 7 * 864e5 && t >= now - 14 * 864e5; });
+    const statsPrev = prevWeek.length ? computePlayerStats(prevWeek, cur) : null;
+    const serie = games.slice().sort((a, b) => new Date(a.date) - new Date(b.date))
+      .map(g => { try { return computePlayerStats([g], cur).avg3; } catch (e) { return null; } })
+      .filter(v => v != null).slice(-12);
+    const shown = statsRecent.avg3 != null ? statsRecent.avg3 : stAll.avg3;
+    const delta = statsRecent.avg3 != null && statsPrev && statsPrev.avg3 != null ? statsRecent.avg3 - statsPrev.avg3 : null;
+    view.append(el('button', { class: 'home-trend', onclick: () => navigate('#/stats') },
+      el('span', { class: 'ht-txt' },
+        el('small', {}, statsRecent.avg3 != null ? L('Dein Schnitt · 7 Tage', 'Your average · 7 days') : L('Dein Schnitt', 'Your average')),
+        el('b', { class: 'num' }, shown != null ? fmt(shown, 1) : '–'),
+        delta != null && Math.abs(delta) >= 0.05
+          ? el('span', { class: 'ht-delta ' + (delta > 0 ? 'up' : 'down') }, (delta > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(delta), 1) + L(' zur Vorwoche', ' vs last week'))
+          : el('span', { class: 'ht-delta' }, L('Ø pro 3 Darts', '3-dart average'))),
+      sparkline(serie)));
     view.append(el('div', { class: 'home-kpis' },
-      kpi(statsRecent.avg3 != null ? fmt(statsRecent.avg3, 1) : '–', L('Ø 7 Tage', '7-day avg'), true),
       kpi(stAll.bestVisit != null ? String(stAll.bestVisit) : '–', L('Beste Aufnahme', 'Best visit')),
-      kpi(String(stAll.counts ? (stAll.counts.c180 || 0) : 0), L('180er', '180s'))));
+      kpi(String(stAll.counts ? (stAll.counts.c180 || 0) : 0), L('180er', '180s')),
+      kpi(String(games.filter(g => (g.players || []).includes(cur)).length), L('Spiele', 'Matches'))));
 
     const last = games.slice().sort((a, b) => new Date(b.date) - new Date(a.date))[0];
     if (last) {
@@ -148,4 +164,26 @@ function dartSvg() {
     nums += `<text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="5.6" font-weight="800" fill="${n === 20 ? "#ffffff" : "#d6d8da"}" font-family="system-ui,sans-serif">${n}</text>`;
   });
   return el("div", { class: "dartb", html: `<svg viewBox="-6 -6 108 108"><circle cx="48" cy="48" r="52.5" fill="#141719" stroke="#f4f4f2" stroke-width="1.4"/>${segs}<circle cx="48" cy="48" r="5.2" fill="#1f7d47"/><circle cx="48" cy="48" r="2.4" fill="#c83e2b"/>${nums}</svg>` });
+}
+
+// Formkurve: 3-Dart-Schnitt der letzten Spiele als feine Linie mit Flaeche, letzter Punkt rot
+function sparkline(vals) {
+  const W = 132, H = 56, P = 5;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'ht-spark'); svg.setAttribute('aria-hidden', 'true');
+  if (!vals || vals.length < 2) return svg;
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => [P + i * (W - 2 * P) / (vals.length - 1), H - P - (v - lo) / span * (H - 2 * P)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.append(e); return e; };
+  const g = mk('linearGradient', { id: 'htg', x1: 0, y1: 0, x2: 0, y2: 1 });
+  const s1 = document.createElementNS(NS, 'stop'); s1.setAttribute('offset', '0'); s1.setAttribute('stop-color', 'rgba(201,67,67,.35)');
+  const s2 = document.createElementNS(NS, 'stop'); s2.setAttribute('offset', '1'); s2.setAttribute('stop-color', 'rgba(201,67,67,0)');
+  g.append(s1, s2);
+  mk('path', { d: d + ` L${pts[pts.length - 1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`, fill: 'url(#htg)' });
+  mk('path', { d, fill: 'none', stroke: '#f4f4f2', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: '.9' });
+  const last = pts[pts.length - 1];
+  mk('circle', { cx: last[0], cy: last[1], r: 4.5, fill: '#c94343', stroke: '#141719', 'stroke-width': 2 });
+  return svg;
 }

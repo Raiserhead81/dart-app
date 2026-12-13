@@ -274,7 +274,7 @@ export function renderCompareTab(view, { games, players, targetOpponent, showRep
   card.append(headRow, chipRow);
 
   if (canPickSelf && !useServerPair) {
-    const PILL = 'appearance:none;-webkit-appearance:none;min-height:36px;padding:0 32px 0 12px;border-radius:9px;background:#292d30 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23e2b13c\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 10px center;color:#f4f4f2;border:1px solid #43494e;font-weight:700;font-size:13px';
+    const PILL = 'appearance:none;-webkit-appearance:none;min-height:36px;padding:0 32px 0 12px;border-radius:9px;background:#292d30 url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\' viewBox=\'0 0 14 9\'%3E%3Cpath d=\'M1 1l6 6 6-6\' fill=\'none\' stroke=\'%23a5aaae\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E") no-repeat right 10px center;color:#f4f4f2;border:1px solid #43494e;font-weight:700;font-size:13px';
     const selfSel = el('select', {
       'aria-label': L('Eigener Spieler', 'Your player'),
       style: PILL,

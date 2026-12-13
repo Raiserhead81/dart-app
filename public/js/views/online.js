@@ -90,7 +90,7 @@ async function loadNetwork(matchesBox, friendsBox, rankBox) {
   if (active.length) {
     active.sort((a, b) => (b.myTurn ? 1 : 0) - (a.myTurn ? 1 : 0));
     const mine = active.filter(m => m.myTurn).length;
-    matchesBox.append(secHead('Online-Matches', mine ? el('span', { class: 'net-pill red' }, mine === 1 ? '1 wartet auf dich' : mine + ' warten auf dich') : null));
+    matchesBox.append(secHead('Online-Matches', mine ? el('span', { class: 'net-pill' }, mine === 1 ? '1 wartet auf dich' : mine + ' warten auf dich') : null));
     const ml = el('div', { class: 'net-list' });
     for (const m of active) {
       ml.append(el('button', { class: 'net-card net-match' + (m.myTurn ? ' turn' : ''), onclick: () => { location.hash = '#/match/' + m.matchId; rerender(); } },
