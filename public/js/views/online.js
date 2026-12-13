@@ -6,46 +6,147 @@ import { store, rerender } from '/js/app.js';
 import { api, setToken, getAuth } from '/js/api.js';
 import { syncNow } from '/js/sync.js';
 
+// KAY 13.12.: Netzwerk neu ("sieht scheisse aus"): Matches zuerst, Freunde als Karten mit klaren
+// Aktionen, Rangliste als Liste (keine abgeschnittene Tabelle), Konto + Code + Sync unten in einer Karte.
+const initial = (n) => String(n || '?').trim().charAt(0).toUpperCase();
+const num = (v, d = 1) => v == null || v === '' ? '-' : Number(v).toFixed(d).replace('.', ',');
+
 export function renderOnline(view) {
   const auth = getAuth();
   view.innerHTML = '';
+  view.className = 'view view-net';
   view.append(el('p', { class: 'kicker' }, 'Netzwerk'),
-    el('h1', { class: 'serif', style: 'margin:0 0 14px;font-size:30px' }, 'Freunde & Online-Match'));
+    el('h1', { class: 'display' }, auth ? 'Freunde' : 'Freunde & Online-Match'));
 
   if (!auth) return renderAuth(view);
 
-  view.append(el('div', { class: 'panel' },
-    el('div', { class: 'row', style: 'justify-content:space-between' },
-      el('div', {},
-        el('div', { style: 'font-weight:800;font-size:20px' }, auth.name),
-        el('div', { class: 'sub muted' }, 'Dein Freundescode'),
-        el('div', { class: 'num', style: 'font-size:34px;font-weight:800;color:#ffffff;letter-spacing:.12em' }, auth.friendCode)
-      ),
-      el('div', { class: 'row' },
-        el('button', {
-          class: 'btn small', onclick: () => {
-            navigator.clipboard?.writeText(auth.friendCode).then(() => toast('Freundescode kopiert'), () => toast(auth.friendCode));
-          }
-        }, 'Code kopieren'),
-        el('button', {
-          class: 'btn small danger', onclick: async () => {
-            setToken(null);
-            store.state.auth = null;
-            store.save();
-            rerender();
-          }
-        }, 'Abmelden')
-      )
-    ),
-    emailBox(auth),
-    el('div', { class: 'small muted mt' }, `Cloud-Sync: ${store.state.lastSyncAt ? new Date(store.state.lastSyncAt).toLocaleString('de-DE') : 'noch nicht synchronisiert'}`),
-    el('div', { class: 'row mt' },
-      el('button', { class: 'btn small', onclick: async () => { toast('Sync läuft…'); const r = await syncNow(); toast(r.ok ? `Sync ok: ${r.uploaded} hoch, ${r.downloaded} runter` : 'Sync fehlgeschlagen: ' + (r.error || '')); rerender(); } }, 'Jetzt synchronisieren')
-    )
-  ));
+  const matchesBox = el('section', { class: 'net-sec' });
+  const friendsBox = el('section', { class: 'net-sec' });
+  const rankBox = el('section', { class: 'net-sec' });
+  view.append(matchesBox, friendsBox, rankBox, accountCard(auth));
+  loadNetwork(matchesBox, friendsBox, rankBox);
+}
 
-  renderFriends(view);
-  renderMatches(view);
+function secHead(title, extra) {
+  return el('div', { class: 'net-head' }, el('h2', { class: 'display' }, title), extra || null);
+}
+
+function accountCard(auth) {
+  const copy = el('button', { class: 'net-copy', 'aria-label': 'Freundescode kopieren', onclick: () => {
+    navigator.clipboard?.writeText(auth.friendCode).then(() => toast('Freundescode kopiert'), () => toast(auth.friendCode));
+  } }, 'Kopieren');
+  const syncBtn = el('button', { class: 'btn small', onclick: async () => {
+    toast('Sync läuft…');
+    const r = await syncNow();
+    toast(r.ok ? `Sync ok: ${r.uploaded} hoch, ${r.downloaded} runter` : 'Sync fehlgeschlagen: ' + (r.error || ''));
+    rerender();
+  } }, icon('i-upload'), 'Jetzt synchronisieren');
+  const when = store.state.lastSyncAt ? new Date(store.state.lastSyncAt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : null;
+  return el('section', { class: 'net-sec' },
+    secHead('Dein Konto'),
+    el('div', { class: 'net-card net-account' },
+      el('div', { class: 'net-me' },
+        el('span', { class: 'net-av me' }, initial(auth.name)),
+        el('div', { class: 'net-me-txt' }, el('b', {}, auth.name), el('span', {}, 'Angemeldet'))),
+      el('div', { class: 'net-code' },
+        el('div', {}, el('span', { class: 'net-label' }, 'Dein Freundescode'), el('b', { class: 'num' }, auth.friendCode)),
+        copy),
+      el('p', { class: 'net-note' }, 'Gib den Code an Freunde weiter. Sie tragen ihn unter Freunde ein.'),
+      emailBox(auth),
+      el('div', { class: 'net-sync' },
+        el('span', {}, when ? 'Zuletzt synchronisiert ' + when : 'Noch nicht synchronisiert'),
+        syncBtn),
+      el('button', { class: 'net-logout', onclick: () => {
+        setToken(null); store.state.auth = null; store.save(); rerender();
+      } }, 'Abmelden')));
+}
+
+async function loadNetwork(matchesBox, friendsBox, rankBox) {
+  const me = getAuth();
+  // Freund hinzufuegen (immer sichtbar, auch ohne Netz)
+  const codeInput = el('input', { type: 'text', placeholder: 'Code eingeben', inputmode: 'numeric', maxlength: 6, 'aria-label': 'Freundescode' });
+  const addRow = el('div', { class: 'net-add' }, codeInput, el('button', { class: 'btn primary', onclick: async () => {
+    try { await api.addFriend(codeInput.value.trim()); codeInput.value = ''; toast('Freund hinzugefügt'); rerender(); }
+    catch (e) { toast(e.message || 'Fehler'); }
+  } }, icon('i-plus'), 'Hinzufügen'));
+  const list = el('div', { class: 'net-list' });
+  friendsBox.append(secHead('Freunde'), list, addRow);
+
+  let friends = [], rank = [], matches = [];
+  try {
+    [friends, rank, matches] = await Promise.all([api.friends(), api.ranking().catch(() => []), api.matches().catch(() => [])]);
+  } catch (e) {
+    list.append(el('p', { class: 'net-empty' }, 'Netzwerk nicht erreichbar. ' + (e.message || '')));
+    return;
+  }
+  store.state.friends = friends.map(f => ({ userId: f.userId, name: f.name }));
+  store.save(); // KAY 11.11.: Freunde auch im Setup (lokal spielbar) anzeigen
+  const byId = new Map(rank.map(r => [r.userId, r]));
+  const active = matches.filter(m => m.status === 'active');
+  const activeByFriend = new Map();
+  for (const m of active) if (m.opponentName && !activeByFriend.has(m.opponentName.toLowerCase())) activeByFriend.set(m.opponentName.toLowerCase(), m);
+
+  // ---- Online-Matches ----
+  if (active.length) {
+    active.sort((a, b) => (b.myTurn ? 1 : 0) - (a.myTurn ? 1 : 0));
+    const mine = active.filter(m => m.myTurn).length;
+    matchesBox.append(secHead('Online-Matches', mine ? el('span', { class: 'net-pill red' }, mine === 1 ? '1 wartet auf dich' : mine + ' warten auf dich') : null));
+    const ml = el('div', { class: 'net-list' });
+    for (const m of active) {
+      ml.append(el('button', { class: 'net-card net-match' + (m.myTurn ? ' turn' : ''), onclick: () => { location.hash = '#/match/' + m.matchId; rerender(); } },
+        el('span', { class: 'net-av' }, initial(m.opponentName)),
+        el('span', { class: 'net-mid' },
+          el('b', {}, m.opponentName || '?'),
+          el('span', { class: 'num' }, `${m.start} · Legs ${m.legsWonMe}:${m.legsWonOpp}`)),
+        el('span', { class: 'net-pill' + (m.myTurn ? ' red' : '') }, m.myTurn ? 'Du bist dran' : 'Gegner dran'),
+        el('span', { class: 'net-chev', 'aria-hidden': 'true' }, '›')));
+    }
+    matchesBox.append(ml);
+  } else matchesBox.remove();
+
+  // ---- Freunde ----
+  if (!friends.length) list.append(el('p', { class: 'net-empty' }, 'Noch keine Freunde. Teile deinen Freundescode oder trag unten einen Code ein.'));
+  for (const f of friends) {
+    const r = byId.get(f.userId);
+    const act = activeByFriend.get(String(f.name).toLowerCase());
+    const stat = (v, l) => el('span', { class: 'net-stat' }, el('b', { class: 'num' }, v), el('small', {}, l));
+    const play = el('button', { class: 'btn primary', onclick: async () => {
+      if (act) { location.hash = '#/match/' + act.matchId; rerender(); return; }
+      try { const m = await api.createMatch(f.userId, { start: 501, doubleOut: true, firstTo: 3 }); location.hash = '#/match/' + m.matchId; rerender(); }
+      catch (e) { toast(e.message || 'Fehler'); }
+    } }, icon('i-target'), act ? 'Match öffnen' : 'Match anbieten');
+    const more = [el('button', { class: 'btn', onclick: () => { location.hash = '#/stats/compare/' + encodeURIComponent(f.name); } }, icon('i-chart'), 'Vergleich')];
+    if (act) more.push(el('button', { class: 'btn', onclick: async () => {
+      try { const m = await api.createMatch(f.userId, { start: 501, doubleOut: true, firstTo: 3 }); location.hash = '#/match/' + m.matchId; rerender(); }
+      catch (e) { toast(e.message || 'Fehler'); }
+    } }, icon('i-plus'), 'Neues Match'));
+    list.append(el('div', { class: 'net-card net-friend' },
+      el('div', { class: 'net-fhead' },
+        el('span', { class: 'net-av' }, initial(f.name)),
+        el('b', { class: 'net-fname' }, f.name),
+        el('button', { class: 'net-remove', 'aria-label': f.name + ' entfernen', title: 'Entfernen', onclick: async () => {
+          if (!confirm(`${f.name} aus deinen Freunden entfernen?`)) return;
+          await api.removeFriend(f.userId); rerender();
+        } }, icon('i-x'))),
+      r ? el('div', { class: 'net-stats' },
+        stat(num(r.avg3), 'Ø 3 Darts'), stat(r.checkoutPct != null ? r.checkoutPct + ' %' : '-', 'Checkout'), stat(String(r.max180 ?? 0), '180er'), stat(String(r.wins ?? 0), 'Siege'))
+        : el('p', { class: 'net-note' }, 'Noch keine Statistik synchronisiert.'),
+      el('div', { class: 'net-actions' }, play, ...more)));
+  }
+
+  // ---- Rangliste ----
+  if (rank.length) {
+    const rl = el('div', { class: 'net-card net-rank' });
+    rank.forEach((r, i) => {
+      const isMe = r.userId === me?.userId;
+      rl.append(el('div', { class: 'net-rrow' + (isMe ? ' me' : '') },
+        el('span', { class: 'net-rpos num' + (i === 0 ? ' top' : '') }, String(i + 1)),
+        el('span', { class: 'net-rname' }, el('b', {}, r.name + (isMe ? ' (du)' : '')),
+          el('small', { class: 'num' }, `Checkout ${r.checkoutPct != null ? r.checkoutPct + ' %' : '-'} · ${r.max180 ?? 0}× 180 · ${r.wins ?? 0} Siege`)),
+        el('span', { class: 'net-ravg num' }, num(r.avg3), el('small', {}, 'Ø'))));
+    });
+    rankBox.append(secHead('Rangliste'), rl);
+  } else rankBox.remove();
 }
 
 // KAY 05.12.: E-Mail fuers Konto (Passwort vergessen). Fehlt sie, deutlicher Hinweis + Feld.
@@ -161,122 +262,4 @@ function renderAuth(view) {
     el('div', { class: 'auth-forgot' }, forgotBtn, haveCodeBtn),
     submit, info, el('div', { class: 'center mt' }, switchBtn)
   ));
-}
-
-async function renderFriends(view) {
-  const panel = el('div', { class: 'panel' }, el('h2', {}, 'Freunde'));
-  view.append(panel);
-  const codeInput = el('input', { type: 'text', placeholder: 'Freundescode (6 Ziffern)', inputmode: 'numeric', maxlength: 6, style: 'max-width:220px' });
-  const list = el('div', { class: 'list' });
-  panel.append(
-    el('div', { class: 'row' },
-      codeInput,
-      el('button', {
-        class: 'btn', onclick: async () => {
-          try {
-            await api.addFriend(codeInput.value.trim());
-            codeInput.value = '';
-            toast('Freund hinzugefügt');
-            rerender();
-          } catch (e) { toast(e.message || 'Fehler'); }
-        }
-      }, icon('i-plus'), 'Hinzufügen')
-    ),
-    list
-  );
-  try {
-    const friends = await api.friends();
-    store.state.friends = friends.map(f => ({ userId: f.userId, name: f.name }));
-    store.save(); // KAY 11.11.: Freunde auch im Setup (lokal spielbar) anzeigen
-    const rank = await api.ranking();
-    const byId = new Map(rank.map(r => [r.userId, r]));
-    // KAY 12.12.: laeuft schon ein Match mit diesem Freund, OEFFNEN statt einem zweiten (Duplikate).
-    const activeByFriend = new Map();
-    try {
-      for (const m of await api.matches()) {
-        if (m.status === 'active' && m.opponentName && !activeByFriend.has(m.opponentName.toLowerCase())) activeByFriend.set(m.opponentName.toLowerCase(), m);
-      }
-    } catch (e) { /* Matches optional */ }
-    if (!friends.length) {
-      list.append(el('p', { class: 'muted' }, 'Noch keine Freunde, teile deinen Freundescode oder füge einen Code hinzu.'));
-    }
-    for (const f of friends) {
-      const r = byId.get(f.userId);
-      const active = activeByFriend.get(String(f.name).toLowerCase());
-      list.append(el('div', { class: 'listitem' },
-        el('div', { class: 'grow' },
-          el('div', { class: 'title' }, f.name),
-          el('div', { class: 'sub num' }, r ? `Avg ${r.avg3 ?? '-'} · Checkout ${r.checkoutPct ?? '-'}% · 180er ${r.max180}` : 'keine Stats synchronisiert')),
-        el('button', {
-          class: 'btn small', onclick: () => {
-            location.hash = '#/stats/compare/' + encodeURIComponent(f.name);
-          }
-        }, 'Vergleich'),
-        ...(active ? [el('button', {
-          class: 'btn small primary', onclick: () => { location.hash = '#/match/' + active.matchId; rerender(); }
-        }, 'Öffnen')] : []),
-        el('button', {
-          class: 'btn small' + (active ? '' : ' primary'), onclick: async () => {
-            try {
-              const m = await api.createMatch(f.userId, { start: 501, doubleOut: true, firstTo: 3 });
-              location.hash = '#/match/' + m.matchId;
-              rerender();
-            } catch (e) { toast(e.message || 'Fehler'); }
-          }
-        }, active ? 'Neues Match' : 'Match anbieten'),
-        el('button', {
-          class: 'btn small danger', onclick: async () => {
-            if (!confirm(`${f.name} entfernen?`)) return;
-            await api.removeFriend(f.userId);
-            rerender();
-          }
-        }, 'X')
-      ));
-    }
-    // Rangliste
-    if (rank.length) {
-      const tbl = el('table', { class: 'rank-table mt' },
-        el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Spieler'), el('th', {}, 'Avg'), el('th', {}, 'Checkout'), el('th', {}, '180er'), el('th', {}, 'Siege'))),
-        el('tbody', {}, ...rank.map((r, i) => el('tr', {},
-          el('td', {}, String(i + 1)),
-          el('td', {}, r.name + (r.userId === getAuth()?.userId ? ' (du)' : '')),
-          el('td', {}, r.avg3 != null ? String(r.avg3).replace('.', ',') : '-'),
-          el('td', {}, r.checkoutPct != null ? r.checkoutPct + '%' : '-'),
-          el('td', {}, String(r.max180 ?? 0)),
-          el('td', {}, String(r.wins ?? 0))
-        )))
-      );
-      panel.append(el('h2', { class: 'mt' }, 'Rangliste'), tbl);
-    }
-  } catch (e) {
-    list.append(el('p', { class: 'muted small' }, 'Netzwerk nicht erreichbar: ' + (e.message || '')));
-  }
-}
-
-async function renderMatches(view) {
-  const panel = el('div', { class: 'panel' }, el('h2', {}, 'Online-Matches'));
-  view.append(panel);
-  try {
-    const matches = await api.matches();
-    if (!matches.length) {
-      panel.append(el('p', { class: 'muted' }, 'Keine laufenden Matches. Biete einem Freund eins an.'));
-      return;
-    }
-    for (const m of matches) {
-      const opp = m.opponentName;
-      panel.append(el('div', { class: 'listitem' },
-        el('div', { class: 'grow' },
-          el('div', { class: 'title' }, `gegen ${opp}`),
-          el('div', { class: 'sub num' }, `${m.start} DO · ${m.legsWonMe}:${m.legsWonOpp} · ${m.status === 'active' ? 'läuft, du bist ' + (m.myTurn ? 'am Zug' : 'nicht am Zug') : m.status}`)),
-        m.status === 'active' ? el('button', {
-          class: 'btn small primary', onclick: () => {
-            location.hash = '#/match/' + m.matchId;
-            rerender();
-          }
-        }, 'Öffnen') : el('span', { class: 'chip small' }, m.status === 'finished' ? 'beendet' : m.status)
-      ));
-    }
-  } catch (e) {
-    panel.append(el('p', { class: 'muted small' }, 'Nicht erreichbar: ' + (e.message || '')));
-  }
 }

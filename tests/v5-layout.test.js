@@ -56,5 +56,12 @@ describe('v5 Layout-Runde', () => {
     expect(tr).not.toMatch(/icon\('i-undo'\), 'Undo'/);
     expect(tr).toMatch(/else if \(!s\.throws\.length\)/);
   });
+  it('Netzwerk: Freunde als Karten, Rangliste als Liste statt Tabelle, kein X-Knopf mit Text', () => {
+    const on = read('public/js/views/online.js');
+    expect(on).toMatch(/class: 'net-card net-friend'/);
+    expect(on).toMatch(/class: 'net-card net-rank'/);
+    expect(on).not.toMatch(/rank-table/);
+    expect(on).not.toMatch(/}, 'X'\)/);
+  });
 });
 

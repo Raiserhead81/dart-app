@@ -1404,7 +1404,7 @@ function renderHalveGame(view) {
   const focus = st.finished ? null : gFocus({
     kicker: L('Runde ', 'Round ') + Math.min(st.round + 1, 7) + L(' von 7 · Ziel', ' of 7 · target'),
     big: zielLabel,
-    sub: st.players[st.current].name + L(' ist dran. Kein Treffer halbiert die Punkte.', ' is up. No hit halves the score.'),
+    sub: st.players[st.current].name + L(' ist dran · ohne Treffer halbiert', ' is up · no hit halves'),
     darts: st.dartsInTurn,
     dots: HALVE_TARGETS.map((_, r) => r < st.round ? 'done' : r === st.round ? 'cur' : '')
   });

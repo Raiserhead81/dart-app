@@ -400,3 +400,93 @@ html .bigevent.gameshot .bigevent-text { font-size: 72px !important; }
 html .bigevent.bust .bigevent-text { color: #e46a6a !important; }
 html .bigevent.hundreds .bigevent-text { font-size: 120px !important; }
 html .bigevent-sub { color: var(--muted) !important; }
+
+/* Spielende feiern + Raum fuellen (Waechter 13.12.) */
+html .view-result { min-height: calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 48px); justify-content: center; }
+html .res-hero { padding: 40px 18px 30px; background: radial-gradient(80% 110% at 50% 0%, rgba(201,67,67,.32), transparent 65%), var(--card); }
+html .res-cup { width: 76px; height: 76px; box-shadow: 0 0 0 10px rgba(201,67,67,.16), 0 0 48px rgba(201,67,67,.45); }
+html .res-cup .ic { width: 36px; height: 36px; }
+html .res-title { font-size: 38px !important; }
+html .res-badge { background: var(--v-red); color: #fff; }
+html .res-card.won .res-big { color: #fff; }
+html .res-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html .res-kpi { display: flex; flex-direction: column; gap: 2px; }
+/* Halve-It Rundenpunkte deutlich sichtbar */
+html .view-game .gf-dot { width: 10px; height: 10px; background: #43494e; }
+html .view-game .gf-dot.done { background: #a5aaae; }
+html .view-game .gf-dot.cur { background: var(--v-red); box-shadow: 0 0 0 3px rgba(201,67,67,.25); }
+
+/* ===================== Netzwerk (KAY 13.12.) ===================== */
+html .view-net { display: flex; flex-direction: column; gap: 22px; }
+html .view-net > h1 { margin-bottom: -8px !important; }
+html .net-sec { display: flex; flex-direction: column; gap: 10px; }
+html .net-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html .net-head h2 { margin: 0 !important; font-size: 19px !important; }
+html .net-list { display: flex; flex-direction: column; gap: 10px; }
+html .net-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--v-r); padding: 14px; color: var(--ink); text-align: left; width: 100%; }
+html .net-av { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: var(--card-2); border: 1px solid var(--line); color: var(--ink); }
+html .net-av.me { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+html .net-pill { flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: var(--card-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+html .net-pill.red { background: var(--v-red); border-color: var(--v-red); color: #fff; }
+html .net-empty, html .net-note { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+
+/* Match-Zeile */
+html .net-match { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+html .net-match.turn { border-color: var(--v-red-border); background: linear-gradient(90deg, var(--v-red-soft), transparent 70%), var(--card); }
+html .net-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html .net-mid b { font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .net-mid span { font-size: 12.5px; color: var(--muted); }
+html .net-chev { font-size: 22px; color: var(--muted); line-height: 1; }
+
+/* Freund-Karte */
+html .net-friend { display: flex; flex-direction: column; gap: 12px; }
+html .net-fhead { display: flex; align-items: center; gap: 12px; }
+html .net-fname { flex: 1; min-width: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .net-remove { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: transparent; border: 1px solid var(--line); color: var(--muted); }
+html .net-remove .ic { width: 16px; height: 16px; }
+html .net-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+html .net-stat { display: flex; flex-direction: column; gap: 2px; }
+html .net-stat b { font-size: 18px; font-weight: 800; }
+html .net-stat small { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+html .net-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html .net-actions .btn { min-height: 44px; justify-content: center; margin: 0 !important; }
+html .net-actions .btn.primary { grid-column: 1 / -1; }
+html .net-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+html .net-add input { min-width: 0; max-width: none !important; }
+html .net-add .btn { min-height: 48px; margin: 0 !important; }
+
+/* Rangliste */
+html .net-rank { padding: 4px 14px; }
+html .net-rrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+html .net-rrow:last-child { border-bottom: 0; }
+html .net-rpos { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--card-2); color: var(--muted); }
+html .net-rpos.top { background: var(--v-red); color: #fff; }
+html .net-rname { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html .net-rname b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .net-rname small { font-size: 12px; color: var(--muted); }
+html .net-rrow.me .net-rname b { color: #fff; }
+html .net-ravg { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+html .net-ravg small { font-size: 12px; color: var(--muted); margin-left: 3px; font-weight: 700; }
+
+/* Konto */
+html .net-account { display: flex; flex-direction: column; gap: 14px; }
+html .net-me { display: flex; align-items: center; gap: 12px; }
+html .net-me-txt { display: flex; flex-direction: column; }
+html .net-me-txt b { font-size: 17px; }
+html .net-me-txt span { font-size: 12.5px; color: var(--muted); }
+html .net-code { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
+html .net-label { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+html .net-code b { font-size: 30px; font-weight: 800; letter-spacing: .14em; }
+html .net-copy { padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 800; font-size: 13.5px; border: 0; }
+html .net-account .mailbox { margin: 0 !important; }
+html .net-account .mailhint { font-size: 13.5px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+html .net-account .mailrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+html .net-account .mailrow input { min-width: 0; }
+html .net-sync { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding-top: 12px; border-top: 1px solid var(--line); }
+html .net-sync .btn { margin: 0 !important; }
+html .net-logout { align-self: flex-start; background: none; border: 0; padding: 4px 0; color: #e46a6a; font-weight: 700; font-size: 14px; }
+@media (min-width: 1024px) {
+  html .view-net { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 22px 28px; }
+  html .view-net > .kicker, html .view-net > h1 { grid-column: 1 / -1; }
+  html .view-net > .net-sec:last-child { grid-column: 2; grid-row: 3 / span 3; }
+}
