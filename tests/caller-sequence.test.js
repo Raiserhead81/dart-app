@@ -128,3 +128,10 @@ describe('KAY 17.12.: unter 50 Rest kein Spruch', () => {
     expect(visitSequence({ labels: ['s3', 's1', 's1'], points: 5, rest: 300 })[0].clipId).toMatch(/^ph-low-/);
   });
 });
+
+describe('KAY 17.12.: ab 100 euphorisch', () => {
+  it('100..179 = visit-Clip, 99 = normale Zahl', () => {
+    expect(ids(visitSequence({ labels: ['t20', 't20', 's20'], points: 140, rest: 200 }))).toEqual(['visit-140']);
+    expect(ids(visitSequence({ labels: ['t20', 's20', 's19'], points: 99, rest: 200 }))).toEqual(['sc-99']);
+  });
+});

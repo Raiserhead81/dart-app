@@ -84,7 +84,7 @@ function clipCandidatesForId(clipId) {
   if ((m = clipId.match(/^rest-(\d+)$/))) return clipCandidates('rest', +m[1]);
   if ((m = clipId.match(/^co-(\d+)$/))) return clipCandidates('checkout', +m[1]);
   if ((m = clipId.match(/^sc-(\d+)$/))) return clipCandidates('score', +m[1]);
-  if ((m = clipId.match(/^visit-(\d+)$/))) return clipCandidates('visit', +m[1]);
+  if ((m = clipId.match(/^visit-(\d+)$/))) return [...clipCandidates('visit', +m[1]), ...clipCandidates('score', +m[1])]; // KAY 17.12.: Set ohne Jubel-Clip -> normale Zahl
   if ((m = clipId.match(/^dx-(.+?)(-(match|game))?$/))) return clipCandidates('double', m[1], m[3] || null);
   if ((m = clipId.match(/^seg-(.+)$/))) return clipCandidates('seg', m[1]);
   if ((m = clipId.match(/^ph-(.+)$/))) {

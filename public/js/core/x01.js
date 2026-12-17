@@ -162,6 +162,7 @@ export function applyDart(state, thr) {
       winner: p,
       darts: dartsUsed,
       starter: leg.starter,
+      set: state.setsTo ? state.setsWon.reduce((x, y) => x + y, 0) + 1 : null, // KAY 17.12.: Satz-Nummer fuer Satz-Statistik
       remainingEnds: [...leg.remaining],
       finishedAt: new Date().toISOString()
     });

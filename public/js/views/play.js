@@ -9,6 +9,7 @@ import { newCricket, applyCricketDart, cricketNextTurn } from '/js/core/cricket.
 import { newHalveIt, applyHalveDart, HALVE_TARGETS } from '/js/core/halveit.js';
 import { newKiller, killerChooseField, applyKillerDart, KILLER_FIELDS } from '/js/core/killer.js';
 import { buildX01GameRecord } from '/js/core/result.js';
+import { renderMatchResult, showSetSummary, legFlashLine } from '/js/views/matchstats-ui.js';
 import { makeThrow } from '/js/core/segments.js';
 import { checkoutAlternatives, suggestCheckout } from '/js/core/checkout.js';
 import { addGame, nothingThrown } from '/js/core/storage.js';
@@ -765,6 +766,9 @@ function paintGame(view, session) {
   paintMiniboard(view, session);
   const hov = document.getElementById('heatoverlay'); if (hov) { hov.remove(); openHeatOverlay(session); }
   // KAY 05.12.: Kartenhoehe aendert sich im Spiel (KPI-Zeile, CO-Zeile) -> Tasten neu einpassen
+  // KAY 17.12.: SOFORT (synchron) einpassen - per rAF allein wurde ein Zwischenbild gemalt,
+  // das Tastenfeld sprang kurz um ~90 px. rAF bleibt als Nachregler.
+  if (view.isConnected) { fitGameScreen(); const mbx = view.querySelector('#miniboard'); if (mbx && mbx.style.display !== 'none') fitMiniboard(mbx); }
   requestAnimationFrame(() => fitGameScreen());
 }
 
@@ -860,6 +864,9 @@ function doThrow(session, t, { rerenderView } = {}) {
     buzz(HAPTIC.gameShot);
     flashBig('SET!', 'gameshot', `${st.players[p].name} ${st.setsWon[0]}-${st.setsWon[1] ?? 0} in Sets`);
     callSetWon(st.setsWon[p], 1 - st.setsWon[p]);
+    // KAY 17.12.: nach dem SET-Flash die Satz-Tafel (Tippen = weiter, Spiel laeuft dahinter weiter)
+    const lastEv = st.legEvents[st.legEvents.length - 1];
+    if (lastEv && lastEv.set) setTimeout(() => { try { if (location.hash.startsWith('#/play') && store.state.session === session) showSetSummary(st, lastEv.set, p); } catch (e) {} }, 1900);
   }
   if (ev.type === 'leg' || ev.type === 'match') {
     if (legVisitStartBefore === 170) callBigFish();
@@ -868,7 +875,7 @@ function doThrow(session, t, { rerenderView } = {}) {
     callGameShot(st.legsWon[p], oppLegs, ev.type === 'match');
     flashBig('GAME SHOT', 'gameshot', ev.type === 'match'
       ? st.players[p].name + L(' gewinnt das Spiel', ' wins the match') + (st.setsTo ? ` ${st.setsWon[0]}-${st.setsWon[1] ?? 0} ` + L('in Sets', 'in sets') : '')
-      : st.players[p].name + L(' holt das Leg in ' + (ev.darts || '?') + ' Darts', ' wins the leg in ' + (ev.darts || '?') + ' darts'));
+      : st.players[p].name + ' · ' + (legFlashLine(st, st.legEvents[st.legEvents.length - 1]?.legNo) || L((ev.darts || '?') + ' Darts', (ev.darts || '?') + ' darts')));
   }
   if (ev.type === 'match') {
     // Play-Review: native entscheidet nach einigen Spielen, ob es fragt (nie im Browser).
@@ -1190,6 +1197,17 @@ export function finishSession(session, aborted, ev = null) {
   if (store.state.session === session) store.state.session = null;
   store.save();
   clearQueue();
+  if (session.type === 'x01' && st && st.players) {
+    // KAY 17.12.: volle Match-Auswertung im TV-Stil (Statistik, Leg fuer Leg, Verteilung, Abend)
+    try {
+      renderMatchResult(document.getElementById('view'), {
+        state: st, record, games: store.state.games, aborted,
+        onNew: () => { location.hash = '#/play'; rerender(); },
+        onStats: () => { location.hash = '#/stats'; rerender(); }
+      });
+      return;
+    } catch (e) { console.error('Match-Auswertung', e); }
+  }
   showResultDialog(record, aborted, ev);
 }
 

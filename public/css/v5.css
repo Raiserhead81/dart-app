@@ -791,3 +791,8 @@ html .view-game .miniboard.fit3 .mb-avg b { font-size: 17px !important; }
 html .view-game .miniboard.fit3 .mb-avg span { font-size: 7.5px !important; }
 html .view-game .miniboard.fit3 .mb-cell b { font-size: 13px !important; }
 html .view-game .miniboard.fit3 .mb-cell span { font-size: 7.5px !important; letter-spacing: .06em !important; }
+
+/* KAY 17.12.: Checkout-Zeile hat IMMER dieselbe Hoehe (leer / 1 Weg / 2 Wege) - sonst
+   rechnet fitGameScreen nach jedem Wurf neu und das Tastenfeld rutscht kurz aus dem Bild. */
+html .view-game #coline { min-height: 80px !important; height: 80px !important; box-sizing: border-box !important; overflow: hidden !important; }
+html .view-game.compact #coline, html .view-game.ultra #coline { min-height: 66px !important; height: 66px !important; }

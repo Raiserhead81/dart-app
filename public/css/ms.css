@@ -1,0 +1,135 @@
+/* KAY 17.12.: Endstatistik im TV-Stil (matchstats-ui.js). Spieler 1 = Rot, Spieler 2 = Weiss. */
+html .view-ms { display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; }
+
+/* ---------- Kopf: Anzeigetafel ---------- */
+html .ms-hero { position: relative; overflow: hidden; padding: 20px 14px 16px; border-radius: var(--v-r); border: 1px solid var(--line);
+  background: radial-gradient(70% 90% at 0% 0%, rgba(201,67,67,.22), transparent 60%), radial-gradient(70% 90% at 100% 0%, rgba(244,244,242,.08), transparent 60%), var(--card); }
+html .ms-kick { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #e46a6a; text-align: center; }
+html .ms-score { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: 'sc sc' 'p0 p1'; align-items: start; gap: 12px 14px; margin-top: 12px; }
+html .ms-score > .ms-hp:first-child { grid-area: p0; }
+html .ms-score > .ms-hp.r { grid-area: p1; }
+html .ms-score > .ms-sc { grid-area: sc; }
+html .ms-hp { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+html .ms-hp.r { align-items: flex-end; text-align: right; }
+html .ms-hn { font-size: 16px; font-weight: 800; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+html .ms-hp.win .ms-hn { color: var(--ink); }
+html .ms-hn::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); margin-right: 7px; vertical-align: 1px; }
+html .ms-hp.r .ms-hn::before { display: none; }
+html .ms-hp.r .ms-hn::after { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); margin-left: 7px; vertical-align: 1px; }
+html .ms-havg { font-size: 13px; font-weight: 700; color: var(--muted); }
+html .ms-hwin { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  padding: 4px 9px 4px 7px; border-radius: 999px; background: var(--ink); color: var(--bg); }
+html .ms-hwin .ic { width: 13px; height: 13px; }
+html .ms-sc { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 6px; text-align: center; }
+html .ms-sc b { font-size: 64px; line-height: .95; font-weight: 900; letter-spacing: -.04em; }
+html .ms-sc i { font-style: normal; font-size: 34px; font-weight: 700; color: var(--muted); transform: translateY(-6px); }
+html .ms-sc small { flex-basis: 100%; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+html .ms-meta { margin-top: 12px; text-align: center; font-size: 12.5px; color: var(--muted); }
+html .ms-solo { margin: 8px 0 0 !important; text-align: center; font-size: 28px !important; font-weight: 800; letter-spacing: -.02em; }
+html .ms-rank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+html .ms-rank span { display: inline-flex; gap: 6px; align-items: baseline; padding: 6px 11px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); font-weight: 700; font-size: 13px; box-shadow: inset 3px 0 0 var(--pc); }
+html .ms-rank em { font-style: normal; color: var(--muted); }
+
+/* ---------- Abschnitte ---------- */
+html .ms-sec { border-radius: var(--v-r); border: 1px solid var(--line); background: var(--card); padding: 14px 14px 12px; }
+html .ms-h { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 10px !important; font-size: 11px !important; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+html .ms-hsub { font-size: 11px; letter-spacing: .06em; font-weight: 700; color: var(--muted); text-transform: none; }
+
+/* ---------- TV-Tafel (2 Spieler, gespiegelt) ---------- */
+html .ms-board { display: flex; flex-direction: column; }
+html .ms-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 10px; padding: 9px 0 7px; border-top: 1px solid var(--v-hair); }
+html .ms-row:first-child { border-top: none; padding-top: 2px; }
+html .ms-lab { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: center; white-space: nowrap; }
+html .ms-v { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+html .ms-v.r { justify-content: flex-start; flex-direction: row-reverse; }
+html .ms-v.l { justify-content: flex-start; }
+html .ms-v b { font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+html .ms-v small { font-size: 11px; font-weight: 700; color: var(--muted); }
+html .ms-v.worse b { color: var(--muted); font-weight: 700; }
+html .ms-v.best b { color: var(--ink); }
+html .ms-v.l.best b::after, html .ms-v.r.best b::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--v-red); vertical-align: 4px; margin: 0 5px; }
+html .ms-v.r.best b::before { background: var(--ink); }
+html .ms-row.hero .ms-v b { font-size: 30px; font-weight: 900; letter-spacing: -.03em; }
+html .ms-row.hero .ms-lab { color: var(--ink); }
+html .ms-bar { grid-column: 1 / -1; display: flex; gap: 3px; height: 4px; margin-top: 7px; }
+html .ms-bar i { display: block; height: 100%; border-radius: 3px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+html .ms-bar i.p0 { background: var(--v-red); }
+html .ms-bar i.p1 { background: var(--ink); opacity: .85; }
+html .ms-bar.leer i { background: var(--line) !important; opacity: 1; }
+html .ms-row.hero .ms-bar { height: 6px; }
+
+/* ---------- Spalten-Tafel (1 / 3-4 Spieler) ---------- */
+html .ms-cols { display: flex; flex-direction: column; }
+html .ms-ch, html .ms-cr { display: grid; grid-template-columns: minmax(96px, 1.3fr) repeat(var(--n), minmax(0, 1fr)); gap: 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--v-hair); }
+html .ms-ch { border-top: none; padding-top: 0; }
+html .ms-cn { font-size: 12px; font-weight: 800; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: inset 0 -2px 0 var(--pc); padding-bottom: 4px; }
+html .ms-cl { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+html .ms-cv { text-align: right; font-size: 16px; font-weight: 700; color: var(--muted); }
+html .ms-cv small { font-size: 10.5px; }
+html .ms-cv.best { color: var(--ink); font-weight: 900; }
+html .ms-cols .ms-cr:only-of-type .ms-cv, html .ms-cols[style*="--n:1"] .ms-cv { color: var(--ink); }
+html .ms-cr.hero .ms-cv { font-size: 24px; }
+
+/* ---------- Leg fuer Leg ---------- */
+html .ms-legs { display: flex; flex-direction: column; }
+html .ms-leghead, html .ms-leg { display: grid; grid-template-columns: 20px minmax(0, 1fr) 42px minmax(64px, auto); gap: 8px; align-items: center; }
+html .ms-leghead { font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; }
+html .ms-leghead span:nth-child(n+3) { text-align: right; }
+html .ms-sethead { display: flex; justify-content: space-between; margin-top: 8px; padding: 7px 10px; border-radius: 9px; background: var(--card-2); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+html .ms-leg { padding: 8px 0; border-top: 1px solid var(--v-hair); font-size: 13.5px; }
+html .ms-sethead + .ms-leg { border-top: none; }
+html .ms-legno { color: var(--muted); font-weight: 700; }
+html .ms-legwin { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; overflow: hidden; white-space: nowrap; }
+html .ms-legwin i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); }
+html .ms-legwin em { font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; background: var(--v-red-soft); color: #e46a6a; }
+html .ms-legd, html .ms-legco, html .ms-legavg { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .ms-legd { font-weight: 800; }
+html .ms-legco { color: var(--ink); }
+html .ms-legmain { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html .ms-legavg { color: var(--muted); font-size: 11.5px; text-align: left !important; padding-left: 15px; }
+
+/* ---------- Punkte-Verteilung ---------- */
+html .ms-bands { display: flex; flex-direction: column; gap: 10px; }
+html .ms-band { display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: center; }
+html .ms-bl { font-size: 13px; font-weight: 800; }
+html .ms-bbars { display: flex; flex-direction: column; gap: 4px; }
+html .ms-bb { display: grid; grid-template-columns: 1fr 26px; gap: 8px; align-items: center; height: 12px; }
+html .ms-bb i { display: block; height: 8px; min-width: 2px; border-radius: 4px; background: var(--pc); }
+html .ms-bb b { font-size: 12px; font-weight: 800; text-align: right; }
+
+/* ---------- Abend ---------- */
+html .ms-evmatches { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; scrollbar-width: none; }
+html .ms-evm { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 11px; background: var(--card-2); border: 1px solid var(--line); font-size: 12px; }
+html .ms-evm.cur { border-color: var(--v-red-border); }
+html .ms-evn { font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+html .ms-evm b { font-size: 13.5px; }
+html .ms-evm .num { color: var(--muted); }
+html .ms-actions { margin-top: 2px; }
+
+/* ---------- Satz-Tafel (Blatt ueber dem Spiel) ---------- */
+html .ms-sheet { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+  background: rgba(20,23,25,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: msIn .22s ease; }
+html .ms-sheet.out { opacity: 0; transition: opacity .2s; }
+html .ms-sheetcard { width: min(100%, 460px); max-height: calc(100vh - 24px); overflow: auto; padding: 18px 16px 14px; border-radius: 22px; border: 1px solid var(--line);
+  background: radial-gradient(80% 60% at 50% 0%, rgba(201,67,67,.18), transparent 70%), var(--card); box-shadow: 0 24px 60px rgba(0,0,0,.5);
+  display: flex; flex-direction: column; gap: 10px; animation: msUp .28s cubic-bezier(.2,.8,.2,1); }
+html .ms-sheetscore { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+html .ms-sheetscore span { font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .ms-sheetscore span:last-child { text-align: right; }
+html .ms-sheetscore b { font-size: 40px; font-weight: 900; letter-spacing: -.03em; }
+html .ms-sheetcard .ms-meta { margin-top: -6px; }
+html .ms-sheetcard .btn { min-height: 50px; justify-content: center; margin-top: 4px; }
+@keyframes msIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes msUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html .ms-sheet, html .ms-sheetcard { animation: none; } html .ms-bar i { transition: none; } }
+
+/* ---------- Hell-Modus ---------- */
+html[data-theme="light"] .ms-hero, html.light .ms-hero { background: radial-gradient(70% 90% at 0% 0%, rgba(201,67,67,.14), transparent 60%), var(--card); }
+html[data-theme="light"] .ms-bar i.p1, html.light .ms-bar i.p1 { background: #2a2e31; }
+
+@media (min-width: 900px) {
+  html .view-ms { max-width: 760px; margin: 0 auto; }
+  html .ms-sc b { font-size: 72px; }
+}
+html .ms-legname { overflow: hidden; text-overflow: ellipsis; }
+html .ms-hp .ms-hn { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }

@@ -165,9 +165,9 @@ export function fitGameScreen() {
       const kh1 = Math.max(50, kh0 - Math.ceil((130 - frei) / ROWS));
       g.style.setProperty('--kh', kh1 + 'px');
       frei = Math.round(-over());
-      if (frei < 96) { g.style.setProperty('--kh', kh0 + 'px'); frei = Math.round(-over()); }
+      if (frei < 64) { g.style.setProperty('--kh', kh0 + 'px'); frei = Math.round(-over()); } // KAY 17.12.: Mini-Statistik passt sich an (fitMiniboard), 64 px reichen
     }
-    if (mb && frei >= 96) {
+    if (mb && frei >= 64) {
       // Board in die Luecke (Abstaende oben/unten: 8px)
       mb.style.display = 'flex';
       mb.style.height = (frei - 16) + 'px';

@@ -3,6 +3,7 @@
 // pro Spieler Result mit Kennzahlen + Board-Wuerfe fuer Heatmap. Reine Funktion.
 
 import { isDoubleLike } from './segments.js';
+import { computeMatchStats } from './matchstats.js';
 
 export function buildX01GameRecord(state, meta = {}) {
   const n = state.players.length;
@@ -104,6 +105,15 @@ export function buildX01GameRecord(state, meta = {}) {
       visits: visits.length
     };
   });
+
+  // KAY 17.12.: Profi-Kennzahlen fuer Abend-/Verlaufsstatistik mitspeichern
+  try {
+    const ms = computeMatchStats(state);
+    ms.players.forEach((m, p) => Object.assign(results[p], {
+      hiCO: m.hiCO || null, tonCO: m.tonCO, bestLeg: m.bestLeg, coDarts: m.coAtt, coHitsDarts: m.coHits,
+      holds: m.holds, breaks: m.breaks, c60: m.c60, first9avg: m.first9
+    }));
+  } catch (e) { /* Statistik darf das Speichern nie brechen */ }
 
   const boardThrows = [];
   for (let p = 0; p < n; p++) {

@@ -5,7 +5,7 @@ const SHELL = `dartpro-shell-${VERSION}`;
 const ASSETS = `dartpro-assets-${VERSION}`;
 
 const SHELL_FILES = [
-  '/', '/index.html', '/manifest.json', '/css/app.css', '/css/v5.css', '/js/theme.js', '/fonts/manrope.woff2', '/fonts/inter-latin.woff2', '/fonts/inter-latin-ext.woff2',
+  '/', '/index.html', '/manifest.json', '/css/app.css', '/css/v5.css', '/css/ms.css', '/js/theme.js', '/fonts/manrope.woff2', '/fonts/inter-latin.woff2', '/fonts/inter-latin-ext.woff2',
   '/js/app.js', '/js/store.js', '/js/util.js', '/js/board.js', '/js/charts.js', '/js/update.js',
   '/js/update-manual.js', '/js/caller-voice.js', '/js/api.js', '/js/sync.js',
   '/js/views/home.js', '/js/views/onboarding.js', '/js/views/legal.js',
@@ -15,7 +15,7 @@ const SHELL_FILES = [
   '/js/core/checkout.js', '/js/core/stats.js', '/js/core/compare.js',
   '/js/core/multisession.js', '/js/core/weeks.js', '/js/core/analysis.js',
   '/js/core/tips.js', '/js/core/storage.js', '/js/core/result.js', '/js/core/pad.js',
-  '/js/core/benchmarks.js', '/js/core/caller.js', '/js/core/caller-sequence.js', '/js/core/turnhold.js'
+  '/js/core/benchmarks.js', '/js/core/matchstats.js', '/js/views/matchstats-ui.js', '/js/core/caller.js', '/js/core/caller-sequence.js', '/js/core/turnhold.js'
 ];
 
 self.addEventListener('install', (e) => {
