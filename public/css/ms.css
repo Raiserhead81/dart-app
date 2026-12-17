@@ -180,3 +180,15 @@ html .hs-empty { margin: 0; font-size: 12.5px; color: var(--muted); line-height:
 html .ms-ptabs { display: flex; gap: 6px; margin-bottom: 10px; }
 html .ms-ptabs button { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-weight: 800; }
 html .ms-ptabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* KAY 17.12.: "..." darf NIE sein. Jeder Text wird vollstaendig gezeigt - lieber Umbruch als Abschneiden. */
+html .ms-hn, html .ms-cn, html .ms-legd, html .ms-legco, html .ms-legavg, html .ms-sheetscore span, html .ms-legname,
+html .home-resume .hr-text b, html .home-last .hl-meta b, html .view-game .statusline > span:first-child,
+html .view-setup .cta-sum, html .view-game .gtop .glabel, html .glabel, html .net-mid b, html .net-fname, html .net-rname b,
+html .view .cmphead .name, html .kwahl .kw-name, html .kwahl .kw-chip-name, html .name, html .sc-name, html .sb-pname,
+html .pc-name, html .ck-head th, html .ck-name, html .ck-tbl td.ck-num, html .title.grow {
+  white-space: normal !important; text-overflow: clip !important; overflow: visible !important;
+  overflow-wrap: anywhere; max-width: none !important; min-width: 0;
+}
+html .view-game .gtop .glabel { font-size: 10.5px !important; line-height: 1.25 !important; }
+html .home-resume .hr-text b, html .home-last .hl-meta b { line-height: 1.3; }

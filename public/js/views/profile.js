@@ -38,7 +38,7 @@ export function renderProfile(view) {
     el('div', { class: 'list' },
       ...(s.profiles.length ? s.profiles.map(p => el('div', { class: 'listitem', style: 'flex-direction:column;align-items:stretch;gap:6px' + (s.activeProfile === p.name ? ';border-color:#f4f4f2 !important' : '') },
         el('div', { class: 'row' },
-          el('div', { class: 'title grow', style: 'font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, p.name),
+          el('div', { class: 'title grow', style: 'font-size:16px;overflow-wrap:anywhere' }, p.name),
           s.activeProfile === p.name ? el('span', { class: 'state-pill' }, L('Aktiv', 'Active')) : ''
         ),
         el('div', { class: 'sub' }, p.accountId ? L('Konto: ', 'Account: ') + (p.accountName || L('verbunden', 'connected')) : L('lokal', 'local'),
@@ -274,7 +274,7 @@ export function renderProfile(view) {
         grid.append(el('button', { class: 'chip opt', style: 'align-items:flex-start;justify-content:flex-start;min-height:62px;padding:8px 12px', onclick: () => m.previewSet(s.id) },
           mic,
           el('span', { style: 'min-width:0;flex:1' },
-            el('span', { style: 'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, nm),
+            el('span', { style: 'display:block;overflow-wrap:anywhere' }, nm),
             bz ? el('span', { class: 'small muted', style: 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden' }, bz) : '')
         ));
       }

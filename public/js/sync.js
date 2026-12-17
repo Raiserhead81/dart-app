@@ -59,7 +59,9 @@ export async function autoSync(reason) {
       store.state.lastAutoSyncOk = new Date().toISOString();
       store.save();
     } else if (erg && erg.error) {
-      toast(L('Sicherung fehlgeschlagen: ', 'Backup failed: ') + erg.error);
+      // KAY 17.12.: Offline-App - fehlendes/wackliges Netz ist normal, kein Hinweis. Naechster Sync holt alles nach.
+      const netz = (typeof navigator !== 'undefined' && navigator.onLine === false) || /fetch|network|abort|load failed|timeout|HTTP 5\d\d/i.test(String(erg.error));
+      if (!netz) toast(L('Sicherung fehlgeschlagen: ', 'Backup failed: ') + erg.error);
     }
   } catch (e) { /* nie blockierend */ }
 }
