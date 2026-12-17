@@ -15,7 +15,7 @@ const SHELL_FILES = [
   '/js/core/checkout.js', '/js/core/stats.js', '/js/core/compare.js',
   '/js/core/multisession.js', '/js/core/weeks.js', '/js/core/analysis.js',
   '/js/core/tips.js', '/js/core/storage.js', '/js/core/result.js', '/js/core/pad.js',
-  '/js/core/benchmarks.js', '/js/core/matchstats.js', '/js/views/matchstats-ui.js', '/js/core/caller.js', '/js/core/caller-sequence.js', '/js/core/turnhold.js'
+  '/js/core/benchmarks.js', '/js/core/matchstats.js', '/js/core/hitstats.js', '/js/views/matchstats-ui.js', '/js/core/caller.js', '/js/core/caller-sequence.js', '/js/core/turnhold.js'
 ];
 
 self.addEventListener('install', (e) => {

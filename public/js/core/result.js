@@ -119,7 +119,7 @@ export function buildX01GameRecord(state, meta = {}) {
   for (let p = 0; p < n; p++) {
     for (const t of state.throws[p]) {
       if (t.k === 'sum' || t.noScore) continue;
-      boardThrows.push({ p: state.players[p].name, c: t.c, k: t.k, n: t.n, v: t.v });
+      boardThrows.push({ p: state.players[p].name, c: t.c, k: t.k, n: t.n, v: t.v, ...(t.atD && t.atRest != null ? { r: t.atRest } : {}) }); // r = Rest vor Doppel-Dart (Ziel bekannt)
     }
   }
 

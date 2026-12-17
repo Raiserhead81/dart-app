@@ -5,6 +5,7 @@
 import { el, icon } from '/js/util.js';
 import { L, fmtDec } from '/js/core/i18n.js';
 import { computeMatchStats, bestIndex, sameEvening, eveningStats } from '/js/core/matchstats.js';
+import { computeHitStats } from '/js/core/hitstats.js';
 
 const COLORS = ['var(--v-red)', 'var(--ink)', '#d9a441', '#7aa7d6'];
 const f1 = (v) => v == null ? '–' : fmtDec(v);
@@ -182,16 +183,17 @@ export function renderMatchResult(view, { state, record, games, aborted, onNew, 
   }
 
   const evening = eveningBlock(games || [], record || { players: state.players.map(p => p.name), date: new Date().toISOString(), id: null });
-  view.append(
+  view.append(...[
     hero,
     section(L('Match-Statistik', 'Match stats'), statBoard(ms.players, matchRows())),
     ms.legs.length ? section(L('Leg für Leg', 'Leg by leg'), legList(state, ms), el('span', { class: 'ms-hsub num' }, ms.legs.length + ' Legs')) : null,
     section(L('Punkte-Verteilung', 'Scoring'), bands(ms.players)),
+    hitsForMatch(state),
     evening,
     el('div', { class: 'res-actions ms-actions' },
       el('button', { class: 'btn primary wide', onclick: onNew }, icon('i-target'), L('Neues Spiel', 'New Match')),
       el('button', { class: 'btn wide', onclick: onStats }, icon('i-chart'), L('Gesamt-Statistik', 'All stats')))
-  );
+  ].filter(Boolean));
   try { window.scrollTo(0, 0); } catch (e) {}
 }
 
@@ -228,4 +230,89 @@ export function legFlashLine(state, legNo) {
     if (a != null) parts.push('Ø ' + f1(a));
     return parts.join(' · ');
   } catch (e) { return ''; }
+}
+
+// ---------------------------------------------------------------- Treffer pro Zahl
+// KAY 17.12.: "wie oft treffe ich welche Zahl" - Tabellen + Balken, nur echte Daten.
+
+export function hitSection(throws, { title = null, gamesCount = null } = {}) {
+  const h = computeHitStats(throws);
+  const wrap = el('div', { class: 'hs' });
+  if (h.darts < 3) {
+    wrap.append(el('p', { class: 'hs-empty' }, L('Noch zu wenige Darts mit Feld-Eingabe. Jeder Dart über das Zahlenfeld zählt.', 'Not enough darts with segment input yet.')));
+    return title ? section(title, wrap) : wrap;
+  }
+  const pct = (v) => v == null ? '–' : fmtDec(v) + ' %';
+  // Kopf-Fakten
+  wrap.append(el('div', { class: 'hs-tiles' },
+    el('div', { class: 'hs-tile' }, el('b', { class: 'num' }, String(h.darts)), el('span', {}, L('Darts', 'Darts') + (gamesCount ? L(` aus ${gamesCount} Spielen`, ` in ${gamesCount} matches`) : ''))),
+    el('div', { class: 'hs-tile' }, el('b', { class: 'num' }, pct(h.missPct)), el('span', {}, L('Daneben', 'Missed board'))),
+    el('div', { class: 'hs-tile' }, el('b', { class: 'num' }, pct(h.doublesTotal.pct)), el('span', {}, L('Doppel getroffen', 'Doubles hit') + (h.doublesTotal.att ? ` ${h.doublesTotal.hit}/${h.doublesTotal.att}` : '')))));
+
+  // Tabelle je Zahl
+  const max = Math.max(1, ...h.rows.map(r => r.total));
+  const used = h.rows.filter(r => r.total > 0);
+  const rowEl = (r) => el('div', { class: 'hs-row' },
+    el('span', { class: 'hs-num num' }, String(r.n)),
+    el('span', { class: 'hs-bar' },
+      el('i', { class: 's', style: `width:${r.s / max * 100}%` }),
+      el('i', { class: 'd', style: `width:${r.d / max * 100}%` }),
+      el('i', { class: 't', style: `width:${r.t / max * 100}%` })),
+    el('span', { class: 'hs-c num' }, pct(r.pct)),
+    el('span', { class: 'hs-c num' }, fmtDec(r.per3)),
+    el('span', { class: 'hs-c num dim' }, r.t ? String(r.t) : '–'));
+  const list = el('div', { class: 'hs-table' },
+    el('div', { class: 'hs-head' }, el('span', {}, L('Zahl', 'No.')), el('span', {}, L('Darts · S / D / T', 'Darts · S / D / T')), el('span', {}, L('Anteil', 'Share')), el('span', {}, L('je 3 Darts', 'per 3')), el('span', {}, 'Triple')),
+    ...used.slice(0, 8).map(rowEl));
+  const rest = used.slice(8);
+  if (rest.length) {
+    const more = el('button', { class: 'hs-more', type: 'button', onclick: () => { more.replaceWith(...rest.map(rowEl)); } }, L(`Alle ${used.length} Zahlen zeigen`, `Show all ${used.length} numbers`));
+    list.append(more);
+  }
+  if (h.outer + h.bull) list.append(el('div', { class: 'hs-row' },
+    el('span', { class: 'hs-num num' }, 'Bull'),
+    el('span', { class: 'hs-bar' }, el('i', { class: 's', style: `width:${h.outer / max * 100}%` }), el('i', { class: 'd', style: `width:${h.bull / max * 100}%` })),
+    el('span', { class: 'hs-c num' }, pct(h.bullPct)), el('span', { class: 'hs-c num' }, fmtDec(Math.round((h.outer + h.bull) / h.darts * 300) / 100)), el('span', { class: 'hs-c num dim' }, '–')));
+  wrap.append(el('h3', { class: 'hs-h' }, L('Wo deine Darts landen', 'Where your darts land')),
+    el('div', { class: 'hs-legend' }, el('span', {}, el('i', { class: 's' }), 'Single'), el('span', {}, el('i', { class: 'd' }), 'Double'), el('span', {}, el('i', { class: 't' }), 'Triple')),
+    list);
+
+  // Streuung um 20 / 19
+  const zoneEl = (z) => z.sum < 6 ? null : el('div', { class: 'hs-zone' },
+    el('div', { class: 'hs-zh' }, L(`Rund um die ${z.center}`, `Around the ${z.center}`), el('span', { class: 'num' }, z.sum + ' Darts')),
+    el('div', { class: 'hs-zparts' }, ...z.parts.map(p => el('div', { class: 'hs-zp' + (p.n === z.center ? ' c' : '') },
+      el('b', { class: 'num' }, pct(p.pct)),
+      el('span', { class: 'hs-zbar' }, el('i', { style: `height:${p.pct}%` })),
+      el('span', { class: 'hs-zn num' }, String(p.n))))),
+    el('div', { class: 'hs-zfoot num' }, L(`Triple ${z.center}: `, `Treble ${z.center}: `) + z.triples + 'x'));
+  const zs = [zoneEl(h.zone20), zoneEl(h.zone19)].filter(Boolean);
+  if (zs.length) wrap.append(el('h3', { class: 'hs-h' }, L('Streuung (Nachbarfelder)', 'Spread (neighbours)')), el('div', { class: 'hs-zones' }, ...zs));
+
+  // Doppel
+  if (h.doubles.length) {
+    const dmax = Math.max(1, ...h.doubles.map(d => d.att));
+    wrap.append(el('h3', { class: 'hs-h' }, L('Doppel-Quote je Feld', 'Hit rate per double'), el('span', { class: 'hs-hsub' }, L('Ziel aus dem Rest', 'target from remaining score'))),
+      el('div', { class: 'hs-table dbl' },
+        el('div', { class: 'hs-head' }, el('span', {}, L('Doppel', 'Double')), el('span', {}, L('Versuche · Treffer', 'Attempts · hits')), el('span', {}, L('Treffer', 'Hits')), el('span', {}, L('Quote', 'Rate'))),
+        ...h.doubles.map(d => el('div', { class: 'hs-row' },
+          el('span', { class: 'hs-num num' }, d.target),
+          el('span', { class: 'hs-bar' }, el('i', { class: 'att', style: `width:${(d.att - d.hit) / dmax * 100}%` }), el('i', { class: 'hit', style: `width:${d.hit / dmax * 100}%` })),
+          el('span', { class: 'hs-c num' }, d.hit + '/' + d.att),
+          el('span', { class: 'hs-c num' + (d.pct >= 33 ? ' good' : '') }, pct(d.pct))))));
+  } else {
+    wrap.append(el('p', { class: 'hs-empty' }, L('Doppel-Quoten erscheinen ab dem nächsten Spiel (Ziel wird ab jetzt pro Dart mitgespeichert).', 'Double rates appear from your next match on.')));
+  }
+  return title ? section(title, wrap) : wrap;
+}
+
+function matchThrows(state, p) {
+  return (state.throws[p] || []).map(t => ({ k: t.k, n: t.n, c: t.c, ...(t.atD && t.atRest != null ? { r: t.atRest } : {}) }));
+}
+function hitsForMatch(state) {
+  const n = state.players.length;
+  const body = el('div', {});
+  const show = (p) => { body.replaceChildren(hitSection(matchThrows(state, p))); tabs && [...tabs.children].forEach((b, i) => b.classList.toggle('on', i === p)); };
+  const tabs = n > 1 ? el('div', { class: 'ms-ptabs' }, ...state.players.map((pl, i) => el('button', { type: 'button', onclick: () => show(i) }, pl.name))) : null;
+  show(0);
+  return section(L('Treffer pro Zahl', 'Hits per number'), el('div', {}, tabs, body));
 }

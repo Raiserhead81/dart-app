@@ -7,8 +7,8 @@ android {
         applicationId "de.gemivo.dart"
         minSdk 24
         targetSdk 34
-        versionCode 17
-        versionName "17.0-offline"
+        versionCode 18
+        versionName "18.0-offline"
     }
     signingConfigs {
         release {

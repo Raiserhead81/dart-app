@@ -6,6 +6,8 @@ import { weeklyTrend, weekSummaryText, isoWeekKey, weekLabel, fmt } from '/js/co
 import { analysePlayer, headlineFinding } from '/js/core/analysis.js';
 import { tipsFor } from '/js/core/tips.js';
 import { buildHeatmap, heatRamp } from '/js/board.js';
+import { hitSection } from '/js/views/matchstats-ui.js';
+import { throwsOf } from '/js/core/hitstats.js';
 import { lineChart } from '/js/charts.js';
 import { el, icon, pct } from '/js/util.js';
 import { bestRecords } from '/js/core/records.js';
@@ -436,6 +438,15 @@ export function renderStats(view, arg) {
         el('span', { style: 'margin-left:5px' }, L('oft', 'often'))));
   } else if (heatEntries) {
     card.append(el('p', { style: ZWEIT }, L('Wirf über das Board ein, dann erscheint hier, welche Felder du triffst und welche verfehlst.', 'Enter throws on the board to see which segments you hit most often.')));
+  }
+
+  // KAY 17.12.: Treffer pro Zahl + Doppel-Quote je Feld (nur echte Daten)
+  {
+    const th = throwsOf(games, current);
+    if (th.length >= 3) {
+      const nG = games.filter(g => (g.boardThrows || []).some(t => t.p === current)).length;
+      card.append(sect(L('Treffer pro Zahl', 'Hits per Number'), 6), hitSection(th, { gamesCount: nG }));
+    }
   }
 
   // I SEKTION 7 Letzte Spiele

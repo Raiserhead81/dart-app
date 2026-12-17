@@ -133,3 +133,50 @@ html[data-theme="light"] .ms-bar i.p1, html.light .ms-bar i.p1 { background: #2a
 }
 html .ms-legname { overflow: hidden; text-overflow: ellipsis; }
 html .ms-hp .ms-hn { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+
+/* ---------- Treffer pro Zahl (hitSection) ---------- */
+html .hs { display: flex; flex-direction: column; gap: 10px; }
+html .hs-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+html .hs-tile { padding: 10px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+html .hs-tile b { font-size: 20px; font-weight: 900; letter-spacing: -.02em; }
+html .hs-tile span { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+html .hs-h { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 0 !important; font-size: 13px !important; font-weight: 800; }
+html .hs-hsub { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+html .hs-legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); font-weight: 700; }
+html .hs-legend span { display: inline-flex; align-items: center; gap: 5px; }
+html .hs-legend i, html .hs-bar i { display: inline-block; height: 10px; border-radius: 3px; }
+html .hs-legend i { width: 14px; }
+html .hs-bar i.s, html .hs-legend i.s { background: #6b7176; }
+html .hs-bar i.d, html .hs-legend i.d { background: var(--v-red); }
+html .hs-bar i.t, html .hs-legend i.t { background: var(--ink); }
+html .hs-bar i.att { background: #4a5055; }
+html .hs-bar i.hit { background: var(--v-red); }
+html .hs-table { display: flex; flex-direction: column; }
+html .hs-head, html .hs-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 54px 42px 40px; gap: 8px; align-items: center; }
+html .hs-table.dbl .hs-head, html .hs-table.dbl .hs-row { grid-template-columns: 44px minmax(0, 1fr) 48px 54px; }
+html .hs-head { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; }
+html .hs-head span:nth-child(n+3) { text-align: right; }
+html .hs-row { padding: 7px 0; border-top: 1px solid var(--v-hair); }
+html .hs-num { display: inline-grid; place-items: center; height: 26px; border-radius: 7px; background: var(--card-2); font-weight: 800; font-size: 13px; }
+html .hs-bar { display: flex; gap: 2px; align-items: center; min-width: 0; }
+html .hs-bar i { height: 12px; min-width: 0; }
+html .hs-c { text-align: right; font-weight: 800; font-size: 13.5px; }
+html .hs-c.dim { color: var(--muted); font-weight: 700; }
+html .hs-c.good { color: var(--ink); }
+html .hs-more { margin-top: 6px; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-weight: 700; }
+html .hs-zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+html .hs-zone { padding: 10px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
+html .hs-zh { display: flex; justify-content: space-between; white-space: nowrap; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+html .hs-zparts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; align-items: end; }
+html .hs-zp { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+html .hs-zp b { white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--muted); }
+html .hs-zp.c b { color: var(--ink); }
+html .hs-zbar { display: flex; align-items: flex-end; width: 26px; height: 64px; border-radius: 6px; background: rgba(255,255,255,.04); overflow: hidden; }
+html .hs-zbar i { display: block; width: 100%; background: #6b7176; border-radius: 6px 6px 0 0; }
+html .hs-zp.c .hs-zbar i { background: var(--v-red); }
+html .hs-zn { font-size: 14px; font-weight: 900; }
+html .hs-zfoot { margin-top: 8px; font-size: 11.5px; color: var(--muted); font-weight: 700; text-align: center; }
+html .hs-empty { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+html .ms-ptabs { display: flex; gap: 6px; margin-bottom: 10px; }
+html .ms-ptabs button { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-weight: 800; }
+html .ms-ptabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
