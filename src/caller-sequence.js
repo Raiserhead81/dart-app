@@ -85,7 +85,8 @@ export function endSequence({ matchOver = false, legsWonMe = 1, legsWonOpp = 0, 
     }
   } else {
     void legsWonMe; void legsWonOpp; // Legstand wird nicht mehr angesagt
-    if (applause) seq.push({ clipId: 'applause', gapBeforeMs: GAP_APPLAUSE, volume: 0.4, playMs: 4000 });
+    // KAY 17.12.: nach einem Leg nur kurzes Klatschen (1,6 s) - der lange Applaus nervte, bleibt fuers Match
+    if (applause) seq.push({ clipId: 'clap', gapBeforeMs: GAP_APPLAUSE, volume: 0.4 });
   }
   return seq;
 }

@@ -80,6 +80,7 @@ function clipUrlFor(set, kind, a, b, forceLang) {
 
 function clipCandidatesForId(clipId) {
   if (clipId === 'applause') return ['/caller/shared/applause.mp3'];
+  if (clipId === 'clap') return ['/caller/shared/clap-short.mp3'];
   let m;
   if ((m = clipId.match(/^rest-(\d+)$/))) return clipCandidates('rest', +m[1]);
   if ((m = clipId.match(/^co-(\d+)$/))) return clipCandidates('checkout', +m[1]);
@@ -426,7 +427,7 @@ function textForClipId(id) {
   if (id === 'ph-bigfish') return 'Big fish!';
   if (id === 'ph-gameshot-high') return gameShotCallerWords(settings.lang);
   if ((m = id.match(/^ph-leg-(\d)-(\d)$/))) return `${m[1]}-${m[2]}`;
-  if (id === 'applause') return '';
+  if (id === 'applause' || id === 'clap') return '';
   return '';
 }
 
@@ -520,7 +521,7 @@ export function previewSet(setId) {
 }
 
 export function precacheList() {
-  const urls = [clipUrl('phrase', 'gameshot'), clipUrl('phrase', '180'), '/caller/shared/applause.mp3'];
+  const urls = [clipUrl('phrase', 'gameshot'), clipUrl('phrase', '180'), '/caller/shared/applause.mp3', '/caller/shared/clap-short.mp3'];
   for (let n = 2; n <= 170; n++) urls.push(clipUrl('rest', n));
   return urls;
 }
