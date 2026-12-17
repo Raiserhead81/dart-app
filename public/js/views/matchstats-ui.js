@@ -34,7 +34,7 @@ export function statBoard(lines, rows) {
   if (n === 2) {
     return el('div', { class: 'ms-board' }, ...rows.map(r => {
       const vals = lines.map(r.val);
-      const b = bestIndex(vals, r.lower);
+      const b = r.neutral ? -1 : bestIndex(vals, r.lower); // neutral = reine Fakten ohne besser/schlechter
       const a = Number(vals[0]) || 0, c = Number(vals[1]) || 0;
       // Balken: Anteil links (bei "niedriger besser" umgedreht, damit der Bessere mehr Balken hat)
       let share = a + c > 0 ? a / (a + c) : 0.5;
@@ -186,9 +186,9 @@ export function renderMatchResult(view, { state, record, games, aborted, onNew, 
   view.append(...[
     hero,
     section(L('Match-Statistik', 'Match stats'), statBoard(ms.players, matchRows())),
+    hitsForMatch(state),
     ms.legs.length ? section(L('Leg für Leg', 'Leg by leg'), legList(state, ms), el('span', { class: 'ms-hsub num' }, ms.legs.length + ' Legs')) : null,
     section(L('Punkte-Verteilung', 'Scoring'), bands(ms.players)),
-    hitsForMatch(state),
     evening,
     el('div', { class: 'res-actions ms-actions' },
       el('button', { class: 'btn primary wide', onclick: onNew }, icon('i-target'), L('Neues Spiel', 'New Match')),
@@ -308,11 +308,46 @@ export function hitSection(throws, { title = null, gamesCount = null } = {}) {
 function matchThrows(state, p) {
   return (state.throws[p] || []).map(t => ({ k: t.k, n: t.n, c: t.c, ...(t.atD && t.atRest != null ? { r: t.atRest } : {}) }));
 }
-function hitsForMatch(state) {
+export function hitsForMatch(state) {
+  if (!state || !Array.isArray(state.throws) || !state.throws.some(t => t && t.length)) return null;
   const n = state.players.length;
   const body = el('div', {});
   const show = (p) => { body.replaceChildren(hitSection(matchThrows(state, p))); tabs && [...tabs.children].forEach((b, i) => b.classList.toggle('on', i === p)); };
   const tabs = n > 1 ? el('div', { class: 'ms-ptabs' }, ...state.players.map((pl, i) => el('button', { type: 'button', onclick: () => show(i) }, pl.name))) : null;
   show(0);
-  return section(L('Treffer pro Zahl', 'Hits per number'), el('div', {}, tabs, body));
+  return section(L('Treffer pro Zahl in %', 'Hits per number in %'), el('div', {}, tabs, body));
+}
+
+// KAY 17.12.: Direktvergleich - Trefferquote je Zahl beider Spieler gespiegelt (TV-Tafel)
+export function hitCompare(throwsA, throwsB, nameA, nameB) {
+  const A = computeHitStats(throwsA), B = computeHitStats(throwsB);
+  if (A.darts < 3 && B.darts < 3) return null;
+  const byNum = (h) => Object.fromEntries(h.rows.map(r => [r.n, r]));
+  const a = byNum(A), b = byNum(B);
+  const nums = Object.keys(a).map(Number).filter(n => a[n].total + b[n].total > 0)
+    .sort((x, y) => (a[y].pct + b[y].pct) - (a[x].pct + b[x].pct) || y - x);
+  const lineA = { name: nameA, h: A, a }, lineB = { name: nameB, h: B, a: b };
+  const pct = (v) => v == null ? '–' : fmtDec(v) + ' %';
+  const numRow = (n) => ({ neutral: true, label: String(n), val: l => l.a[n].pct, show: l => pct(l.a[n].pct), sub: l => l.a[n].total ? fmtDec(l.a[n].per3) + ' / 3D' : '' });
+  const head = [
+    { neutral: true, label: L('Darts erfasst', 'Darts recorded'), val: l => l.h.darts, show: l => String(l.h.darts) },
+    { label: L('Daneben', 'Missed'), val: l => l.h.missPct, show: l => pct(l.h.missPct), lower: true },
+    { label: L('Doppel getroffen', 'Doubles hit'), val: l => l.h.doublesTotal.pct, show: l => pct(l.h.doublesTotal.pct), sub: l => l.h.doublesTotal.att ? `${l.h.doublesTotal.hit}/${l.h.doublesTotal.att}` : '' },
+    { label: 'Triple 20', val: l => l.a[20].t, show: l => String(l.a[20].t) },
+    { label: 'Triple 19', val: l => l.a[19].t, show: l => String(l.a[19].t) }
+  ];
+  const names = el('div', { class: 'ms-score hc-names' },
+    el('div', { class: 'ms-hp', style: `--pc:${COLORS[0]}` }, el('span', { class: 'ms-hn' }, nameA)),
+    el('div', { class: 'ms-hp r', style: `--pc:${COLORS[1]}` }, el('span', { class: 'ms-hn' }, nameB)));
+  const body = el('div', {},
+    names,
+    statBoard([lineA, lineB], head),
+    el('h3', { class: 'hs-h' }, L('Anteil der Darts je Zahl', 'Share of darts per number'), el('span', { class: 'hs-hsub' }, L('klein: Treffer je 3 Darts', 'small: hits per 3 darts'))),
+    statBoard([lineA, lineB], nums.slice(0, 8).map(numRow)));
+  const rest = nums.slice(8);
+  if (rest.length) {
+    const more = el('button', { class: 'hs-more', type: 'button', onclick: () => more.replaceWith(statBoard([lineA, lineB], rest.map(numRow))) }, L(`Alle ${nums.length} Zahlen zeigen`, `Show all ${nums.length} numbers`));
+    body.append(more);
+  }
+  return body;
 }

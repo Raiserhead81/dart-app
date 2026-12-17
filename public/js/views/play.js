@@ -9,7 +9,7 @@ import { newCricket, applyCricketDart, cricketNextTurn } from '/js/core/cricket.
 import { newHalveIt, applyHalveDart, HALVE_TARGETS } from '/js/core/halveit.js';
 import { newKiller, killerChooseField, applyKillerDart, KILLER_FIELDS } from '/js/core/killer.js';
 import { buildX01GameRecord } from '/js/core/result.js';
-import { renderMatchResult, showSetSummary, legFlashLine } from '/js/views/matchstats-ui.js';
+import { renderMatchResult, showSetSummary, legFlashLine, hitsForMatch } from '/js/views/matchstats-ui.js';
 import { makeThrow } from '/js/core/segments.js';
 import { checkoutAlternatives, suggestCheckout } from '/js/core/checkout.js';
 import { addGame, nothingThrown } from '/js/core/storage.js';
@@ -1209,6 +1209,12 @@ export function finishSession(session, aborted, ev = null) {
     } catch (e) { console.error('Match-Auswertung', e); }
   }
   showResultDialog(record, aborted, ev);
+  // KAY 17.12.: Treffer pro Zahl auch nach Cricket (nur wo Einzelwuerfe erfasst sind)
+  try {
+    const hs = hitsForMatch(st);
+    const acts = document.querySelector('.view-result .res-actions');
+    if (hs && acts) acts.before(hs);
+  } catch (e) { /* Auswertung darf nie brechen */ }
 }
 
 function showResultDialog(record, aborted) {

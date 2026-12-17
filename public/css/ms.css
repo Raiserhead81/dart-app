@@ -192,3 +192,5 @@ html .pc-name, html .ck-head th, html .ck-name, html .ck-tbl td.ck-num, html .ti
 }
 html .view-game .gtop .glabel { font-size: 10.5px !important; line-height: 1.25 !important; }
 html .home-resume .hr-text b, html .home-last .hl-meta b { line-height: 1.3; }
+html .hc-names { grid-template-areas: 'p0 p1' !important; margin: 4px 0 8px !important; }
+html .hc-names .ms-hn { color: var(--ink) !important; font-size: 14px !important; }

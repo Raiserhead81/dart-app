@@ -1,6 +1,7 @@
 // Direktvergleich mit Freunden (Privat: Online-Freunde via Server + lokale Spieler;
 // Play Store: lokale Spieler & Kumpels vom selben Gerät, 100 % offline).
 
+import { hitCompare } from '/js/views/matchstats-ui.js';
 import { el, icon, pct } from '/js/util.js';
 import { fmt } from '/js/core/weeks.js';
 import { L, fmtDec, fmtDateMed } from '/js/core/i18n.js';
@@ -389,6 +390,21 @@ export function renderCompareTab(view, { games, players, targetOpponent, showRep
     );
   }
   card.append(rowsWrap);
+
+  // KAY 17.12.: Treffer pro Zahl in % - beide Spieler nebeneinander (im Duell-Modus nur gemeinsame Spiele)
+  try {
+    const inSet = (set) => (n) => set.some(x => normName(x) === normName(n));
+    const isA = inSet(selfAliases), isB = inSet(chosen.aliases);
+    const pool = effectiveMode === 'duel'
+      ? games.filter(g => (g.players || []).some(isA) && (g.players || []).some(isB))
+      : games;
+    const thA = [], thB = [];
+    for (const g of pool) for (const t of g.boardThrows || []) { if (isA(t.p)) thA.push(t); else if (isB(t.p)) thB.push(t); }
+    const hc = hitCompare(thA, thB, selfName, chosen.name);
+    if (hc) card.append(
+      el('div', { class: 'sect-head', style: 'font-size:13px;font-weight:800;letter-spacing:.06em;margin-top:18px;padding-top:14px' }, L('Treffer pro Zahl in %', 'Hits per number in %')),
+      hc);
+  } catch (e) { /* Vergleich darf nie brechen */ }
 
   // --- 5. Gemeinsame Duelle (Match-Historie, klickbar für Replay) ---
   card.append(
