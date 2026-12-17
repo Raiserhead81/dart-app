@@ -3,8 +3,10 @@
 // Reine Funktionen, keine DOM-Abhaengigkeit.
 //  - 3-Dart-Average = Punkte / Darts * 3 (Bust-Darts zaehlen mit 0 Punkten)
 //  - First 9        = Punkte der ersten 3 Aufnahmen je Leg / Darts * 3
-//  - Checkout       = Treffer / Darts aufs Doppel (Dart zaehlt, wenn der Rest VOR dem Dart
-//                     mit einem Dart finishbar war: 2..40 gerade oder 50)
+//  - Doppel-Quote   = Treffer / Darts aufs Doppel (Dart zaehlt, wenn der Rest VOR dem Dart
+//                     mit einem Dart finishbar war: 2..40 gerade oder 50) -> coHits/coAtt/coPct
+//  - Checkout-Quote = verwandelte Aufnahmen / Aufnahmen mit Doppel-Chance -> cvHits/cvAtt/cvPct
+//                     (gleiche Definition wie in der Gesamtstatistik, KAY 17.12.)
 //  - Score-Baender exklusiv: 180 | 140-179 | 100-139 | 60-99
 //  - Hold = Leg mit eigenem Anwurf gewonnen, Break = gegen den Anwurf gewonnen
 //  - Abend: ueber Punkte/Darts gewichtet, NIE Mittel der Match-Averages
@@ -16,7 +18,7 @@ function emptyLine(name) {
     name, points: 0, darts: 0, f9p: 0, f9d: 0,
     c180: 0, c140: 0, c100: 0, c60: 0,
     hiScore: 0, hiCO: 0, tonCO: 0,
-    coHits: 0, coAtt: 0,
+    coHits: 0, coAtt: 0, cvHits: 0, cvAtt: 0,
     legsWon: 0, holds: 0, breaks: 0, legsStarted: 0,
     bestLeg: null, wonDarts: 0
   };
@@ -28,6 +30,7 @@ function finishLine(l) {
     avg3: l.darts ? r1(l.points / l.darts * 3) : null,
     first9: l.f9d ? r1(l.f9p / l.f9d * 3) : null,
     coPct: l.coAtt ? Math.round(l.coHits / l.coAtt * 1000) / 10 : null,
+    cvPct: l.cvAtt ? Math.round(l.cvHits / l.cvAtt * 1000) / 10 : null,
     dartsPerLeg: l.legsWon ? r1(l.wonDarts / l.legsWon) : null
   };
 }
@@ -56,6 +59,7 @@ export function computeMatchStats(state, { legFilter = null } = {}) {
     else if (pts >= 60) l.c60++;
     if (pts > l.hiScore) l.hiScore = pts;
     l.coAtt += v.atDouble || 0;
+    if (v.atDouble > 0) { l.cvAtt++; if (v.hit) l.cvHits++; }
     if (v.hit) {
       l.coHits++;
       if (pts > l.hiCO) l.hiCO = pts;
@@ -120,7 +124,7 @@ export function sameEvening(games, ref) {
 }
 
 export function eveningStats(games, names) {
-  const per = names.map(name => ({ name, matches: 0, wins: 0, legsWon: 0, points: 0, darts: 0, coHits: 0, coAtt: 0, c180: 0, c140: 0, c100: 0, hiScore: 0, hiCO: null, bestLeg: null, avgs: [] }));
+  const per = names.map(name => ({ name, matches: 0, wins: 0, legsWon: 0, points: 0, darts: 0, coHits: 0, coAtt: 0, cvHits: 0, cvAtt: 0, c180: 0, c140: 0, c100: 0, hiScore: 0, hiCO: null, bestLeg: null, avgs: [] }));
   for (const g of games) {
     for (const r of g.results || []) {
       const a = per.find(x => x.name === r.player);
@@ -131,8 +135,11 @@ export function eveningStats(games, names) {
       a.legsWon += lw;
       a.points += r.points || 0;
       a.darts += r.darts || 0;
-      a.coHits += r.checkouts?.hits || 0;
-      a.coAtt += r.coDarts ?? r.checkouts?.attempts ?? 0;
+      // Doppel-Quote je Dart, Checkout-Quote je Aufnahme (Alt-Daten ohne coDarts: doubles)
+      a.coHits += r.coHitsDarts ?? r.doubles?.hits ?? 0;
+      a.coAtt += r.coDarts ?? r.doubles?.attempts ?? 0;
+      a.cvHits += r.checkouts?.hits || 0;
+      a.cvAtt += r.checkouts?.attempts || 0;
       a.c180 += r.counts?.c180 || 0;
       a.c140 += r.counts?.c140 || 0;
       a.c100 += r.counts?.c100 || 0;
@@ -145,6 +152,7 @@ export function eveningStats(games, names) {
   return per.map(a => ({
     ...a,
     avg3: a.darts ? r1(a.points / a.darts * 3) : null,
-    coPct: a.coAtt ? Math.round(a.coHits / a.coAtt * 1000) / 10 : null
+    coPct: a.coAtt ? Math.round(a.coHits / a.coAtt * 1000) / 10 : null,
+    cvPct: a.cvAtt ? Math.round(a.cvHits / a.cvAtt * 1000) / 10 : null
   }));
 }

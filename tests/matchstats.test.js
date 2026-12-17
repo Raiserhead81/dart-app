@@ -20,6 +20,15 @@ describe('KAY 17.12.: Match-Statistik nach Profi-Standard', () => {
   it('Checkout = Treffer / Darts aufs Doppel, Treffer = gewonnene Legs', () => {
     for (const p of ms.players) { expect(p.coHits).toBe(p.legsWon); expect(p.coAtt).toBeGreaterThanOrEqual(p.coHits); }
   });
+  it('KAY 17.12.: Doppel-Quote je Dart + Checkout je Aufnahme getrennt', () => {
+    for (const p of ms.players) {
+      expect(p.cvHits).toBe(p.legsWon);
+      expect(p.cvAtt).toBeGreaterThanOrEqual(p.cvHits);
+      expect(p.cvAtt).toBeLessThanOrEqual(p.coAtt);
+      if (p.cvAtt) expect(p.cvPct).toBeCloseTo(p.cvHits / p.cvAtt * 100, 1);
+      if (p.coAtt) expect(p.coPct).toBeCloseTo(p.coHits / p.coAtt * 100, 1);
+    }
+  });
   it('Holds + Breaks = gewonnene Legs; Saetze nummeriert', () => {
     for (const p of ms.players) expect(p.holds + p.breaks).toBe(p.legsWon);
     expect(ms.legs.every(l => l.set >= 1)).toBe(true);
@@ -46,5 +55,11 @@ describe('KAY 17.12.: Match-Statistik nach Profi-Standard', () => {
     expect(r.matches).toBe(2);
     expect(r.avg3).toBeCloseTo(r.points / r.darts * 3, 1);
     expect(a.results[0].hiCO).toBeGreaterThan(0);
+    // Doppel-Quote = Darts, Checkout = Aufnahmen, je Abend aufsummiert
+    const sum = (k) => ev.reduce((x, g) => x + g.results[0][k], 0);
+    expect(r.coAtt).toBe(ev.reduce((x, g) => x + g.results[0].doubles.attempts, 0));
+    expect(r.cvAtt).toBe(ev.reduce((x, g) => x + g.results[0].checkouts.attempts, 0));
+    expect(r.coAtt).toBe(sum('coDarts'));
+    expect(r.cvPct).not.toBeNull();
   });
 });
