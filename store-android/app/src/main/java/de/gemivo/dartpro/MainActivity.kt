@@ -108,7 +108,7 @@ class MainActivity : AppCompatActivity() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? {
                 // Blockschutz: kein Request raus ausser zu unserem Host (kein Tracker, keine Werbung)
                 val u = req.url
-                if (u.scheme == "https" && u.host == host) return null
+                if (u.scheme == "https" && u.host == host) return fromAssets(u)
                 if (u.scheme == "data" || u.scheme == "blob" || u.scheme == "about") return null
                 return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
             }
@@ -121,6 +121,18 @@ class MainActivity : AppCompatActivity() {
                 if (req.isForMainFrame && resp.statusCode >= 500) showOffline()
             }
         }
+
+        // KAY 17.12.: 100 % OFFLINE - die komplette App (inkl. Caller-Clips) steckt in der APK.
+        // Ein evtl. alter Service Worker bekommt dieselben Dateien.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(object : android.webkit.ServiceWorkerClient() {
+                override fun shouldInterceptRequest(req: WebResourceRequest): WebResourceResponse? {
+                    val u = req.url
+                    return if (u.scheme == "https" && u.host == host) fromAssets(u) else null
+                }
+            })
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
@@ -154,6 +166,35 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) web.loadUrl(startUrl) else web.restoreState(savedInstanceState)
     }
 
+    /** Liefert https://<host>/<pfad> aus assets/www (offline). Unbekannte Pfade ohne Endung = App-Route. */
+    private fun fromAssets(u: Uri): WebResourceResponse {
+        var p = u.path ?: "/"
+        if (p.isEmpty() || p == "/") p = "/index.html"
+        val headers = mapOf("Cache-Control" to "no-cache")
+        if (p.contains("..")) return notFound()
+        return try {
+            WebResourceResponse(mimeOf(p), if (isText(p)) "utf-8" else null, 200, "OK", headers, assets.open("www$p"))
+        } catch (e: java.io.IOException) {
+            if (!p.substringAfterLast('/').contains('.')) {
+                try { return WebResourceResponse("text/html", "utf-8", 200, "OK", headers, assets.open("www/index.html")) } catch (e2: java.io.IOException) { }
+            }
+            notFound()
+        }
+    }
+
+    private fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
+
+    private fun isText(p: String) = mimeOf(p).let { it.startsWith("text/") || it == "application/json" }
+
+    private fun mimeOf(p: String): String = when (p.substringAfterLast('.', "").lowercase()) {
+        "html" -> "text/html"; "js", "mjs" -> "text/javascript"; "css" -> "text/css"
+        "json" -> "application/json"; "webmanifest" -> "application/manifest+json"
+        "mp3" -> "audio/mpeg"; "wav" -> "audio/wav"; "ogg" -> "audio/ogg"; "m4a" -> "audio/mp4"
+        "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"; "svg" -> "image/svg+xml"; "webp" -> "image/webp"; "ico" -> "image/x-icon"
+        "woff2" -> "font/woff2"; "woff" -> "font/woff"
+        else -> "text/plain"
+    }
+
     private fun applyTheme(light: Boolean) {
         val bg = if (light) COLOR_LIGHT_BG else COLOR_DARK_BG
         root.setBackgroundColor(bg)
@@ -174,8 +215,8 @@ class MainActivity : AppCompatActivity() {
     /** Kein Netz: eigener Hinweis, keine Browser-Fehlerseite. Ein Tipp startet neu. */
     private fun showOffline() {
         val lang = if (isDe()) "de" else "en"
-        val title = t("Keine Verbindung", "No Connection")
-        val body = t("DartPro braucht beim Start eine Internetverbindung.", "DartPro needs an internet connection on startup.")
+        val title = t("Fehler beim Start", "Startup error")
+        val body = t("DartPro konnte nicht starten. Bitte erneut versuchen.", "DartPro could not start. Please try again.")
         val retry = t("Erneut versuchen", "Try again")
         val html = """<!doctype html><html lang="$lang"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>body{margin:0;min-height:100vh;background:#141719;color:#f4f4f2;font:17px/1.5 -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}

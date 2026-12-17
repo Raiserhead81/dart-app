@@ -20,3 +20,9 @@ store-android/.gradle/
 store-android/app/build/
 store-android/build/
 dist-playstore/
+friends-android/*.jks
+friends-android/.keystore-pass
+friends-android/local.properties
+friends-android/.gradle/
+friends-android/app/build/
+friends-android/build/

@@ -31,7 +31,7 @@ export const HAPTIC = {
 };
 
 // Undo-Helfer (Session-Snapshots, pure)
-export function pushSnapshot(snapshots, state, max = 60) {
+export function pushSnapshot(snapshots, state, max = 20) { // KAY 17.12.: 60 x ~90 KB sprengte den 5-MB-Speicher
   snapshots.push(JSON.stringify(state));
   if (snapshots.length > max) snapshots.shift();
 }

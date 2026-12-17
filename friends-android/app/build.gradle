@@ -1,0 +1,27 @@
+plugins { id "com.android.application" }
+def ksPass = rootProject.file(".keystore-pass").text.trim()
+android {
+    namespace "de.gemivo.dart"
+    compileSdk 34
+    defaultConfig {
+        applicationId "de.gemivo.dart"
+        minSdk 24
+        targetSdk 34
+        versionCode 15
+        versionName "15.0-offline"
+    }
+    signingConfigs {
+        release {
+            storeFile rootProject.file("dart-upload.jks")
+            storePassword ksPass
+            keyAlias "upload"
+            keyPassword ksPass
+        }
+    }
+    // KAY 17.12.: Offline-Web (bin/build-app.mjs friends) liegt als assets/www in der APK
+    sourceSets { main { assets.srcDirs = ["../../build/friends/www-assets"] } }
+    androidResources { noCompress += ["mp3"] }
+    buildTypes {
+        release { signingConfig signingConfigs.release; minifyEnabled false }
+    }
+}

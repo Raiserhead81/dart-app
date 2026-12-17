@@ -51,7 +51,8 @@ export function visitSequence(visit, opts = {}) {
     if (Number.isFinite(rest) && rest >= 2 && rest <= 180) {
       seq.push({ clipId: 'sc-' + rest, gapBeforeMs: 280 });
     }
-  } else if (points != null && points >= 1 && points <= 9) {
+  } else if (points != null && points >= 1 && points <= 9 && !(Number.isFinite(rest) && rest < 50)) {
+    // KAY 17.12.: Unter 50 Rest wird bewusst klein gestellt (Doppel-Vorbereitung) -> KEIN Spruch, nur die Zahl.
     seq.push({ clipId: (fun ? 'ph-low-' : 'ph-mock-') + (((points - 1) % 5) + 1), gapBeforeMs: 0 });
   } else if (points != null && points >= 0) {
     // KAY 04.12.: Summen-Ansage am Visit-Ende statt pro Dart.

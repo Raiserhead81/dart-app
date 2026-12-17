@@ -20,8 +20,8 @@ android {
         applicationId = "de.gemivo.dartpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.1.0"
+        versionCode = 6
+        versionName = "1.2.0"
         buildConfigField("String", "STORE_HOST", "\"dart-store.gemivo.de\"")
         buildConfigField("String", "STORE_SECRET", "\"" + cookieSecret + "\"")
         buildConfigField("String", "PREMIUM_PRODUCT", "\"dartpro_premium\"")
@@ -40,6 +40,9 @@ android {
         }
     }
 
+    // KAY 17.12.: Offline-Web (bin/build-store.mjs + bin/build-app.mjs store) liegt als assets/www in der APK
+    sourceSets { getByName("main") { assets.srcDirs("../../build/store/www-assets") } }
+    androidResources { noCompress += listOf("mp3") }
     buildTypes {
         release {
             isMinifyEnabled = true

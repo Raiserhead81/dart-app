@@ -20,14 +20,18 @@ export function getAuth() {
 
 async function req(path, opts = {}) {
   const token = getToken();
+  // KAY 17.12.: nie haengen bei schlechtem Netz (Offline-App) -> nach 8 s abbrechen
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tmr = ctl ? setTimeout(() => ctl.abort(), opts.timeout || 8000) : null;
   const res = await fetch('/api' + path, {
+    signal: ctl ? ctl.signal : undefined,
     method: opts.method || 'GET',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: 'Bearer ' + token } : {})
     },
     body: opts.body ? JSON.stringify(opts.body) : undefined
-  });
+  }).finally(() => { if (tmr) clearTimeout(tmr); });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || `HTTP ${res.status}`);

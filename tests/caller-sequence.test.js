@@ -118,3 +118,13 @@ describe('Caller-Sequenz (KAY 02.12.: nur Momente)', () => {
     expect(endSequence({ matchOver: false, applause: false }).some(s => s.clipId === 'applause')).toBe(false);
   });
 });
+
+describe('KAY 17.12.: unter 50 Rest kein Spruch', () => {
+  it('kleine Aufnahme mit Rest < 50 = nur die Zahl', () => {
+    expect(visitSequence({ labels: ['s3', 's1', 's1'], points: 5, rest: 40 }).map(s => s.clipId)).toEqual(['sc-5']);
+    expect(visitSequence({ labels: ['s3'], points: 3, rest: 32 }, { fun: false }).map(s => s.clipId)).toEqual(['sc-3']);
+  });
+  it('kleine Aufnahme mit hohem Rest = weiterhin Spruch', () => {
+    expect(visitSequence({ labels: ['s3', 's1', 's1'], points: 5, rest: 300 })[0].clipId).toMatch(/^ph-low-/);
+  });
+});

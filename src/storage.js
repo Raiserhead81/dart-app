@@ -33,7 +33,19 @@ export function load(save = (typeof localStorage !== 'undefined' ? localStorage 
 export function persist(state, save = (typeof localStorage !== 'undefined' ? localStorage : null)) {
   if (!save) return;
   state.schema = SCHEMA;
-  save.setItem(KEY, JSON.stringify(state));
+  // KAY 17.12.: Speicher voll (5 MB) darf NIE das Spiel blockieren. Erst die Rueckgaengig-
+  // Schnappschuesse kuerzen (die fressen den Platz), dann ohne sie speichern - nie werfen.
+  for (const keep of [Infinity, 15, 5, 1, 0]) {
+    for (const k of ['session', 'parkedSessions']) {
+      const list = k === 'session' ? [state.session] : (Array.isArray(state.parkedSessions) ? state.parkedSessions : []);
+      for (const se of list) if (se && Array.isArray(se.snapshots) && se.snapshots.length > keep) se.snapshots.splice(0, se.snapshots.length - keep);
+    }
+    try { save.setItem(KEY, JSON.stringify(state)); return true; } catch (e) {
+      if (!(e && (e.name === 'QuotaExceededError' || e.code === 22 || /quota/i.test(e.message || '')))) { console.error('persist', e); return false; }
+    }
+  }
+  console.error('persist: Speicher voll');
+  return false;
 }
 
 export function migrate(data) {

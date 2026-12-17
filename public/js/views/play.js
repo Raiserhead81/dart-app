@@ -658,6 +658,29 @@ function paintMiniboard(view, session) {
       el('span', { class: 'mb-sub num' }, total ? L(`Dieses Spiel · ${total} ${total === 1 ? 'Dart' : 'Darts'}`, `This match · ${total} ${total === 1 ? 'dart' : 'darts'}`) : L('Trefferbild entsteht beim Werfen', 'Hit map builds as you throw')),
       statGrid(st, i))
   );
+  fitMiniboard(mb);
+}
+
+// KAY 17.12.: Mini-Statistik passt sich der freien Hoehe an statt abgeschnitten zu werden
+// (Ø 35,3 oben / 140+-Zeile unten waren auf dem OnePlus halb weg). Stufen bis es passt.
+const FIT_STUFEN = ['fit1', 'fit2', 'fit3'];
+function fitMiniboard(mb) {
+  const run = () => {
+    const cap = mb.querySelector('.mb-cap');
+    if (!cap || !mb.isConnected || mb.clientHeight === 0) return;
+    mb.classList.remove(...FIT_STUFEN);
+    for (const k of FIT_STUFEN) {
+      if (cap.scrollHeight <= mb.clientHeight + 1 && cap.scrollWidth <= cap.clientWidth + 1) break;
+      mb.classList.add(k);
+    }
+  };
+  run();
+  requestAnimationFrame(run);
+  if (!mb.__fitRO && typeof ResizeObserver !== 'undefined') {
+    let last = 0;
+    mb.__fitRO = new ResizeObserver(() => { const h = mb.clientHeight; if (Math.abs(h - last) > 2) { last = h; run(); } });
+    mb.__fitRO.observe(mb);
+  }
 }
 
 function openHeatOverlay(session) {
