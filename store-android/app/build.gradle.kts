@@ -20,8 +20,8 @@ android {
         applicationId = "de.gemivo.dartpro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.3.3"
+        versionCode = 11
+        versionName = "1.3.4"
         buildConfigField("String", "STORE_HOST", "\"dart-store.gemivo.de\"")
         buildConfigField("String", "STORE_SECRET", "\"" + cookieSecret + "\"")
         buildConfigField("String", "PREMIUM_PRODUCT", "\"dartpro_premium\"")

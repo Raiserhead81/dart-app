@@ -283,6 +283,16 @@ export function renderStats(view, arg) {
         el('b', { style: 'font-size:17px;font-weight:900;color:#f4f4f2;white-space:nowrap' }, fmtDec(proj.projected)), '.')));
   })();
 
+  // KAY 17.12.: nach oben geholt - direkt unter die Kennzahlen (war ganz unten, Kay hat es nicht gefunden)
+  // KAY 17.12.: Treffer pro Zahl + Doppel-Quote je Feld (nur echte Daten)
+  {
+    const th = throwsOf(games, current);
+    if (th.length >= 3) {
+      const nG = games.filter(g => (g.boardThrows || []).some(t => t.p === current)).length;
+      card.append(sect(L('Treffer pro Zahl in %', 'Hits per number in %'), 2), hitSection(th, { gamesCount: nG }));
+    }
+  }
+
   // E SEKTION 3 Rekorde
   const recs = bestRecords(games, current);
   const recItems = [
@@ -438,15 +448,6 @@ export function renderStats(view, arg) {
         el('span', { style: 'margin-left:5px' }, L('oft', 'often'))));
   } else if (heatEntries) {
     card.append(el('p', { style: ZWEIT }, L('Wirf über das Board ein, dann erscheint hier, welche Felder du triffst und welche verfehlst.', 'Enter throws on the board to see which segments you hit most often.')));
-  }
-
-  // KAY 17.12.: Treffer pro Zahl + Doppel-Quote je Feld (nur echte Daten)
-  {
-    const th = throwsOf(games, current);
-    if (th.length >= 3) {
-      const nG = games.filter(g => (g.boardThrows || []).some(t => t.p === current)).length;
-      card.append(sect(L('Treffer pro Zahl', 'Hits per Number'), 6), hitSection(th, { gamesCount: nG }));
-    }
   }
 
   // I SEKTION 7 Letzte Spiele
